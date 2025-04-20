@@ -38,6 +38,8 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
 const initialProductLine = {
   productId: '',
   quantity: 1,
@@ -59,6 +61,7 @@ const updateLastInvoiceNumber = () => {
 };
 
 const initialFormState = {
+  id: '',
   invoiceNo: '',
   generatedTime: new Date(),
   dueDate: getInitialDueDate(new Date()),
@@ -173,25 +176,107 @@ function Invoices() {
     }, 0);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const newInvoice = {
-      ...formData,
-      id: editingId || Date.now(),
-      generatedTime: formData.generatedTime.toISOString(),
-      dueDate: formData.dueDate.toISOString(),
+    
+    const selectedHousehold = households.find(h => h.id === formData.householdId);
+    if (!selectedHousehold) {
+      console.error('Household not found');
+      return;
+    }
+
+    const invoiceLines = formData.products.map((line, index) => {
+      const product = products.find(p => p.id === line.productId);
+      if (!product) return null;
+      
+      const totalPrice = product.price * line.quantity;
+      return {
+        line_number: index + 1,
+        product: {
+          id: product.id,
+          code: product.code || product.id,
+          name: product.productName,
+          quantity: product.quantity,
+          price: product.price,
+          currency: product.currency || 'EUR'
+        },
+        quantity: line.quantity,
+        total_price: totalPrice,
+        currency: product.currency || 'EUR'
+      };
+    }).filter(line => line !== null);
+
+    const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
+
+    const invoice = {
+      invoice_number: parseInt(formData.invoiceNo),
+      status: 'DRAFT',
+      generated_date: formData.generatedTime.toISOString(),
+      due_date: formData.dueDate.toISOString(),
+      household: {
+        id: selectedHousehold.id,
+        address: selectedHousehold.address,
+        zip_code: selectedHousehold.zipCode,
+        city: selectedHousehold.city,
+        country: selectedHousehold.country,
+        persons: selectedHousehold.persons.map(person => ({
+          id: person.id,
+          first_name: person.firstName,
+          last_name: person.lastName,
+          email_address: person.email,
+          phone_number: person.phone
+        }))
+      },
+      total_price: totalPrice,
+      currency: 'EUR',
+      invoice_lines: invoiceLines
     };
 
-    if (editingId !== null) {
-      setInvoices(invoices.map((invoice) =>
-        invoice.id === editingId ? newInvoice : invoice
-      ));
-      setEditingId(null);
-    } else {
-      setInvoices([...invoices, newInvoice]);
-      updateLastInvoiceNumber(); 
+    try {
+      const response = await fetch(`${API_BASE_URL}/invoices`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(invoice)
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const savedInvoice = await response.json();
+      
+      // Transform the server response to match our local data structure
+      const transformedInvoice = {
+        id: savedInvoice.id,
+        invoiceNo: savedInvoice.invoice_number.toString(),
+        status: savedInvoice.status,
+        generatedTime: savedInvoice.generated_date,
+        dueDate: savedInvoice.due_date,
+        householdId: savedInvoice.household.id,
+        products: savedInvoice.invoice_lines.map(line => ({
+          id: line.id, // Store the server-generated line ID
+          productId: line.product.id,
+          quantity: line.quantity
+        }))
+      };
+
+      // Update local state with the transformed invoice data
+      if (editingId !== null) {
+        setInvoices(invoices.map((inv) =>
+          inv.id === editingId ? transformedInvoice : inv
+        ));
+        setEditingId(null);
+      } else {
+        setInvoices([...invoices, transformedInvoice]);
+        updateLastInvoiceNumber();
+      }
+      resetForm();
+    } catch (error) {
+      console.error('Error saving invoice:', error);
+      // You might want to show an error message to the user here
     }
-    resetForm();
   };
 
   const handleEdit = (invoice) => {
