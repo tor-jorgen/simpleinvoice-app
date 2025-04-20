@@ -191,6 +191,7 @@ function Invoices() {
       
       const totalPrice = product.price * line.quantity;
       return {
+        id: line.id || null, // Use existing line ID or null for new lines
         line_number: index + 1,
         product: {
           id: product.id,
@@ -208,7 +209,7 @@ function Invoices() {
 
     const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
 
-    const invoice = {
+    const invoiceData = {
       invoice_number: parseInt(formData.invoiceNo),
       status: 'DRAFT',
       generated_date: formData.generatedTime.toISOString(),
@@ -233,13 +234,26 @@ function Invoices() {
     };
 
     try {
-      const response = await fetch(`${API_BASE_URL}/invoices`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(invoice)
-      });
+      let response;
+      if (editingId !== null) {
+        // Update existing invoice
+        response = await fetch(`${API_BASE_URL}/invoices/${editingId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(invoiceData)
+        });
+      } else {
+        // Create new invoice
+        response = await fetch(`${API_BASE_URL}/invoices`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(invoiceData)
+        });
+      }
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -280,12 +294,18 @@ function Invoices() {
   };
 
   const handleEdit = (invoice) => {
-    const generatedTime = new Date(invoice.generatedTime);
-    setFormData({
+    // Transform the invoice data for editing
+    const editData = {
       ...invoice,
-      generatedTime,
-      dueDate: new Date(invoice.dueDate)
-    });
+      generatedTime: new Date(invoice.generatedTime),
+      dueDate: new Date(invoice.dueDate),
+      products: invoice.products.map(product => ({
+        id: product.id, // Preserve the server-generated line ID
+        productId: product.productId,
+        quantity: product.quantity
+      }))
+    };
+    setFormData(editData);
     setEditingId(invoice.id);
   };
 
