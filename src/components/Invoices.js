@@ -62,7 +62,7 @@ const initialFormState = {
   invoiceNo: '',
   generatedTime: new Date(),
   dueDate: getInitialDueDate(new Date()),
-  personId: '',
+  householdId: '',
   products: [{ ...initialProductLine }],
 };
 
@@ -72,9 +72,9 @@ function Invoices() {
     return savedInvoices ? JSON.parse(savedInvoices) : [];
   });
   
-  const [persons] = useState(() => {
-    const savedPersons = localStorage.getItem('persons');
-    return savedPersons ? JSON.parse(savedPersons) : [];
+  const [households] = useState(() => {
+    const savedHouseholds = localStorage.getItem('households');
+    return savedHouseholds ? JSON.parse(savedHouseholds) : [];
   });
   
   const [products] = useState(() => {
@@ -210,9 +210,9 @@ function Invoices() {
     }
   };
 
-  const getPersonName = (personId) => {
-    const person = persons.find(p => p.id === personId);
-    return person ? `${person.firstName} ${person.lastName}` : 'Unknown';
+  const getHouseholdName = (householdId) => {
+    const household = households.find(h => h.id === householdId);
+    return household ? household.name : 'Unknown';
   };
 
   const getProductName = (productId) => {
@@ -252,18 +252,24 @@ function Invoices() {
                 />
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal">
-                  <InputLabel>{t('invoices.person')}</InputLabel>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: '300px' }}>
+                  <InputLabel>{t('invoices.household')}</InputLabel>
                   <Select
                     required
-                    name="personId"
-                    value={formData.personId}
+                    name="householdId"
+                    value={formData.householdId}
                     onChange={handleInputChange}
-                    label={t('invoices.person')}
+                    label={t('invoices.household')}
+                    sx={{ 
+                      '& .MuiSelect-select': {
+                        minWidth: '300px',
+                        whiteSpace: 'normal'
+                      }
+                    }}
                   >
-                    {persons.map((person) => (
-                      <MenuItem key={person.id} value={person.id}>
-                        {person.firstName} {person.lastName}
+                    {households.map((household) => (
+                      <MenuItem key={household.id} value={household.id}>
+                        {household.name}
                       </MenuItem>
                     ))}
                   </Select>
@@ -357,7 +363,7 @@ function Invoices() {
             <TableHead>
               <TableRow>
                 <TableCell align="right" sx={{ minWidth: 100 }}>{t('invoices.invoiceNo')}</TableCell>
-                <TableCell>{t('invoices.person')}</TableCell>
+                <TableCell>{t('invoices.household')}</TableCell>
                 <TableCell>{t('invoices.generatedTime')}</TableCell>
                 <TableCell>{t('invoices.dueDate')}</TableCell>
                 <TableCell>{t('invoices.products')}</TableCell>
@@ -369,7 +375,7 @@ function Invoices() {
               {invoices.map((invoice) => (
                 <TableRow key={invoice.id}>
                   <TableCell align="right">{invoice.invoiceNo}</TableCell>
-                  <TableCell>{getPersonName(invoice.personId)}</TableCell>
+                  <TableCell>{getHouseholdName(invoice.householdId)}</TableCell>
                   <TableCell>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
                   <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
                   <TableCell>
