@@ -1,0 +1,401 @@
+import React, { useState, useEffect, useContext } from 'react';
+import {
+  Container,
+  Paper,
+  TextField,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  IconButton,
+  Typography,
+  Box,
+  useTheme,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+  Grid,
+} from '@mui/material';
+import { 
+  Edit as EditIcon, 
+  Delete as DeleteIcon, 
+  ArrowBack as ArrowBackIcon,
+  Brightness4,
+  Brightness7,
+  Add as AddIcon,
+  Remove as RemoveIcon
+} from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import { ColorModeContext } from '../theme/ThemeContext';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
+import { DatePicker } from '@mui/x-date-pickers/DatePicker';
+import { addDays } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+
+const initialProductLine = {
+  productId: '',
+  quantity: 1,
+};
+
+const getInitialDueDate = (generatedTime) => {
+  const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
+  return addDays(generatedTime, defaultDueDays);
+};
+
+const getNextInvoiceNumber = () => {
+  const lastNumber = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
+  return (lastNumber + 1).toString();
+};
+
+const updateLastInvoiceNumber = () => {
+  const lastNumber = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
+  localStorage.setItem('lastInvoiceNumber', (lastNumber + 1).toString());
+};
+
+const initialFormState = {
+  invoiceNo: '',
+  generatedTime: new Date(),
+  dueDate: getInitialDueDate(new Date()),
+  personId: '',
+  products: [{ ...initialProductLine }],
+};
+
+function Invoices() {
+  const [invoices, setInvoices] = useState(() => {
+    const savedInvoices = localStorage.getItem('invoices');
+    return savedInvoices ? JSON.parse(savedInvoices) : [];
+  });
+  
+  const [persons] = useState(() => {
+    const savedPersons = localStorage.getItem('persons');
+    return savedPersons ? JSON.parse(savedPersons) : [];
+  });
+  
+  const [products] = useState(() => {
+    const savedProducts = localStorage.getItem('products');
+    return savedProducts ? JSON.parse(savedProducts) : [];
+  });
+
+  const [formData, setFormData] = useState(() => ({
+    ...initialFormState,
+    invoiceNo: getNextInvoiceNumber()
+  }));
+  const [editingId, setEditingId] = useState(null);
+  const navigate = useNavigate();
+  const theme = useTheme();
+  const { t } = useTranslation();
+  const colorMode = useContext(ColorModeContext);
+
+  // Update invoice number when component mounts or when returning to the page
+  useEffect(() => {
+    if (!editingId) {
+      setFormData(prev => ({
+        ...prev,
+        invoiceNo: getNextInvoiceNumber()
+      }));
+    }
+  }, [editingId]);
+
+  useEffect(() => {
+    localStorage.setItem('invoices', JSON.stringify(invoices));
+  }, [invoices]);
+
+  const resetForm = () => {
+    setFormData({
+      ...initialFormState,
+      invoiceNo: getNextInvoiceNumber(),
+      generatedTime: new Date(),
+      dueDate: getInitialDueDate(new Date())
+    });
+  };
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleDateChange = (name, value) => {
+    if (name === 'generatedTime') {
+      setFormData(prev => ({
+        ...prev,
+        generatedTime: value,
+        dueDate: getInitialDueDate(value)
+      }));
+    } else {
+      setFormData(prev => ({
+        ...prev,
+        [name]: value
+      }));
+    }
+  };
+
+  const handleProductLineChange = (index, field, value) => {
+    const newProducts = [...formData.products];
+    newProducts[index] = {
+      ...newProducts[index],
+      [field]: value
+    };
+    setFormData(prev => ({
+      ...prev,
+      products: newProducts
+    }));
+  };
+
+  const addProductLine = () => {
+    setFormData(prev => ({
+      ...prev,
+      products: [...prev.products, { ...initialProductLine }]
+    }));
+  };
+
+  const removeProductLine = (index) => {
+    if (formData.products.length > 1) {
+      setFormData(prev => ({
+        ...prev,
+        products: prev.products.filter((_, i) => i !== index)
+      }));
+    }
+  };
+
+  const calculateTotal = (invoice) => {
+    return invoice.products.reduce((total, line) => {
+      const product = products.find(p => p.id === line.productId);
+      return total + (product ? Number(product.price) * line.quantity : 0);
+    }, 0);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newInvoice = {
+      ...formData,
+      id: editingId || Date.now(),
+      generatedTime: formData.generatedTime.toISOString(),
+      dueDate: formData.dueDate.toISOString(),
+    };
+
+    if (editingId !== null) {
+      setInvoices(invoices.map((invoice) =>
+        invoice.id === editingId ? newInvoice : invoice
+      ));
+      setEditingId(null);
+    } else {
+      setInvoices([...invoices, newInvoice]);
+      updateLastInvoiceNumber(); 
+    }
+    resetForm();
+  };
+
+  const handleEdit = (invoice) => {
+    const generatedTime = new Date(invoice.generatedTime);
+    setFormData({
+      ...invoice,
+      generatedTime,
+      dueDate: new Date(invoice.dueDate)
+    });
+    setEditingId(invoice.id);
+  };
+
+  const handleDelete = (id) => {
+    if (window.confirm(t('invoices.deleteConfirm'))) {
+      setInvoices(invoices.filter((invoice) => invoice.id !== id));
+    }
+  };
+
+  const getPersonName = (personId) => {
+    const person = persons.find(p => p.id === personId);
+    return person ? `${person.firstName} ${person.lastName}` : 'Unknown';
+  };
+
+  const getProductName = (productId) => {
+    const product = products.find(p => p.id === productId);
+    return product ? product.productName : 'Unknown';
+  };
+
+  return (
+    <LocalizationProvider dateAdapter={AdapterDateFns}>
+      <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <IconButton onClick={() => navigate('/')} color="inherit">
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4">{t('invoices.title')}</Typography>
+          <IconButton onClick={colorMode.toggleColorMode} color="inherit">
+            {theme.palette.mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
+          </IconButton>
+        </Box>
+
+        <Paper sx={{ p: 3, mb: 4 }}>
+          <Typography variant="h5" gutterBottom>
+            {editingId !== null ? t('invoices.editInvoice') : t('invoices.newInvoice')}
+          </Typography>
+          <form onSubmit={handleSubmit}>
+            <Grid container spacing={2}>
+              <Grid item xs={12} md={6}>
+                <TextField
+                  required
+                  name="invoiceNo"
+                  label={t('invoices.invoiceNo')}
+                  value={formData.invoiceNo}
+                  onChange={handleInputChange}
+                  fullWidth
+                  margin="normal"
+                  disabled
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <FormControl fullWidth margin="normal">
+                  <InputLabel>{t('invoices.person')}</InputLabel>
+                  <Select
+                    required
+                    name="personId"
+                    value={formData.personId}
+                    onChange={handleInputChange}
+                    label={t('invoices.person')}
+                  >
+                    {persons.map((person) => (
+                      <MenuItem key={person.id} value={person.id}>
+                        {person.firstName} {person.lastName}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <DateTimePicker
+                  label={t('invoices.generatedTime')}
+                  value={formData.generatedTime}
+                  onChange={(newValue) => handleDateChange('generatedTime', newValue)}
+                  slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <DatePicker
+                  label={t('invoices.dueDate')}
+                  value={formData.dueDate}
+                  onChange={(newValue) => handleDateChange('dueDate', newValue)}
+                  slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
+                />
+              </Grid>
+            </Grid>
+
+            <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
+              {t('invoices.products')}
+            </Typography>
+            {formData.products.map((product, index) => (
+              <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2 }}>
+                <FormControl sx={{ flexGrow: 1 }}>
+                  <InputLabel>{t('invoices.products')}</InputLabel>
+                  <Select
+                    required
+                    value={product.productId}
+                    onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
+                    label={t('invoices.products')}
+                  >
+                    {products.map((p) => (
+                      <MenuItem key={p.id} value={p.id}>
+                        {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <TextField
+                  required
+                  type="number"
+                  label={t('invoices.quantity')}
+                  value={product.quantity}
+                  onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
+                  inputProps={{ min: 1 }}
+                  sx={{ width: 100 }}
+                />
+                <IconButton
+                  onClick={() => removeProductLine(index)}
+                  disabled={formData.products.length === 1}
+                  color="error"
+                >
+                  <RemoveIcon />
+                </IconButton>
+                {index === formData.products.length - 1 && (
+                  <IconButton onClick={addProductLine} color="primary">
+                    <AddIcon />
+                  </IconButton>
+                )}
+              </Box>
+            ))}
+
+            <Button
+              type="submit"
+              variant="contained"
+              sx={{ mt: 2, backgroundColor: theme.palette.custom.invoices }}
+            >
+              {editingId !== null ? t('buttons.updateInvoice') : t('buttons.addInvoice')}
+            </Button>
+            {editingId !== null && (
+              <Button
+                sx={{ mt: 2, ml: 2 }}
+                onClick={() => {
+                  setEditingId(null);
+                  resetForm();
+                }}
+              >
+                {t('buttons.cancel')}
+              </Button>
+            )}
+          </form>
+        </Paper>
+
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell align="right" sx={{ minWidth: 100 }}>{t('invoices.invoiceNo')}</TableCell>
+                <TableCell>{t('invoices.person')}</TableCell>
+                <TableCell>{t('invoices.generatedTime')}</TableCell>
+                <TableCell>{t('invoices.dueDate')}</TableCell>
+                <TableCell>{t('invoices.products')}</TableCell>
+                <TableCell align="right">{t('invoices.total')}</TableCell>
+                <TableCell>{t('invoices.actions')}</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {invoices.map((invoice) => (
+                <TableRow key={invoice.id}>
+                  <TableCell align="right">{invoice.invoiceNo}</TableCell>
+                  <TableCell>{getPersonName(invoice.personId)}</TableCell>
+                  <TableCell>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
+                  <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
+                  <TableCell>
+                    {invoice.products.map((product, index) => (
+                      <div key={index}>
+                        {getProductName(product.productId)} x {product.quantity}
+                      </div>
+                    ))}
+                  </TableCell>
+                  <TableCell align="right">{t('currency.symbol')}{calculateTotal(invoice).toFixed(2)}</TableCell>
+                  <TableCell>
+                    <IconButton onClick={() => handleEdit(invoice)} color="primary">
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton onClick={() => handleDelete(invoice.id)} color="error">
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </Container>
+    </LocalizationProvider>
+  );
+}
+
+export default Invoices;
