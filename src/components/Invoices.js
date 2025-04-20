@@ -309,9 +309,26 @@ function Invoices() {
     setEditingId(invoice.id);
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     if (window.confirm(t('invoices.deleteConfirm'))) {
-      setInvoices(invoices.filter((invoice) => invoice.id !== id));
+      try {
+        const response = await fetch(`${API_BASE_URL}/invoices/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        // Only remove from local state if the server delete was successful
+        setInvoices(invoices.filter((invoice) => invoice.id !== id));
+      } catch (error) {
+        console.error('Error deleting invoice:', error);
+        // You might want to show an error message to the user here
+      }
     }
   };
 
