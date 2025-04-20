@@ -1,0 +1,311 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Container,
+  Paper,
+  Typography,
+  Box,
+  Button,
+  TextField,
+  Grid,
+  IconButton,
+  Divider,
+  Table,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableBody,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+} from '@mui/material';
+import { Add as AddIcon, Remove as RemoveIcon, ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
+
+function generateId() {
+  return Math.random().toString(36).substr(2, 9) + Date.now();
+}
+
+const initialPerson = () => ({
+  id: generateId(),
+  firstName: '',
+  lastName: '',
+  email: '',
+  phone: '',
+});
+
+const initialHousehold = {
+  id: '',
+  name: '',
+  address: '',
+  zipCode: '',
+  city: '',
+  country: '',
+  persons: [initialPerson()],
+};
+
+const requiredFields = {
+  household: ['address', 'zipCode', 'city'],
+  person: ['firstName', 'lastName'],
+};
+
+function Households() {
+  const navigate = useNavigate();
+  const [households, setHouseholds] = useState(() => {
+    const saved = localStorage.getItem('households');
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [formData, setFormData] = useState(initialHousehold);
+  const [errors, setErrors] = useState({});
+  const [editingId, setEditingId] = useState(null);
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+
+  useEffect(() => {
+    localStorage.setItem('households', JSON.stringify(households));
+  }, [households]);
+
+  const handleHouseholdChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handlePersonChange = (idx, e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      persons: prev.persons.map((p, i) => i === idx ? { ...p, [name]: value } : p),
+    }));
+  };
+
+  const addPerson = () => {
+    setFormData(prev => ({ ...prev, persons: [...prev.persons, initialPerson()] }));
+  };
+
+  const removePerson = (idx) => {
+    if (formData.persons.length > 1) {
+      setFormData(prev => ({
+        ...prev,
+        persons: prev.persons.filter((_, i) => i !== idx),
+      }));
+    }
+  };
+
+  const validate = () => {
+    let newErrors = {};
+    requiredFields.household.forEach(field => {
+      if (!formData[field]) newErrors[field] = 'Required';
+    });
+    formData.persons.forEach((person, idx) => {
+      requiredFields.person.forEach(field => {
+        if (!person[field]) {
+          newErrors[`person-${idx}-${field}`] = 'Required';
+        }
+      });
+    });
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    if (!editingId) {
+      // Create household via API
+      try {
+        const payload = {
+          name: formData.name,
+          address: formData.address,
+          zip_code: formData.zipCode,
+          city: formData.city,
+          country: formData.country,
+          persons: formData.persons.map(p => ({
+            first_name: p.firstName,
+            last_name: p.lastName,
+            email_address: p.email,
+            phone_number: p.phone,
+          })),
+        };
+        const response = await fetch(`${API_BASE_URL}/households`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Origin': window.location.origin,
+          },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error('Household POST error:', response.status, response.statusText, errorText);
+          throw new Error('Failed to register household');
+        }
+        const data = await response.json();
+        const hh = data.household;
+        setHouseholds([...households, {
+          id: hh.id,
+          name: hh.name,
+          address: hh.address,
+          zipCode: hh.zip_code,
+          city: hh.city,
+          country: hh.country,
+          persons: (hh.persons || []).map(p => ({
+            id: p.id,
+            firstName: p.first_name,
+            lastName: p.last_name,
+            email: p.email_address,
+            phone: p.phone_number,
+          })),
+        }]);
+        setFormData(initialHousehold);
+        setErrors({});
+      } catch (err) {
+        alert(err.message || 'Error registering household');
+      }
+    } else {
+      // Local update for editing
+      let householdId = editingId;
+      const personsWithIds = formData.persons.map(person => ({
+        ...person,
+        id: person.id || generateId(),
+      }));
+      const newHousehold = {
+        ...formData,
+        id: householdId,
+        persons: personsWithIds,
+      };
+      setHouseholds(households.map(hh => hh.id === editingId ? newHousehold : hh));
+      setEditingId(null);
+      setFormData(initialHousehold);
+      setErrors({});
+    }
+  };
+
+  const handleEdit = (household) => {
+    setFormData({
+      ...household,
+      persons: household.persons.map(person => ({ ...person })),
+    });
+    setEditingId(household.id);
+  };
+
+  const handleDelete = (id) => {
+    setDeleteDialog({ open: true, id });
+  };
+
+  const confirmDelete = () => {
+    setHouseholds(households.filter(hh => hh.id !== deleteDialog.id));
+    setDeleteDialog({ open: false, id: null });
+    if (editingId === deleteDialog.id) {
+      setEditingId(null);
+      setFormData(initialHousehold);
+    }
+  };
+
+  const cancelDelete = () => {
+    setDeleteDialog({ open: false, id: null });
+  };
+
+  return (
+    <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+        <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 2 }}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h4">Register Household</Typography>
+      </Box>
+
+      <Paper sx={{ p: 3, mb: 4 }}>
+        <Typography variant="h5" gutterBottom>{editingId ? 'Edit Household' : 'Household Details'}</Typography>
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <TextField label="Name" name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <TextField label="Country" name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <TextField label="Address*" name="address" value={formData.address} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.address} helperText={errors.address} />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField label="Zip Code*" name="zipCode" value={formData.zipCode} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.zipCode} helperText={errors.zipCode} />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <TextField label="City*" name="city" value={formData.city} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.city} helperText={errors.city} />
+            </Grid>
+          </Grid>
+
+          <Divider sx={{ my: 3 }} />
+          <Typography variant="h6" sx={{ mb: 2 }}>Persons in Household</Typography>
+          {formData.persons.map((person, idx) => (
+            <Box key={person.id} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
+              <TextField label="First Name*" name="firstName" value={person.firstName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-firstName`]} helperText={errors[`person-${idx}-firstName`]} sx={{ flex: 1 }} />
+              <TextField label="Last Name*" name="lastName" value={person.lastName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-lastName`]} helperText={errors[`person-${idx}-lastName`]} sx={{ flex: 1 }} />
+              <TextField label="Email" name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+              <TextField label="Phone" name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+              <IconButton onClick={() => removePerson(idx)} disabled={formData.persons.length === 1} color="error"><RemoveIcon /></IconButton>
+              {idx === formData.persons.length - 1 && (
+                <IconButton onClick={addPerson} color="primary"><AddIcon /></IconButton>
+              )}
+            </Box>
+          ))}
+
+          <Button type="submit" variant="contained" sx={{ mt: 2 }}>{editingId ? 'Update Household' : 'Register Household'}</Button>
+          {editingId && (
+            <Button sx={{ mt: 2, ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>Cancel</Button>
+          )}
+        </form>
+      </Paper>
+
+      {/* Households List */}
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h6" gutterBottom>Registered Households</Typography>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Name</TableCell>
+              <TableCell>Address</TableCell>
+              <TableCell>Zip</TableCell>
+              <TableCell>City</TableCell>
+              <TableCell>Country</TableCell>
+              <TableCell>Persons</TableCell>
+              <TableCell align="center">Actions</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {households.map(hh => (
+              <TableRow key={hh.id} selected={editingId === hh.id}>
+                <TableCell>{hh.name}</TableCell>
+                <TableCell>{hh.address}</TableCell>
+                <TableCell>{hh.zipCode}</TableCell>
+                <TableCell>{hh.city}</TableCell>
+                <TableCell>{hh.country}</TableCell>
+                <TableCell>
+                  {hh.persons.map((p, i) => (
+                    <div key={p.id}>{p.firstName} {p.lastName}</div>
+                  ))}
+                </TableCell>
+                <TableCell align="center">
+                  <IconButton onClick={() => handleEdit(hh)} color="primary"><EditIcon /></IconButton>
+                  <IconButton onClick={() => handleDelete(hh.id)} color="error"><DeleteIcon /></IconButton>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Paper>
+
+      <Dialog open={deleteDialog.open} onClose={cancelDelete}>
+        <DialogTitle>Delete Household</DialogTitle>
+        <DialogContent>Are you sure you want to delete this household?</DialogContent>
+        <DialogActions>
+          <Button onClick={cancelDelete}>Cancel</Button>
+          <Button onClick={confirmDelete} color="error">Delete</Button>
+        </DialogActions>
+      </Dialog>
+    </Container>
+  );
+}
+
+export default Households;

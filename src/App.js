@@ -14,6 +14,7 @@ import Persons from './components/Persons';
 import Products from './components/Products';
 import Invoices from './components/Invoices';
 import Settings from './components/Settings';
+import Households from './components/Households';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -35,6 +36,15 @@ function HomePage() {
         {t('appTitle')}
       </Typography>
       <Box className="button-container">
+        <Button
+          className="register-button"
+          onClick={() => navigate('/households')}
+          variant="contained"
+          size="large"
+          sx={{ backgroundColor: theme.palette.primary.main, mb: 2 }}
+        >
+          Register Households
+        </Button>
         <Button
           className="register-button"
           onClick={() => navigate('/persons')}
@@ -73,6 +83,7 @@ function AppContent() {
       <CssBaseline />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/households" element={<Households />} />
         <Route path="/persons" element={<Persons />} />
         <Route path="/products" element={<Products />} />
         <Route path="/invoices" element={<Invoices />} />
