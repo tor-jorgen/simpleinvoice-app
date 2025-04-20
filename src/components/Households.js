@@ -111,23 +111,37 @@ function Households() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    if (!editingId) {
-      // Create household via API
-      try {
-        const payload = {
-          name: formData.name,
-          address: formData.address,
-          zip_code: formData.zipCode,
-          city: formData.city,
-          country: formData.country,
-          persons: formData.persons.map(p => ({
-            first_name: p.firstName,
-            last_name: p.lastName,
-            email_address: p.email,
-            phone_number: p.phone,
-          })),
-        };
-        const response = await fetch(`${API_BASE_URL}/households`, {
+
+    const payload = {
+      name: formData.name,
+      address: formData.address,
+      zip_code: formData.zipCode,
+      city: formData.city,
+      country: formData.country,
+      persons: formData.persons.map(p => ({
+        id: p.id || null, // Use existing ID or null for new persons
+        first_name: p.firstName,
+        last_name: p.lastName,
+        email_address: p.email,
+        phone_number: p.phone,
+      })),
+    };
+
+    try {
+      let response;
+      if (editingId) {
+        // Update existing household
+        response = await fetch(`${API_BASE_URL}/households/${editingId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Origin': window.location.origin,
+          },
+          body: JSON.stringify(payload),
+        });
+      } else {
+        // Create new household
+        response = await fetch(`${API_BASE_URL}/households`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -135,70 +149,84 @@ function Households() {
           },
           body: JSON.stringify(payload),
         });
-        if (!response.ok) {
-          const errorText = await response.text();
-          console.error('Household POST error:', response.status, response.statusText, errorText);
-          throw new Error('Failed to register household');
-        }
-        const data = await response.json();
-        const hh = data.household;
-        setHouseholds([...households, {
-          id: hh.id,
-          name: hh.name,
-          address: hh.address,
-          zipCode: hh.zip_code,
-          city: hh.city,
-          country: hh.country,
-          persons: (hh.persons || []).map(p => ({
-            id: p.id,
-            firstName: p.first_name,
-            lastName: p.last_name,
-            email: p.email_address,
-            phone: p.phone_number,
-          })),
-        }]);
-        setFormData(initialHousehold);
-        setErrors({});
-      } catch (err) {
-        alert(err.message || 'Error registering household');
       }
-    } else {
-      // Local update for editing
-      let householdId = editingId;
-      const personsWithIds = formData.persons.map(person => ({
-        ...person,
-        id: person.id || generateId(),
-      }));
-      const newHousehold = {
-        ...formData,
-        id: householdId,
-        persons: personsWithIds,
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Household API error:', response.status, response.statusText, errorText);
+        throw new Error(editingId ? 'Failed to update household' : 'Failed to register household');
+      }
+
+      const data = await response.json();
+      const hh = data.household;
+
+      // Transform the API response to match our local data structure
+      const transformedHousehold = {
+        id: hh.id,
+        name: hh.name,
+        address: hh.address,
+        zipCode: hh.zip_code,
+        city: hh.city,
+        country: hh.country,
+        persons: (hh.persons || []).map(p => ({
+          id: p.id,
+          firstName: p.first_name,
+          lastName: p.last_name,
+          email: p.email_address,
+          phone: p.phone_number,
+        })),
       };
-      setHouseholds(households.map(hh => hh.id === editingId ? newHousehold : hh));
-      setEditingId(null);
+
+      if (editingId) {
+        setHouseholds(households.map(h => h.id === editingId ? transformedHousehold : h));
+        setEditingId(null);
+      } else {
+        setHouseholds([...households, transformedHousehold]);
+      }
+      
       setFormData(initialHousehold);
       setErrors({});
+    } catch (err) {
+      alert(err.message || 'Error processing household');
     }
   };
 
   const handleEdit = (household) => {
     setFormData({
       ...household,
-      persons: household.persons.map(person => ({ ...person })),
+      persons: household.persons.map(person => ({ ...person })), // Preserve person IDs
     });
     setEditingId(household.id);
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = async (id) => {
     setDeleteDialog({ open: true, id });
   };
 
-  const confirmDelete = () => {
-    setHouseholds(households.filter(hh => hh.id !== deleteDialog.id));
-    setDeleteDialog({ open: false, id: null });
-    if (editingId === deleteDialog.id) {
-      setEditingId(null);
-      setFormData(initialHousehold);
+  const confirmDelete = async () => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/households/${deleteDialog.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Origin': window.location.origin,
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to delete household: ${response.status}`);
+      }
+
+      setHouseholds(households.filter(hh => hh.id !== deleteDialog.id));
+      setDeleteDialog({ open: false, id: null });
+      
+      if (editingId === deleteDialog.id) {
+        setEditingId(null);
+        setFormData(initialHousehold);
+      }
+    } catch (err) {
+      console.error('Error deleting household:', err);
+      alert('Failed to delete household');
     }
   };
 
