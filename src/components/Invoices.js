@@ -533,6 +533,7 @@ function Invoices() {
               <TableRow>
                 <TableCell align="right" sx={{ minWidth: 100 }}>{t('invoices.invoiceNo')}</TableCell>
                 <TableCell>Household</TableCell>
+                <TableCell>Status</TableCell>
                 <TableCell>{t('invoices.generatedTime')}</TableCell>
                 <TableCell>{t('invoices.dueDate')}</TableCell>
                 <TableCell>{t('invoices.products')}</TableCell>
@@ -545,6 +546,7 @@ function Invoices() {
                 <TableRow key={invoice.id}>
                   <TableCell align="right">{invoice.invoiceNo}</TableCell>
                   <TableCell>{getHouseholdName(invoice.householdId)}</TableCell>
+                  <TableCell>{invoice.status}</TableCell>
                   <TableCell>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
                   <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
                   <TableCell>

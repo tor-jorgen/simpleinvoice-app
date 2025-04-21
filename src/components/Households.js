@@ -43,7 +43,7 @@ const initialHousehold = {
   zipCode: '',
   city: '',
   country: '',
-  persons: [initialPerson()],
+  persons: [],
 };
 
 const requiredFields = {
@@ -84,12 +84,10 @@ function Households() {
   };
 
   const removePerson = (idx) => {
-    if (formData.persons.length > 1) {
-      setFormData(prev => ({
-        ...prev,
-        persons: prev.persons.filter((_, i) => i !== idx),
-      }));
-    }
+    setFormData(prev => ({
+      ...prev,
+      persons: prev.persons.filter((_, i) => i !== idx),
+    }));
   };
 
   const validate = () => {
@@ -266,23 +264,36 @@ function Households() {
 
           <Divider sx={{ my: 3 }} />
           <Typography variant="h6" sx={{ mb: 2 }}>Persons in Household</Typography>
-          {formData.persons.map((person, idx) => (
-            <Box key={person.id} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-              <TextField label="First Name*" name="firstName" value={person.firstName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-firstName`]} helperText={errors[`person-${idx}-firstName`]} sx={{ flex: 1 }} />
-              <TextField label="Last Name*" name="lastName" value={person.lastName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-lastName`]} helperText={errors[`person-${idx}-lastName`]} sx={{ flex: 1 }} />
-              <TextField label="Email" name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
-              <TextField label="Phone" name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
-              <IconButton onClick={() => removePerson(idx)} disabled={formData.persons.length === 1} color="error"><RemoveIcon /></IconButton>
-              {idx === formData.persons.length - 1 && (
-                <IconButton onClick={addPerson} color="primary"><AddIcon /></IconButton>
-              )}
-            </Box>
-          ))}
-
-          <Button type="submit" variant="contained" sx={{ mt: 2 }}>{editingId ? 'Update Household' : 'Register Household'}</Button>
-          {editingId && (
-            <Button sx={{ mt: 2, ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>Cancel</Button>
+          {formData.persons.length === 0 ? null : (
+            formData.persons.map((person, idx) => (
+              <Box key={person.id || idx} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
+                <TextField label="First Name*" name="firstName" value={person.firstName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-firstName`]} helperText={errors[`person-${idx}-firstName`]} sx={{ flex: 1 }} />
+                <TextField label="Last Name*" name="lastName" value={person.lastName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-lastName`]} helperText={errors[`person-${idx}-lastName`]} sx={{ flex: 1 }} />
+                <TextField label="Email" name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+                <TextField label="Phone" name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+                <IconButton onClick={() => removePerson(idx)} color="error" sx={{ ml: 1 }}>
+                  <DeleteIcon />
+                </IconButton>
+              </Box>
+            ))
           )}
+          <Button
+            variant="outlined"
+            startIcon={<AddIcon />}
+            color="primary"
+            onClick={addPerson}
+            sx={{ mb: 2 }}
+          >
+            ADD PERSON
+          </Button>
+          <Box sx={{ mt: 4 }}>
+            <Button type="submit" variant="contained">
+              {editingId ? 'Update Household' : 'Register Household'}
+            </Button>
+            {editingId && (
+              <Button sx={{ ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>Cancel</Button>
+            )}
+          </Box>
         </form>
       </Paper>
 
