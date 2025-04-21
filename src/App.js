@@ -32,13 +32,13 @@ function HomePage() {
       <Typography variant="h3" gutterBottom>
         {t('appTitle')}
       </Typography>
-      <Box className="button-container">
+      <Box className="button-container" sx={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'stretch', width: '100%', maxWidth: 500, mx: 'auto', my: 5 }}>
         <Button
           className="register-button"
           onClick={() => navigate('/households')}
           variant="contained"
           size="large"
-          sx={{ backgroundColor: theme.palette.primary.main, mb: 2 }}
+          sx={{ backgroundColor: theme.palette.primary.main }}
         >
           Register Households
         </Button>
@@ -74,7 +74,7 @@ function HomePage() {
           onClick={() => navigate('/generate-invoice')}
           variant="contained"
           size="large"
-          sx={{ backgroundColor: theme.palette.custom.invoices, mt: 2 }}
+          sx={{ backgroundColor: theme.palette.custom.invoices }}
         >
           Generate invoices
         </Button>
@@ -83,7 +83,7 @@ function HomePage() {
           onClick={() => navigate('/settings')}
           variant="contained"
           size="large"
-          sx={{ backgroundColor: theme.palette.primary.main, mt: 2 }}
+          sx={{ backgroundColor: theme.palette.primary.main }}
         >
           Settings
         </Button>
