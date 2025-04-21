@@ -144,10 +144,10 @@ function GenerateInvoice() {
             </Grid>
           </Grid>
           <Box mt={3}>
-            <Typography variant="h6">Invoice Lines</Typography>
+            <Typography variant="h6" sx={{ mb: 2 }}>Invoice Lines</Typography>
             {invoiceLines.map((line, idx) => (
-              <Grid container spacing={2} alignItems="center" key={line.id}>
-                <Grid item xs={6} sm={4}>
+              <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
+                <Grid item sx={{ flex: 2, minWidth: 200 }}>
                   <FormControl fullWidth required>
                     <InputLabel>Product</InputLabel>
                     <Select
@@ -162,7 +162,7 @@ function GenerateInvoice() {
                     </Select>
                   </FormControl>
                 </Grid>
-                <Grid item xs={3} sm={2}>
+                <Grid item sx={{ flex: '0 1 90px', minWidth: 80, maxWidth: 120 }}>
                   <TextField
                     label="Quantity"
                     type="number"
@@ -170,9 +170,10 @@ function GenerateInvoice() {
                     onChange={(e) => handleLineChange(line.id, 'quantity', parseInt(e.target.value, 10) || 1)}
                     required
                     fullWidth
+                    inputProps={{ maxLength: 5 }}
                   />
                 </Grid>
-                <Grid item xs={3} sm={2}>
+                <Grid item sx={{ flex: 1, minWidth: 100 }}>
                   <TextField
                     label="Total Price"
                     value={line.totalPrice}
@@ -180,7 +181,7 @@ function GenerateInvoice() {
                     fullWidth
                   />
                 </Grid>
-                <Grid item xs={12} sm={2}>
+                <Grid item sx={{ flex: '0 1 40px', minWidth: 40 }}>
                   <IconButton onClick={() => handleDeleteLine(line.id)} color="error"><DeleteIcon /></IconButton>
                 </Grid>
               </Grid>
