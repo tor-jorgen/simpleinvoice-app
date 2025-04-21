@@ -29,7 +29,7 @@ function generateId() {
 }
 
 const initialPerson = () => ({
-  id: generateId(),
+  id: null, // Always null when registering new person
   firstName: '',
   lastName: '',
   email: '',
@@ -37,7 +37,7 @@ const initialPerson = () => ({
 });
 
 const initialHousehold = {
-  id: '',
+  id: null, // Always null when registering new household
   name: '',
   address: '',
   zipCode: '',
@@ -119,7 +119,7 @@ function Households() {
       city: formData.city,
       country: formData.country,
       persons: formData.persons.map(p => ({
-        id: p.id || null, // Use existing ID or null for new persons
+        id: null, // Always null when registering new person
         first_name: p.firstName,
         last_name: p.lastName,
         email_address: p.email,
