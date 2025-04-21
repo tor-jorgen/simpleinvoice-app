@@ -1,0 +1,213 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Container,
+  Paper,
+  Typography,
+  Box,
+  Button,
+  TextField,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+  IconButton,
+  Checkbox,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemSecondaryAction,
+  Grid,
+} from '@mui/material';
+import { Add as AddIcon, Delete as DeleteIcon, ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
+import { addDays, format } from 'date-fns';
+
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
+function GenerateInvoice() {
+  const navigate = useNavigate();
+  const [products, setProducts] = useState([]);
+  const [households, setHouseholds] = useState([]);
+  const [checkedHouseholds, setCheckedHouseholds] = useState([]);
+  const [invoiceLines, setInvoiceLines] = useState([]);
+  const [dueDate, setDueDate] = useState('');
+  const [lastInvoiceNumber, setLastInvoiceNumber] = useState(0);
+  const [defaultDueDays, setDefaultDueDays] = useState(30);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch config, products, households
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true);
+      // Simulate config fetch from localStorage (as in Settings.js)
+      const lastInv = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
+      const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
+      setLastInvoiceNumber(lastInv);
+      setDefaultDueDays(dueDays);
+      // Fetch products
+      const productRes = await fetch(`${API_BASE_URL}/products`);
+      const productData = await productRes.json();
+      setProducts(productData);
+      // Fetch households
+      const hhRes = await fetch(`${API_BASE_URL}/households`);
+      const hhData = await hhRes.json();
+      setHouseholds(hhData);
+      setLoading(false);
+      // Set default due date
+      const today = new Date();
+      setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
+    }
+    fetchData();
+  }, []);
+
+  const today = format(new Date(), 'yyyy-MM-dd');
+  const nextInvoiceNumber = lastInvoiceNumber + 1;
+
+  const handleAddLine = () => {
+    setInvoiceLines([
+      ...invoiceLines,
+      { id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 },
+    ]);
+  };
+
+  const handleDeleteLine = (id) => {
+    setInvoiceLines(invoiceLines.filter((line) => line.id !== id));
+  };
+
+  const handleLineChange = (id, field, value) => {
+    setInvoiceLines((prev) =>
+      prev.map((line) => {
+        if (line.id !== id) return line;
+        let updated = { ...line, [field]: value };
+        if (field === 'productId' || field === 'quantity') {
+          const product = products.find((p) => p.id === (field === 'productId' ? value : line.productId));
+          const qty = field === 'quantity' ? value : line.quantity;
+          updated.totalPrice = product ? product.price * qty : 0;
+        }
+        return updated;
+      })
+    );
+  };
+
+  const handleHouseholdCheck = (id) => {
+    setCheckedHouseholds((prev) =>
+      prev.includes(id) ? prev.filter((hid) => hid !== id) : [...prev, id]
+    );
+  };
+
+  const handleDueDateChange = (e) => {
+    setDueDate(e.target.value);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    // Prepare invoice data for POST
+    const invoice = {
+      invoiceNo: nextInvoiceNumber,
+      status: 'UNPAID',
+      generatedTime: today,
+      dueDate,
+      invoiceLines: invoiceLines.map(({ id, ...rest }) => rest), // hide id, server generates
+      households: checkedHouseholds,
+    };
+    // POST to backend
+    await fetch(`${API_BASE_URL}/invoices`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(invoice),
+    });
+    // Update lastInvoiceNumber in localStorage
+    localStorage.setItem('lastInvoiceNumber', nextInvoiceNumber.toString());
+    navigate('/invoices');
+  };
+
+  if (loading) return <Typography>Loading...</Typography>;
+
+  return (
+    <Container maxWidth="md" sx={{ mt: 4 }}>
+      <Paper sx={{ p: 4 }}>
+        <IconButton onClick={() => navigate('/')}><ArrowBackIcon /></IconButton>
+        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        <form onSubmit={handleSubmit}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Generated Date" value={today} InputProps={{ readOnly: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Due Date" type="date" value={dueDate} onChange={handleDueDateChange} required fullWidth margin="normal" InputLabelProps={{ shrink: true }} />
+            </Grid>
+          </Grid>
+          <Box mt={3}>
+            <Typography variant="h6">Invoice Lines</Typography>
+            {invoiceLines.map((line, idx) => (
+              <Grid container spacing={2} alignItems="center" key={line.id}>
+                <Grid item xs={6} sm={4}>
+                  <FormControl fullWidth required>
+                    <InputLabel>Product</InputLabel>
+                    <Select
+                      value={line.productId}
+                      label="Product"
+                      onChange={(e) => handleLineChange(line.id, 'productId', e.target.value)}
+                      required
+                    >
+                      {products.map((p) => (
+                        <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={3} sm={2}>
+                  <TextField
+                    label="Quantity"
+                    type="number"
+                    value={line.quantity}
+                    onChange={(e) => handleLineChange(line.id, 'quantity', parseInt(e.target.value, 10) || 1)}
+                    required
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={3} sm={2}>
+                  <TextField
+                    label="Total Price"
+                    value={line.totalPrice}
+                    InputProps={{ readOnly: true }}
+                    fullWidth
+                  />
+                </Grid>
+                <Grid item xs={12} sm={2}>
+                  <IconButton onClick={() => handleDeleteLine(line.id)} color="error"><DeleteIcon /></IconButton>
+                </Grid>
+              </Grid>
+            ))}
+            <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2 }} variant="outlined">Add Line</Button>
+          </Box>
+          <Box mt={3}>
+            <Typography variant="h6">Households</Typography>
+            <List>
+              {households.map((hh) => (
+                <ListItem key={hh.id}>
+                  <Checkbox
+                    checked={checkedHouseholds.includes(hh.id)}
+                    onChange={() => handleHouseholdCheck(hh.id)}
+                  />
+                  <ListItemText primary={hh.name} />
+                </ListItem>
+              ))}
+            </List>
+          </Box>
+          <Box mt={4}>
+            <Button type="submit" variant="contained" color="primary">Generate Invoice</Button>
+          </Box>
+        </form>
+      </Paper>
+    </Container>
+  );
+}
+
+export default GenerateInvoice;

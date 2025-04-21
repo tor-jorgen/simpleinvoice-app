@@ -15,6 +15,7 @@ import Products from './components/Products';
 import Invoices from './components/Invoices';
 import Settings from './components/Settings';
 import Households from './components/Households';
+import GenerateInvoice from './components/GenerateInvoice';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -72,6 +73,15 @@ function HomePage() {
         >
           {t('buttons.registerInvoices')}
         </Button>
+        <Button
+          className="register-button"
+          onClick={() => navigate('/generate-invoice')}
+          variant="contained"
+          size="large"
+          sx={{ backgroundColor: theme.palette.custom.invoices, mt: 2 }}
+        >
+          Generate invoices
+        </Button>
       </Box>
     </Container>
   );
@@ -88,6 +98,7 @@ function AppContent() {
         <Route path="/products" element={<Products />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/generate-invoice" element={<GenerateInvoice />} />
       </Routes>
     </Router>
   );
