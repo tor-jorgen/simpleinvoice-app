@@ -418,46 +418,56 @@ function Invoices() {
             <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
               {t('invoices.products')}
             </Typography>
-            {formData.products.map((product, index) => (
-              <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2 }}>
-                <FormControl sx={{ flexGrow: 1 }}>
-                  <InputLabel>{t('invoices.products')}</InputLabel>
-                  <Select
+            {formData.products.map((product, index) => {
+              const selectedProduct = products.find(p => p.id === product.productId);
+              const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
+              return (
+                <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2 }}>
+                  <FormControl sx={{ flexGrow: 1 }}>
+                    <InputLabel>{t('invoices.products')}</InputLabel>
+                    <Select
+                      required
+                      value={product.productId}
+                      onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
+                      label={t('invoices.products')}
+                    >
+                      {products.map((p) => (
+                        <MenuItem key={p.id} value={p.id}>
+                          {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                  <TextField
                     required
-                    value={product.productId}
-                    onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
-                    label={t('invoices.products')}
+                    type="number"
+                    label={t('invoices.quantity')}
+                    value={product.quantity}
+                    onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
+                    inputProps={{ min: 1 }}
+                    sx={{ width: 100 }}
+                  />
+                  <TextField
+                    label={t('invoices.totalPrice')}
+                    value={totalPrice.toFixed(2)}
+                    InputProps={{ readOnly: true }}
+                    sx={{ width: 120 }}
+                  />
+                  <IconButton
+                    onClick={() => removeProductLine(index)}
+                    disabled={formData.products.length === 1}
+                    color="error"
                   >
-                    {products.map((p) => (
-                      <MenuItem key={p.id} value={p.id}>
-                        {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-                <TextField
-                  required
-                  type="number"
-                  label={t('invoices.quantity')}
-                  value={product.quantity}
-                  onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
-                  inputProps={{ min: 1 }}
-                  sx={{ width: 100 }}
-                />
-                <IconButton
-                  onClick={() => removeProductLine(index)}
-                  disabled={formData.products.length === 1}
-                  color="error"
-                >
-                  <RemoveIcon />
-                </IconButton>
-                {index === formData.products.length - 1 && (
-                  <IconButton onClick={addProductLine} color="primary">
-                    <AddIcon />
+                    <RemoveIcon />
                   </IconButton>
-                )}
-              </Box>
-            ))}
+                  {index === formData.products.length - 1 && (
+                    <IconButton onClick={addProductLine} color="primary">
+                      <AddIcon />
+                    </IconButton>
+                  )}
+                </Box>
+              );
+            })}
 
             <Button
               type="submit"
