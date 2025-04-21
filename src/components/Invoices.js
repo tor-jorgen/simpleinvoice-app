@@ -60,13 +60,15 @@ const updateLastInvoiceNumber = () => {
   localStorage.setItem('lastInvoiceNumber', (lastNumber + 1).toString());
 };
 
+const defaultStatus = 'UNPAID';
 const initialFormState = {
   id: '',
   invoiceNo: '',
   generatedTime: new Date(),
   dueDate: getInitialDueDate(new Date()),
   householdId: '',
-  products: [{ ...initialProductLine }],
+  status: defaultStatus,
+  products: [],
 };
 
 function Invoices() {
@@ -161,12 +163,10 @@ function Invoices() {
   };
 
   const removeProductLine = (index) => {
-    if (formData.products.length > 1) {
-      setFormData(prev => ({
-        ...prev,
-        products: prev.products.filter((_, i) => i !== index)
-      }));
-    }
+    setFormData(prev => ({
+      ...prev,
+      products: prev.products.filter((_, i) => i !== index)
+    }));
   };
 
   const calculateTotal = (invoice) => {
@@ -211,7 +211,7 @@ function Invoices() {
 
     const invoiceData = {
       invoice_number: parseInt(formData.invoiceNo),
-      status: 'DRAFT',
+      status: formData.status,
       generated_date: formData.generatedTime.toISOString(),
       due_date: formData.dueDate.toISOString(),
       household: {
@@ -297,6 +297,7 @@ function Invoices() {
     // Transform the invoice data for editing
     const editData = {
       ...invoice,
+      status: invoice.status || defaultStatus,
       generatedTime: new Date(invoice.generatedTime),
       dueDate: new Date(invoice.dueDate),
       products: invoice.products.map(product => ({
@@ -398,6 +399,23 @@ function Invoices() {
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }}>
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    name="status"
+                    value={formData.status}
+                    label="Status"
+                    onChange={handleInputChange}
+                    required
+                  >
+                    <MenuItem value="UNPAID">UNPAID</MenuItem>
+                    <MenuItem value="PAID">PAID</MenuItem>
+                    <MenuItem value="REPLACED">REPLACED</MenuItem>
+                    <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+              <Grid item xs={12} md={6}>
                 <DateTimePicker
                   label={t('invoices.generatedTime')}
                   value={formData.generatedTime}
@@ -418,75 +436,94 @@ function Invoices() {
             <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
               {t('invoices.products')}
             </Typography>
-            {formData.products.map((product, index) => {
-              const selectedProduct = products.find(p => p.id === product.productId);
-              const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
-              return (
-                <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2 }}>
-                  <FormControl sx={{ flexGrow: 1 }}>
-                    <InputLabel>{t('invoices.products')}</InputLabel>
-                    <Select
-                      required
-                      value={product.productId}
-                      onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
-                      label={t('invoices.products')}
-                    >
-                      {products.map((p) => (
-                        <MenuItem key={p.id} value={p.id}>
-                          {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </FormControl>
-                  <TextField
-                    required
-                    type="number"
-                    label={t('invoices.quantity')}
-                    value={product.quantity}
-                    onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
-                    inputProps={{ min: 1 }}
-                    sx={{ width: 100 }}
-                  />
-                  <TextField
-                    label={t('invoices.totalPrice')}
-                    value={totalPrice.toFixed(2)}
-                    InputProps={{ readOnly: true }}
-                    sx={{ width: 120 }}
-                  />
-                  <IconButton
-                    onClick={() => removeProductLine(index)}
-                    disabled={formData.products.length === 1}
-                    color="error"
-                  >
-                    <RemoveIcon />
-                  </IconButton>
-                  {index === formData.products.length - 1 && (
-                    <IconButton onClick={addProductLine} color="primary">
-                      <AddIcon />
-                    </IconButton>
-                  )}
-                </Box>
-              );
-            })}
-
-            <Button
-              type="submit"
-              variant="contained"
-              sx={{ mt: 2, backgroundColor: theme.palette.custom.invoices }}
-            >
-              {editingId !== null ? t('buttons.updateInvoice') : t('buttons.addInvoice')}
-            </Button>
-            {editingId !== null && (
+            {formData.products.length === 0 ? (
               <Button
-                sx={{ mt: 2, ml: 2 }}
-                onClick={() => {
-                  setEditingId(null);
-                  resetForm();
-                }}
+                variant="outlined"
+                startIcon={<AddIcon />}
+                color="primary"
+                onClick={addProductLine}
+                sx={{ mb: 2 }}
               >
-                {t('buttons.cancel')}
+                + {t('invoices.addProduct') || 'Add Product'}
               </Button>
+            ) : (
+              <>
+                {formData.products.map((product, index) => {
+                  const selectedProduct = products.find(p => p.id === product.productId);
+                  const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
+                  return (
+                    <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
+                      <FormControl sx={{ flexGrow: 1 }}>
+                        <InputLabel>{t('invoices.products')}</InputLabel>
+                        <Select
+                          required
+                          value={product.productId}
+                          onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
+                          label={t('invoices.products')}
+                        >
+                          {products.map((p) => (
+                            <MenuItem key={p.id} value={p.id}>
+                              {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                      <TextField
+                        required
+                        type="number"
+                        label={t('invoices.quantity')}
+                        value={product.quantity}
+                        onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
+                        inputProps={{ min: 1 }}
+                        sx={{ width: 100 }}
+                      />
+                      <TextField
+                        label={t('invoices.totalPrice')}
+                        value={totalPrice.toFixed(2)}
+                        InputProps={{ readOnly: true }}
+                        sx={{ width: 120 }}
+                      />
+                      <IconButton
+                        onClick={() => removeProductLine(index)}
+                        color="error"
+                        sx={{ ml: 1 }}
+                      >
+                        <DeleteIcon />
+                      </IconButton>
+                    </Box>
+                  );
+                })}
+                <Button
+                  variant="outlined"
+                  startIcon={<AddIcon />}
+                  color="primary"
+                  onClick={addProductLine}
+                  sx={{ mb: 2 }}
+                >
+                  + {t('invoices.addProduct') || 'Add Product'}
+                </Button>
+              </>
             )}
+            <Box sx={{ mt: 4 }}>
+              <Button
+                type="submit"
+                variant="contained"
+                sx={{ backgroundColor: theme.palette.custom.invoices }}
+              >
+                {editingId !== null ? t('buttons.updateInvoice') : t('buttons.addInvoice')}
+              </Button>
+              {editingId !== null && (
+                <Button
+                  sx={{ ml: 2 }}
+                  onClick={() => {
+                    setEditingId(null);
+                    resetForm();
+                  }}
+                >
+                  {t('buttons.cancel')}
+                </Button>
+              )}
+            </Box>
           </form>
         </Paper>
 
