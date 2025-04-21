@@ -343,6 +343,52 @@ function Invoices() {
     return product ? product.productName : 'Unknown';
   };
 
+  // Add sorting state and handler
+  const [orderBy, setOrderBy] = useState('invoiceNo');
+  const [order, setOrder] = useState('asc');
+
+  const handleSort = (column) => {
+    if (orderBy === column) {
+      setOrder(order === 'asc' ? 'desc' : 'asc');
+    } else {
+      setOrderBy(column);
+      setOrder('asc');
+    }
+  };
+
+  const sortedInvoices = [...invoices].sort((a, b) => {
+    let aValue = a[orderBy];
+    let bValue = b[orderBy];
+    // Handle household name and status
+    if (orderBy === 'householdId') {
+      aValue = getHouseholdName(a.householdId);
+      bValue = getHouseholdName(b.householdId);
+    } else if (orderBy === 'status') {
+      aValue = a.status;
+      bValue = b.status;
+    } else if (orderBy === 'generatedTime' || orderBy === 'dueDate') {
+      aValue = new Date(a[orderBy]);
+      bValue = new Date(b[orderBy]);
+    } else if (orderBy === 'total') {
+      aValue = calculateTotal(a);
+      bValue = calculateTotal(b);
+    } else if (orderBy === 'products') {
+      // Sort by number of products, then by first product name
+      aValue = a.products.length;
+      bValue = b.products.length;
+      if (aValue === bValue) {
+        const aNames = a.products.map(pl => getProductName(pl.productId)).join(',');
+        const bNames = b.products.map(pl => getProductName(pl.productId)).join(',');
+        if (aNames < bNames) return order === 'asc' ? -1 : 1;
+        if (aNames > bNames) return order === 'asc' ? 1 : -1;
+        return 0;
+      }
+    }
+    if (aValue < bValue) return order === 'asc' ? -1 : 1;
+    if (aValue > bValue) return order === 'asc' ? 1 : -1;
+    return 0;
+  });
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -531,18 +577,32 @@ function Invoices() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell align="right" sx={{ minWidth: 100 }}>{t('invoices.invoiceNo')}</TableCell>
-                <TableCell>Household</TableCell>
-                <TableCell>Status</TableCell>
-                <TableCell>{t('invoices.generatedTime')}</TableCell>
-                <TableCell>{t('invoices.dueDate')}</TableCell>
-                <TableCell>{t('invoices.products')}</TableCell>
-                <TableCell align="right">{t('invoices.total')}</TableCell>
+                <TableCell align="right" sx={{ minWidth: 100, cursor: 'pointer' }} onClick={() => handleSort('invoiceNo')}>
+                  {t('invoices.invoiceNo')}{orderBy === 'invoiceNo' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('householdId')}>
+                  Household{orderBy === 'householdId' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('status')}>
+                  Status{orderBy === 'status' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('generatedTime')}>
+                  {t('invoices.generatedTime')}{orderBy === 'generatedTime' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('dueDate')}>
+                  {t('invoices.dueDate')}{orderBy === 'dueDate' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('products')}>
+                  {t('invoices.products')}{orderBy === 'products' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+                <TableCell align="right" sx={{ cursor: 'pointer' }} onClick={() => handleSort('total')}>
+                  {t('invoices.total')}{orderBy === 'total' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
                 <TableCell>{t('invoices.actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {invoices.map((invoice) => (
+              {sortedInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
                   <TableCell align="right">{invoice.invoiceNo}</TableCell>
                   <TableCell>{getHouseholdName(invoice.householdId)}</TableCell>
