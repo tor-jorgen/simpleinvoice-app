@@ -1,76 +1,94 @@
-import React, { useState, useContext, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Container,
   Paper,
   Typography,
   Box,
-  IconButton,
-  Switch,
-  FormControlLabel,
-  TextField,
   Button,
-  useTheme,
+  TextField,
   Divider,
   Select,
   MenuItem,
   FormControl,
   InputLabel,
+  IconButton,
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
-import { ColorModeContext } from '../theme/ThemeContext';
-import { useTranslation } from 'react-i18next';
+
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
 
 function Settings() {
   const navigate = useNavigate();
-  const theme = useTheme();
-  const colorMode = useContext(ColorModeContext);
-  const { t, i18n } = useTranslation();
-  
-  const [defaultDueDays, setDefaultDueDays] = useState(() => {
-    const saved = localStorage.getItem('defaultDueDays');
-    return saved ? parseInt(saved, 10) : 30;
+  const [settings, setSettings] = useState({
+    id: '',
+    default_due_days: 30,
+    last_invoice_number: 0,
+    default_currency: 'NOK',
   });
-
-  const [lastInvoiceNumber, setLastInvoiceNumber] = useState(() => {
-    const saved = localStorage.getItem('lastInvoiceNumber');
-    return saved ? parseInt(saved, 10) : 0;
-  });
-
-  const [language, setLanguage] = useState(() => {
-    return localStorage.getItem('language') || 'en';
-  });
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem('defaultDueDays', defaultDueDays.toString());
-  }, [defaultDueDays]);
-
-  useEffect(() => {
-    localStorage.setItem('lastInvoiceNumber', lastInvoiceNumber.toString());
-  }, [lastInvoiceNumber]);
-
-  useEffect(() => {
-    localStorage.setItem('language', language);
-    i18n.changeLanguage(language);
-  }, [language, i18n]);
-
-  const handleDueDaysChange = (e) => {
-    const value = parseInt(e.target.value, 10);
-    if (!isNaN(value) && value > 0) {
-      setDefaultDueDays(value);
+    async function fetchSettings() {
+      setLoading(true);
+      try {
+        console.log('Fetching settings from', `${API_BASE_URL}/settings`);
+        const res = await fetch(`${API_BASE_URL}/settings`);
+        const data = await res.json();
+        console.log('Settings fetch response:', data);
+        if (data && data.settings) {
+          setSettings(data.settings);
+        } else if (data && typeof data === 'object' && 'id' in data && 'default_due_days' in data) {
+          setSettings(data);
+        } else {
+          setSettings({
+            id: '',
+            default_due_days: 30,
+            last_invoice_number: 0,
+            default_currency: 'NOK',
+          });
+        }
+      } catch (err) {
+        console.error('Failed to fetch settings:', err);
+        setSettings({
+          id: '',
+          default_due_days: 30,
+          last_invoice_number: 0,
+          default_currency: 'NOK',
+        });
+      }
+      setLoading(false);
     }
+    fetchSettings();
+  }, []);
+
+  const handleChange = (field) => (e) => {
+    setSettings((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
-  const handleInvoiceNumberChange = (e) => {
-    const value = parseInt(e.target.value, 10);
-    if (!isNaN(value) && value >= 0) {
-      setLastInvoiceNumber(value);
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      await fetch(`${API_BASE_URL}/settings/${settings.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          default_due_days: parseInt(settings.default_due_days, 10),
+          last_invoice_number: parseInt(settings.last_invoice_number, 10),
+          default_currency: settings.default_currency,
+        }),
+      });
+      navigate('/');
+    } catch (err) {
+      // handle error
     }
+    setSaving(false);
   };
 
-  const handleLanguageChange = (e) => {
-    setLanguage(e.target.value);
-  };
+  const isServerSettings = settings.id !== '';
+
+  if (loading) return <Typography>Loading...</Typography>;
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
@@ -78,78 +96,58 @@ function Settings() {
         <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 2 }}>
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h4">{t('settings.title')}</Typography>
+        <Typography variant="h4">Settings</Typography>
       </Box>
-
       <Paper sx={{ p: 3 }}>
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h6" gutterBottom>
-            {t('settings.theme')}
+        {!isServerSettings && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            Warning: Settings could not be loaded from the server. Using default values.
           </Typography>
-          <FormControlLabel
-            control={
-              <Switch
-                checked={theme.palette.mode === 'dark'}
-                onChange={colorMode.toggleColorMode}
-              />
-            }
-            label={t('theme.darkMode')}
-          />
-        </Box>
-
-        <Divider sx={{ my: 3 }} />
-
+        )}
+        {/* Hidden ID field */}
+        <input type="hidden" value={settings.id} />
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
-            {t('settings.invoiceSettings')}
+            Invoice Settings
           </Typography>
           <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             <TextField
-              label={t('settings.defaultDueDays')}
+              label="Default Due Days"
               type="number"
-              value={defaultDueDays}
-              onChange={handleDueDaysChange}
+              value={settings.default_due_days}
+              onChange={handleChange('default_due_days')}
               inputProps={{ min: 1 }}
-              helperText={t('settings.defaultDueDaysHelp')}
+              helperText={"Number of days until invoice is due"}
               sx={{ width: 200 }}
             />
             <TextField
-              label={t('settings.lastInvoiceNumber')}
+              label="Last Invoice Number"
               type="number"
-              value={lastInvoiceNumber}
-              onChange={handleInvoiceNumberChange}
+              value={settings.last_invoice_number}
+              onChange={handleChange('last_invoice_number')}
               inputProps={{ min: 0 }}
-              helperText={t('settings.lastInvoiceNumberHelp')}
+              helperText={"Last used invoice number"}
               sx={{ width: 200 }}
             />
+            <FormControl sx={{ minWidth: 200 }}>
+              <InputLabel>Default Currency</InputLabel>
+              <Select
+                value={settings.default_currency}
+                onChange={handleChange('default_currency')}
+                label="Default Currency"
+              >
+                <MenuItem value="NOK">NOK</MenuItem>
+              </Select>
+            </FormControl>
           </Box>
         </Box>
-
-        <Divider sx={{ my: 3 }} />
-
-        <Box sx={{ mb: 4 }}>
-          <Typography variant="h6" gutterBottom>
-            Language
-          </Typography>
-          <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel>Language</InputLabel>
-            <Select
-              value={language}
-              onChange={handleLanguageChange}
-              label="Language"
-            >
-              <MenuItem value="en">English</MenuItem>
-              <MenuItem value="nl">Nederlands</MenuItem>
-            </Select>
-          </FormControl>
-        </Box>
-
         <Button
           variant="contained"
-          onClick={() => navigate('/')}
-          sx={{ backgroundColor: theme.palette.primary.main }}
+          onClick={handleSave}
+          sx={{ backgroundColor: 'primary.main' }}
+          disabled={saving}
         >
-          {t('buttons.save')}
+          Save
         </Button>
       </Paper>
     </Container>

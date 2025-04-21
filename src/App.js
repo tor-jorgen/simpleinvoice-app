@@ -16,6 +16,7 @@ import Invoices from './components/Invoices';
 import Settings from './components/Settings';
 import Households from './components/Households';
 import GenerateInvoice from './components/GenerateInvoice';
+import UserSettings from './components/UserSettings';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -28,11 +29,6 @@ function HomePage() {
   
   return (
     <Container className="App">
-      <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
-        <IconButton onClick={() => navigate('/settings')} color="inherit">
-          <SettingsIcon />
-        </IconButton>
-      </Box>
       <Typography variant="h3" gutterBottom>
         {t('appTitle')}
       </Typography>
@@ -82,6 +78,20 @@ function HomePage() {
         >
           Generate invoices
         </Button>
+        <Button
+          className="register-button"
+          onClick={() => navigate('/settings')}
+          variant="contained"
+          size="large"
+          sx={{ backgroundColor: theme.palette.primary.main, mt: 2 }}
+        >
+          Settings
+        </Button>
+      </Box>
+      <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
+        <IconButton onClick={() => navigate('/user-settings')} color="inherit">
+          <SettingsIcon />
+        </IconButton>
       </Box>
     </Container>
   );
@@ -99,6 +109,7 @@ function AppContent() {
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/generate-invoice" element={<GenerateInvoice />} />
+        <Route path="/user-settings" element={<UserSettings />} />
       </Routes>
     </Router>
   );
