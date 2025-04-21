@@ -375,14 +375,14 @@ function Invoices() {
                 />
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal" sx={{ minWidth: '300px' }}>
-                  <InputLabel>{t('invoices.household')}</InputLabel>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }}>
+                  <InputLabel>Household</InputLabel>
                   <Select
                     required
                     name="householdId"
                     value={formData.householdId}
                     onChange={handleInputChange}
-                    label={t('invoices.household')}
+                    label="Household"
                     sx={{ 
                       '& .MuiSelect-select': {
                         minWidth: '300px',
@@ -444,7 +444,7 @@ function Invoices() {
                 onClick={addProductLine}
                 sx={{ mb: 2 }}
               >
-                + {t('invoices.addProduct') || 'Add Product'}
+                ADD PRODUCT
               </Button>
             ) : (
               <>
@@ -500,7 +500,7 @@ function Invoices() {
                   onClick={addProductLine}
                   sx={{ mb: 2 }}
                 >
-                  + {t('invoices.addProduct') || 'Add Product'}
+                  ADD PRODUCT
                 </Button>
               </>
             )}
@@ -532,7 +532,7 @@ function Invoices() {
             <TableHead>
               <TableRow>
                 <TableCell align="right" sx={{ minWidth: 100 }}>{t('invoices.invoiceNo')}</TableCell>
-                <TableCell>{t('invoices.household')}</TableCell>
+                <TableCell>Household</TableCell>
                 <TableCell>{t('invoices.generatedTime')}</TableCell>
                 <TableCell>{t('invoices.dueDate')}</TableCell>
                 <TableCell>{t('invoices.products')}</TableCell>
