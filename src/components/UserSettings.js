@@ -16,35 +16,43 @@ import {
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
+import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 
 function UserSettings() {
   const navigate = useNavigate();
-  const theme = useContext(ColorModeContext);
+  const colorMode = useContext(ColorModeContext);
+  const theme = useTheme();
   const { t, i18n } = useTranslation();
+
+  // Reflect actual theme mode from context
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem('darkMode') === 'true';
+    return (localStorage.getItem('themeMode') || 'dark') === 'dark';
   });
   const [language, setLanguage] = useState(() => {
     return localStorage.getItem('language') || 'en';
   });
 
+  // Sync darkMode state with context mode
   useEffect(() => {
-    localStorage.setItem('darkMode', darkMode);
-    if (theme.palette) {
-      if (darkMode && theme.palette.mode !== 'dark') theme.toggleColorMode();
-      if (!darkMode && theme.palette.mode !== 'light') theme.toggleColorMode();
+    const currentMode = localStorage.getItem('themeMode') || 'dark';
+    setDarkMode(currentMode === 'dark');
+  }, [theme.palette.mode]);
+
+  const handleDarkModeChange = (e) => {
+    const checked = e.target.checked;
+    const desiredMode = checked ? 'dark' : 'light';
+    if ((theme.palette.mode === 'dark' && !checked) || (theme.palette.mode === 'light' && checked)) {
+      colorMode.toggleColorMode();
     }
-  }, [darkMode]);
+    localStorage.setItem('themeMode', desiredMode);
+    setDarkMode(checked);
+  };
 
   useEffect(() => {
     localStorage.setItem('language', language);
     i18n.changeLanguage(language);
   }, [language, i18n]);
-
-  const handleDarkModeChange = (e) => {
-    setDarkMode(e.target.checked);
-  };
 
   const handleLanguageChange = (e) => {
     setLanguage(e.target.value);

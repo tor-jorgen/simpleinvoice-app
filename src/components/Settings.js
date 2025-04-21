@@ -73,11 +73,11 @@ function Settings() {
       await fetch(`${API_BASE_URL}/settings/${settings.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ settings: {
+        body: JSON.stringify({
           default_due_days: parseInt(settings.default_due_days, 10),
           last_invoice_number: parseInt(settings.last_invoice_number, 10),
           default_currency: settings.default_currency,
-        } }),
+        }),
       });
       navigate('/');
     } catch (err) {
