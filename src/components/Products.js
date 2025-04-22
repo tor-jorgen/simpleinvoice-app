@@ -26,8 +26,8 @@ import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 
 const initialFormState = {
-  productCode: '',
-  productName: '',
+  code: '',
+  name: '',
   price: '',
 };
 
@@ -93,8 +93,8 @@ function Products() {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.productCode) newErrors.productCode = 'Required';
-    if (!formData.productName) newErrors.productName = 'Required';
+    if (!formData.code) newErrors.code = 'Required';
+    if (!formData.name) newErrors.name = 'Required';
     if (!formData.price) newErrors.price = 'Required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -111,8 +111,8 @@ function Products() {
     } else {
       // Prepare payload for POST
       const payload = {
-        product_code: formData.productCode,
-        product_name: formData.productName,
+        code: formData.code,
+        name: formData.name,
         quantity: 0, // or 1 if you want a default, else set as needed
         price: parseFloat(formData.price),
         currency: 'EUR', // or another default, or from a field if present
@@ -130,8 +130,8 @@ function Products() {
         const saved = await response.json();
         setProducts([...products, {
           id: saved.id,
-          productCode: saved.product_code,
-          productName: saved.product_name,
+          code: saved.code,
+          name: saved.name,
           price: saved.price.toString(),
           // Optionally include quantity/currency if you want to display them
         }]);
@@ -185,22 +185,22 @@ function Products() {
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
-              name="productCode"
+              name="code"
               label={<span>Product Code<span style={{ color: '#d32f2f' }}> *</span></span>}
-              value={formData.productCode}
+              value={formData.code}
               onChange={handleInputChange}
               fullWidth
-              error={!!errors.productCode}
-              helperText={!!errors.productCode ? 'Required' : ''}
+              error={!!errors.code}
+              helperText={!!errors.code ? 'Required' : ''}
             />
             <TextField
-              name="productName"
+              name="name"
               label={<span>Product Name<span style={{ color: '#d32f2f' }}> *</span></span>}
-              value={formData.productName}
+              value={formData.name}
               onChange={handleInputChange}
               fullWidth
-              error={!!errors.productName}
-              helperText={!!errors.productName ? 'Required' : ''}
+              error={!!errors.name}
+              helperText={!!errors.name ? 'Required' : ''}
             />
             <TextField
               name="price"
@@ -251,8 +251,8 @@ function Products() {
           <TableBody>
             {products.map((product) => (
               <TableRow key={product.id}>
-                <TableCell>{product.productCode}</TableCell>
-                <TableCell>{product.productName}</TableCell>
+                <TableCell>{product.code}</TableCell>
+                <TableCell>{product.name}</TableCell>
                 <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                 <TableCell>
                   <IconButton onClick={() => handleEdit(product)} color="primary">
