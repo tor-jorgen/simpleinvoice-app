@@ -38,6 +38,7 @@ function Products() {
   });
   const [formData, setFormData] = useState(initialFormState);
   const [editingId, setEditingId] = useState(null);
+  const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
@@ -66,8 +67,18 @@ function Products() {
     }
   };
 
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.productCode) newErrors.productCode = 'Required';
+    if (!formData.productName) newErrors.productName = 'Required';
+    if (!formData.price) newErrors.price = 'Required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!validate()) return;
     if (editingId !== null) {
       setProducts(products.map((product) =>
         product.id === editingId ? { ...formData, id: editingId } : product
@@ -77,6 +88,7 @@ function Products() {
       setProducts([...products, { ...formData, id: Date.now() }]);
     }
     setFormData(initialFormState);
+    setErrors({});
   };
 
   const handleEdit = (product) => {
@@ -109,25 +121,26 @@ function Products() {
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
-              required
               name="productCode"
-              label="Product Code"
+              label={<span>Product Code<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.productCode}
               onChange={handleInputChange}
               fullWidth
+              error={!!errors.productCode}
+              helperText={!!errors.productCode ? 'Required' : ''}
             />
             <TextField
-              required
               name="productName"
-              label="Product Name"
+              label={<span>Product Name<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.productName}
               onChange={handleInputChange}
               fullWidth
+              error={!!errors.productName}
+              helperText={!!errors.productName ? 'Required' : ''}
             />
             <TextField
-              required
               name="price"
-              label="Price"
+              label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.price}
               onChange={handleInputChange}
               type="text"
@@ -136,6 +149,8 @@ function Products() {
                 pattern: '[0-9]*\\.?[0-9]*'
               }}
               fullWidth
+              error={!!errors.price}
+              helperText={!!errors.price ? 'Required' : ''}
             />
           </Box>
           <Button
