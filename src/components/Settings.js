@@ -72,7 +72,10 @@ function Settings() {
     try {
       await fetch(`${API_BASE_URL}/settings/${settings.id}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        },
         body: JSON.stringify({
           default_due_days: parseInt(settings.default_due_days, 10),
           last_invoice_number: parseInt(settings.last_invoice_number, 10),

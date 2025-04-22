@@ -134,6 +134,7 @@ function Households() {
           headers: {
             'Content-Type': 'application/json',
             'Origin': window.location.origin,
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
           body: JSON.stringify(payload),
         });
@@ -144,6 +145,7 @@ function Households() {
           headers: {
             'Content-Type': 'application/json',
             'Origin': window.location.origin,
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
           body: JSON.stringify(payload),
         });
@@ -208,6 +210,7 @@ function Households() {
         headers: {
           'Content-Type': 'application/json',
           'Origin': window.location.origin,
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
         }
       });
 
