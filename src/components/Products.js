@@ -100,7 +100,7 @@ function Products() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
     if (editingId !== null) {
@@ -109,7 +109,35 @@ function Products() {
       ));
       setEditingId(null);
     } else {
-      setProducts([...products, { ...formData, id: Date.now() }]);
+      // Prepare payload for POST
+      const payload = {
+        product_code: formData.productCode,
+        product_name: formData.productName,
+        quantity: 0, // or 1 if you want a default, else set as needed
+        price: parseFloat(formData.price),
+        currency: 'EUR', // or another default, or from a field if present
+      };
+      try {
+        const response = await fetch('http://localhost:8080/products', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Failed to create product');
+        const saved = await response.json();
+        setProducts([...products, {
+          id: saved.id,
+          productCode: saved.product_code,
+          productName: saved.product_name,
+          price: saved.price.toString(),
+          // Optionally include quantity/currency if you want to display them
+        }]);
+      } catch (err) {
+        alert('Failed to create product.');
+      }
     }
     setFormData(initialFormState);
     setErrors({});
