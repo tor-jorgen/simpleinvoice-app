@@ -74,7 +74,13 @@ const initialFormState = {
 function Invoices() {
   const [invoices, setInvoices] = useState(() => {
     const savedInvoices = localStorage.getItem('invoices');
-    return savedInvoices ? JSON.parse(savedInvoices) : [];
+    let loaded = savedInvoices ? JSON.parse(savedInvoices) : [];
+    // Normalize: ensure products is always an array
+    loaded = loaded.map(inv => ({
+      ...inv,
+      products: Array.isArray(inv.products) ? inv.products : []
+    }));
+    return loaded;
   });
   
   const [households] = useState(() => {
@@ -121,7 +127,7 @@ function Invoices() {
       .then(res => res.json())
       .then(data => {
         if (data && Array.isArray(data.invoices)) {
-          setInvoices(data.invoices);
+          setInvoices(data.invoices.map(inv => ({ ...inv, products: Array.isArray(inv.products) ? inv.products : [] })));
           setInvoicesLoadError(false);
         } else {
           setInvoices([]);
@@ -306,16 +312,18 @@ function Invoices() {
       // Transform the server response to match our local data structure
       const transformedInvoice = {
         id: savedInvoice.id,
-        invoiceNo: savedInvoice.invoice_number.toString(),
+        invoiceNo: savedInvoice.invoice_number?.toString() ?? '',
         status: savedInvoice.status,
         generatedTime: savedInvoice.generated_date,
         dueDate: savedInvoice.due_date,
-        householdId: savedInvoice.household.id,
-        products: savedInvoice.invoice_lines.map(line => ({
-          id: line.id, // Store the server-generated line ID
-          productId: line.product.id,
-          quantity: line.quantity
-        }))
+        householdId: savedInvoice.household?.id ?? '',
+        products: Array.isArray(savedInvoice.invoice_lines)
+          ? savedInvoice.invoice_lines.map(line => ({
+              id: line.id, // Store the server-generated line ID
+              productId: line.product?.id ?? '',
+              quantity: line.quantity
+            }))
+          : []
       };
 
       // Update local state with the transformed invoice data
