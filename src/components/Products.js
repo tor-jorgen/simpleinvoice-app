@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 
 const initialFormState = {
+  id: null,
   code: '',
   name: '',
   price: '',
@@ -103,22 +104,39 @@ function Products() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
-    if (editingId !== null) {
-      setProducts(products.map((product) =>
-        product.id === editingId ? { ...formData, id: editingId } : product
-      ));
-      setEditingId(null);
-    } else {
-      // Prepare payload for POST
-      const payload = {
-        code: formData.code,
-        name: formData.name,
-        quantity: 0, // or 1 if you want a default, else set as needed
-        price: parseFloat(formData.price),
-        currency: 'EUR', // or another default, or from a field if present
-      };
-      try {
-        const response = await fetch('http://localhost:8080/products', {
+    const payload = {
+      code: formData.code,
+      name: formData.name,
+      quantity: 0, // or use a field if quantity is user-editable
+      price: parseFloat(formData.price),
+      currency: 'EUR',
+    };
+    try {
+      let response, saved;
+      if (editingId !== null) {
+        // PUT update, use id from formData
+        response = await fetch(`http://localhost:8080/products/${formData.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+          },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('Failed to update product');
+        saved = await response.json();
+        setProducts(products.map((product) =>
+          product.id === formData.id ? {
+            id: saved.id,
+            code: saved.code,
+            name: saved.name,
+            price: saved.price.toString(),
+          } : product
+        ));
+        setEditingId(null);
+      } else {
+        // POST create, id is null initially
+        response = await fetch('http://localhost:8080/products', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -127,17 +145,16 @@ function Products() {
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error('Failed to create product');
-        const saved = await response.json();
+        saved = await response.json();
         setProducts([...products, {
           id: saved.id,
           code: saved.code,
           name: saved.name,
           price: saved.price.toString(),
-          // Optionally include quantity/currency if you want to display them
         }]);
-      } catch (err) {
-        alert('Failed to create product.');
       }
+    } catch (err) {
+      alert(editingId !== null ? 'Failed to update product.' : 'Failed to create product.');
     }
     setFormData(initialFormState);
     setErrors({});
