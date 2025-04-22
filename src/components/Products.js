@@ -39,9 +39,33 @@ function Products() {
   const [formData, setFormData] = useState(initialFormState);
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
+  const [productsLoadError, setProductsLoadError] = useState(false);
   const navigate = useNavigate();
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
+
+  useEffect(() => {
+    fetch('http://localhost:8080/products')
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch products');
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data.products)) {
+          setProducts(data.products);
+          setProductsLoadError(false);
+        } else {
+          setProducts([]);
+          setProductsLoadError(true);
+        }
+      })
+      .catch(err => {
+        setProducts([]);
+        setProductsLoadError(true);
+        // Optionally, show an error or fallback to localStorage
+        // console.error(err);
+      });
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('products', JSON.stringify(products));
@@ -114,7 +138,19 @@ function Products() {
         </IconButton>
       </Box>
 
-      <Paper sx={{ p: 3, mb: 4 }}>
+      <Paper sx={{ p: 3, mb: 4, opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
+        {/* Back button should always be enabled */}
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ pointerEvents: 'auto' }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" sx={{ ml: 2 }}>Manage Products</Typography>
+        </Box>
+        {productsLoadError && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            Failed to load products. Please try again later.
+          </Typography>
+        )}
         <Typography variant="h5" gutterBottom>
           {editingId !== null ? 'Edit Product' : 'Register New Product'}
         </Typography>
