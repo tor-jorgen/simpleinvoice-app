@@ -194,8 +194,8 @@ function Households() {
       }
 
       const data = await response.json();
-      // For create: response is wrapped in { household: {...} }, for update: it is the household object directly
-      const hh = data.household ? data.household : data;
+      // Response is always the household object directly (for both POST and PUT)
+      const hh = data;
 
       // Transform the API response to match our local data structure
       const transformedHousehold = {
@@ -206,7 +206,7 @@ function Households() {
         city: hh.city,
         country: hh.country,
         persons: (hh.persons || []).map(p => ({
-          id: p.id,
+          id: p.id, // Always set from server
           firstName: p.first_name,
           lastName: p.last_name,
           email: p.email_address,
@@ -220,8 +220,7 @@ function Households() {
         setFormData(initialHousehold);
       } else {
         setHouseholds([...households, transformedHousehold]);
-        // Reset the form to the newly created household, preserving person IDs
-        setFormData(transformedHousehold);
+        setFormData(transformedHousehold); // Reset form to new household, preserving person IDs
       }
       
       setErrors({});
@@ -233,7 +232,7 @@ function Households() {
   const handleEdit = (household) => {
     setFormData({
       ...household,
-      persons: household.persons.map(person => ({ ...person })), // Preserve person IDs
+      persons: household.persons.map(person => ({ ...person })), // Preserve all fields including id
     });
     setEditingId(household.id);
   };
