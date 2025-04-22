@@ -230,13 +230,13 @@ function Invoices() {
       
       const totalPrice = product.price * line.quantity;
       return {
-        id: line.id || null, // Use existing line ID or null for new lines
+        id: line.id || null,
         line_number: index + 1,
         product: {
           id: product.id,
-          code: product.code || product.id,
-          name: product.productName,
-          quantity: product.quantity,
+          code: product.code || product.code || product.id,
+          name: product.name || product.name,
+          quantity: product.quantity ?? 0,
           price: product.price,
           currency: product.currency || 'EUR'
         },
@@ -251,8 +251,9 @@ function Invoices() {
     const invoiceData = {
       invoice_number: parseInt(formData.invoiceNo),
       status: formData.status,
-      generated_date: formData.generatedTime.toISOString(),
-      due_date: formData.dueDate.toISOString(),
+      generated_date: formData.generatedTime instanceof Date ? formData.generatedTime.toISOString() : formData.generatedTime,
+      due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
+      finalized_date: formData.finalizedDate ? (formData.finalizedDate instanceof Date ? formData.finalizedDate.toISOString() : formData.finalizedDate) : null,
       household: {
         id: selectedHousehold.id,
         address: selectedHousehold.address,
@@ -380,9 +381,9 @@ function Invoices() {
     return household ? household.name : 'Unknown';
   };
 
-  const getProductName = (productId) => {
+  const getname = (productId) => {
     const product = products.find(p => p.id === productId);
-    return product ? product.productName : 'Unknown';
+    return product ? product.name : 'Unknown';
   };
 
   // Add sorting state and handler
@@ -419,8 +420,8 @@ function Invoices() {
       aValue = a.products.length;
       bValue = b.products.length;
       if (aValue === bValue) {
-        const aNames = a.products.map(pl => getProductName(pl.productId)).join(',');
-        const bNames = b.products.map(pl => getProductName(pl.productId)).join(',');
+        const aNames = a.products.map(pl => getname(pl.productId)).join(',');
+        const bNames = b.products.map(pl => getname(pl.productId)).join(',');
         if (aNames < bNames) return order === 'asc' ? -1 : 1;
         if (aNames > bNames) return order === 'asc' ? 1 : -1;
         return 0;
@@ -586,7 +587,7 @@ function Invoices() {
                         >
                           {products.map((p) => (
                             <MenuItem key={p.id} value={p.id}>
-                              {p.productName} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
+                              {p.name} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
                             </MenuItem>
                           ))}
                         </Select>
@@ -709,7 +710,7 @@ function Invoices() {
                   <TableCell>
                     {invoice.products.map((product, index) => (
                       <div key={index}>
-                        {getProductName(product.productId)} x {product.quantity}
+                        {getname(product.productId)} x {product.quantity}
                       </div>
                     ))}
                   </TableCell>
