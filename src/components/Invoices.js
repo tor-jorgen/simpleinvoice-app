@@ -594,6 +594,24 @@ function Invoices() {
                 </Button>
               </>
             )}
+            <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', mt: 2, mb: 2 }}>
+              {/* Spacer for Product select */}
+              <Box sx={{ flexBasis: '0', flexGrow: 1 }} />
+              {/* Spacer for Quantity field */}
+              <Box sx={{ width: 100 }} />
+              {/* Total Price field, aligned with invoice line */}
+              <TextField
+                label="Total Price"
+                value={t('currency.symbol') + (formData.products.reduce((sum, line) => {
+                  const product = products.find(p => p.id === line.productId);
+                  return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
+                }, 0)).toFixed(2)}
+                InputProps={{ readOnly: true, disabled: true }}
+                sx={{ width: 120 }}
+              />
+              {/* Spacer for Delete button */}
+              <Box sx={{ width: 40 }} />
+            </Box>
             <Box sx={{ mt: 4 }}>
               <Button
                 type="submit"
