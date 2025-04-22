@@ -34,6 +34,7 @@ function GenerateInvoice() {
   const [lastInvoiceNumber, setLastInvoiceNumber] = useState(0);
   const [defaultDueDays, setDefaultDueDays] = useState(30);
   const [loading, setLoading] = useState(true);
+  const [householdsError, setHouseholdsError] = useState('');
 
   // Fetch config, products, households
   useEffect(() => {
@@ -47,13 +48,19 @@ function GenerateInvoice() {
       // Fetch products
       const productRes = await fetch(`${API_BASE_URL}/products`);
       const productData = await productRes.json();
-      setProducts(productData);
+      let arr = [];
+      if (productData && Array.isArray(productData.products)) {
+        arr = productData.products;
+      } else if (Array.isArray(productData)) {
+        arr = productData;
+      }
+      setProducts(Array.isArray(arr) ? arr : []);
       // Fetch households
       const hhRes = await fetch(`${API_BASE_URL}/households`);
       const hhData = await hhRes.json();
-      let arr = [];
+      let hhArr = [];
       if (hhData && Array.isArray(hhData.households)) {
-        arr = hhData.households.map(hh => ({
+        hhArr = hhData.households.map(hh => ({
           id: hh.id,
           name: hh.name,
           address: hh.address,
@@ -69,7 +76,7 @@ function GenerateInvoice() {
           }))
         }));
       } else if (Array.isArray(hhData)) {
-        arr = hhData.map(hh => ({
+        hhArr = hhData.map(hh => ({
           id: hh.id,
           name: hh.name,
           address: hh.address,
@@ -85,13 +92,21 @@ function GenerateInvoice() {
           }))
         }));
       }
-      setHouseholds(Array.isArray(arr) ? arr : []);
+      setHouseholds(Array.isArray(hhArr) ? hhArr : []);
       setLoading(false);
       // Set default due date
       const today = new Date();
       setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
     }
     fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (!invoiceLines || invoiceLines.length === 0) {
+      setInvoiceLines([
+        { id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 }
+      ]);
+    }
   }, []);
 
   const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
@@ -135,6 +150,16 @@ function GenerateInvoice() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!invoiceLines || invoiceLines.length === 0) {
+      alert('At least one invoice line is required.');
+      return;
+    }
+    if (!checkedHouseholds || checkedHouseholds.length === 0) {
+      setHouseholdsError('At least one household is required.');
+      return;
+    } else {
+      setHouseholdsError('');
+    }
     // Prepare invoice data for POST
     const invoice = {
       invoiceNo: nextInvoiceNumber,
@@ -236,6 +261,9 @@ function GenerateInvoice() {
           </Box>
           <Box mt={3}>
             <Typography variant="h6">Households</Typography>
+            {householdsError && (
+              <Typography color="error" sx={{ mb: 1 }}>{householdsError}</Typography>
+            )}
             <List>
               {households.map((hh) => (
                 <ListItem key={hh.id}>
