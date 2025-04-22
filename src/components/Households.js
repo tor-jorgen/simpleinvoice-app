@@ -153,7 +153,7 @@ function Households() {
       city: formData.city,
       country: formData.country,
       persons: formData.persons.map(p => ({
-        id: null, // Always null when registering new person
+        id: editingId ? p.id : null, // Use existing id for PUT, null for POST
         first_name: p.firstName,
         last_name: p.lastName,
         email_address: p.email,
