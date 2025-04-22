@@ -322,13 +322,40 @@ function Households() {
               <TextField label="Country" name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField label="Address*" name="address" value={formData.address} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.address} helperText={errors.address} />
+              <TextField
+                label={<span>Address<span style={{ color: '#d32f2f' }}> *</span></span>}
+                name="address"
+                value={formData.address}
+                onChange={handleHouseholdChange}
+                fullWidth
+                margin="normal"
+                error={!!errors.address}
+                helperText={!!errors.address ? 'Required' : ''}
+              />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField label="Zip Code*" name="zipCode" value={formData.zipCode} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.zipCode} helperText={errors.zipCode} />
+              <TextField
+                label={<span>Zip Code<span style={{ color: '#d32f2f' }}> *</span></span>}
+                name="zipCode"
+                value={formData.zipCode}
+                onChange={handleHouseholdChange}
+                fullWidth
+                margin="normal"
+                error={!!errors.zipCode}
+                helperText={!!errors.zipCode ? 'Required' : ''}
+              />
             </Grid>
             <Grid item xs={12} md={3}>
-              <TextField label="City*" name="city" value={formData.city} onChange={handleHouseholdChange} fullWidth margin="normal" error={!!errors.city} helperText={errors.city} />
+              <TextField
+                label={<span>City<span style={{ color: '#d32f2f' }}> *</span></span>}
+                name="city"
+                value={formData.city}
+                onChange={handleHouseholdChange}
+                fullWidth
+                margin="normal"
+                error={!!errors.city}
+                helperText={!!errors.city ? 'Required' : ''}
+              />
             </Grid>
           </Grid>
 
@@ -337,8 +364,24 @@ function Households() {
           {formData.persons.length === 0 ? null : (
             formData.persons.map((person, idx) => (
               <Box key={person.id || idx} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-                <TextField label="First Name*" name="firstName" value={person.firstName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-firstName`]} helperText={errors[`person-${idx}-firstName`]} sx={{ flex: 1 }} />
-                <TextField label="Last Name*" name="lastName" value={person.lastName} onChange={e => handlePersonChange(idx, e)} error={!!errors[`person-${idx}-lastName`]} helperText={errors[`person-${idx}-lastName`]} sx={{ flex: 1 }} />
+                <TextField
+                  label={<span>First Name<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  name="firstName"
+                  value={person.firstName}
+                  onChange={e => handlePersonChange(idx, e)}
+                  error={!!errors[`person-${idx}-firstName`]}
+                  helperText={!!errors[`person-${idx}-firstName`] ? 'Required' : ''}
+                  sx={{ flex: 1 }}
+                />
+                <TextField
+                  label={<span>Last Name<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  name="lastName"
+                  value={person.lastName}
+                  onChange={e => handlePersonChange(idx, e)}
+                  error={!!errors[`person-${idx}-lastName`]}
+                  helperText={!!errors[`person-${idx}-lastName`] ? 'Required' : ''}
+                  sx={{ flex: 1 }}
+                />
                 <TextField label="Email" name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
                 <TextField label="Phone" name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
                 <IconButton onClick={() => removePerson(idx)} color="error" sx={{ ml: 1 }}>
