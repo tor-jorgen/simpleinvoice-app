@@ -94,7 +94,7 @@ function GenerateInvoice() {
     fetchData();
   }, []);
 
-  const today = format(new Date(), 'yyyy-MM-dd');
+  const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
   const nextInvoiceNumber = lastInvoiceNumber + 1;
 
   const handleAddLine = () => {
@@ -168,16 +168,25 @@ function GenerateInvoice() {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
-              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true }} fullWidth margin="normal" />
+              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true }} fullWidth margin="normal" />
+              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField label="Generated Date" value={today} InputProps={{ readOnly: true }} fullWidth margin="normal" />
+              <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} sm={6}>
-              <TextField label="Due Date" type="date" value={dueDate} onChange={handleDueDateChange} required fullWidth margin="normal" InputLabelProps={{ shrink: true }} />
+              <TextField
+                label="Due Date"
+                type="date"
+                value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
+                onChange={e => setDueDate(e.target.value)}
+                required
+                fullWidth
+                margin="normal"
+                InputLabelProps={{ shrink: true }}
+              />
             </Grid>
           </Grid>
           <Box mt={3}>
