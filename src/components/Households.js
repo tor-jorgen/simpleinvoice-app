@@ -80,6 +80,7 @@ function Households() {
   const [editingId, setEditingId] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+  const [householdsLoadError, setHouseholdsLoadError] = useState(false);
 
   const sortableColumns = [
     { key: 'name', label: 'Name' },
@@ -124,9 +125,15 @@ function Households() {
       .then(data => {
         if (Array.isArray(data.households)) {
           setHouseholds(data.households.map(mapApiHousehold));
+          setHouseholdsLoadError(false);
+        } else {
+          setHouseholds([]);
+          setHouseholdsLoadError(true);
         }
       })
       .catch(err => {
+        setHouseholds([]);
+        setHouseholdsLoadError(true);
         // Optionally, show an error or fallback to localStorage
         // console.error(err);
       });
@@ -304,14 +311,19 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 2 }}>
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4">Register Household</Typography>
-      </Box>
-
-      <Paper sx={{ p: 3, mb: 4 }}>
+      <Paper sx={{ p: 3, mb: 4, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+        {/* Back button should always be enabled */}
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => navigate(-1)} color="primary" sx={{ pointerEvents: 'auto' }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" sx={{ ml: 2 }}>Register Household</Typography>
+        </Box>
+        {householdsLoadError && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            Failed to load households. Please try again later.
+          </Typography>
+        )}
         <Typography variant="h5" gutterBottom>{editingId ? 'Edit Household' : 'Household Details'}</Typography>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
@@ -411,7 +423,7 @@ function Households() {
       </Paper>
 
       {/* Households List */}
-      <Paper sx={{ p: 3 }}>
+      <Paper sx={{ p: 3, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
         <Typography variant="h6" gutterBottom>Registered Households</Typography>
         <Table>
           <TableHead>
