@@ -89,7 +89,13 @@ function Invoices() {
   
   const [households] = useState(() => {
     const savedHouseholds = localStorage.getItem('households');
-    return savedHouseholds ? JSON.parse(savedHouseholds) : [];
+    let parsed = [];
+    try {
+      parsed = savedHouseholds ? JSON.parse(savedHouseholds) : [];
+    } catch (e) {
+      parsed = [];
+    }
+    return Array.isArray(parsed) ? parsed : [];
   });
   
   const [products] = useState(() => {

@@ -51,7 +51,41 @@ function GenerateInvoice() {
       // Fetch households
       const hhRes = await fetch(`${API_BASE_URL}/households`);
       const hhData = await hhRes.json();
-      setHouseholds(hhData);
+      let arr = [];
+      if (hhData && Array.isArray(hhData.households)) {
+        arr = hhData.households.map(hh => ({
+          id: hh.id,
+          name: hh.name,
+          address: hh.address,
+          zipCode: hh.zip_code,
+          city: hh.city,
+          country: hh.country,
+          persons: (hh.persons || []).map(person => ({
+            id: person.id,
+            firstName: person.first_name,
+            lastName: person.last_name,
+            email: person.email_address,
+            phone: person.phone_number,
+          }))
+        }));
+      } else if (Array.isArray(hhData)) {
+        arr = hhData.map(hh => ({
+          id: hh.id,
+          name: hh.name,
+          address: hh.address,
+          zipCode: hh.zip_code,
+          city: hh.city,
+          country: hh.country,
+          persons: (hh.persons || []).map(person => ({
+            id: person.id,
+            firstName: person.first_name,
+            lastName: person.last_name,
+            email: person.email_address,
+            phone: person.phone_number,
+          }))
+        }));
+      }
+      setHouseholds(Array.isArray(arr) ? arr : []);
       setLoading(false);
       // Set default due date
       const today = new Date();
