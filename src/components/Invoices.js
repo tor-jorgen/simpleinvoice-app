@@ -98,6 +98,9 @@ function Invoices() {
   const { t } = useTranslation();
   const colorMode = useContext(ColorModeContext);
 
+  // Add state to track if loading invoices failed
+  const [invoicesLoadError, setInvoicesLoadError] = useState(false);
+
   // Update invoice number when component mounts or when returning to the page
   useEffect(() => {
     if (!editingId) {
@@ -111,6 +114,26 @@ function Invoices() {
   useEffect(() => {
     localStorage.setItem('invoices', JSON.stringify(invoices));
   }, [invoices]);
+
+  // Add fetch for invoices from backend on mount
+  useEffect(() => {
+    fetch('http://localhost:8080/invoices')
+      .then(res => res.json())
+      .then(data => {
+        if (data && Array.isArray(data.invoices)) {
+          setInvoices(data.invoices);
+          setInvoicesLoadError(false);
+        } else {
+          setInvoices([]);
+          setInvoicesLoadError(true);
+        }
+      })
+      .catch(err => {
+        setInvoices([]);
+        setInvoicesLoadError(true);
+        console.error('Failed to fetch invoices from backend:', err);
+      });
+  }, []);
 
   const resetForm = () => {
     setFormData({
@@ -421,7 +444,19 @@ function Invoices() {
           </IconButton>
         </Box>
 
-        <Paper sx={{ p: 3, mb: 4 }}>
+        <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
+          {/* Back button should always be enabled */}
+          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+            <IconButton onClick={() => navigate(-1)} color="primary" sx={{ pointerEvents: 'auto' }}>
+              <ArrowBackIcon />
+            </IconButton>
+            <Typography variant="h4" sx={{ ml: 2 }}>{t('invoices.title')}</Typography>
+          </Box>
+          {invoicesLoadError && (
+            <Typography color="error" sx={{ mb: 2 }}>
+              Failed to load invoices. Please try again later.
+            </Typography>
+          )}
           <Typography variant="h5" gutterBottom>
             {editingId !== null ? t('invoices.editInvoice') : t('invoices.newInvoice')}
           </Typography>
