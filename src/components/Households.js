@@ -194,7 +194,8 @@ function Households() {
       }
 
       const data = await response.json();
-      const hh = data.household;
+      // For create: response is wrapped in { household: {...} }, for update: it is the household object directly
+      const hh = data.household ? data.household : data;
 
       // Transform the API response to match our local data structure
       const transformedHousehold = {
@@ -248,22 +249,21 @@ function Households() {
           'Origin': window.location.origin,
           'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
         }
+        // No body for DELETE
       });
 
-      if (!response.ok) {
+      if (!response.ok && response.status !== 201) {
         throw new Error(`Failed to delete household: ${response.status}`);
       }
 
       setHouseholds(households.filter(hh => hh.id !== deleteDialog.id));
       setDeleteDialog({ open: false, id: null });
-      
       if (editingId === deleteDialog.id) {
         setEditingId(null);
         setFormData(initialHousehold);
       }
     } catch (err) {
-      console.error('Error deleting household:', err);
-      alert('Failed to delete household');
+      // Optionally handle error
     }
   };
 
