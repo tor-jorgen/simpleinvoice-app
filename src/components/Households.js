@@ -51,6 +51,24 @@ const requiredFields = {
   person: ['firstName', 'lastName'],
 };
 
+function mapApiHousehold(hh) {
+  return {
+    id: hh.id,
+    name: hh.name,
+    address: hh.address,
+    zipCode: hh.zip_code,
+    city: hh.city,
+    country: hh.country,
+    persons: (hh.persons || []).map(person => ({
+      id: person.id,
+      firstName: person.first_name,
+      lastName: person.last_name,
+      email: person.email_address,
+      phone: person.phone_number,
+    }))
+  };
+}
+
 function Households() {
   const navigate = useNavigate();
   const [households, setHouseholds] = useState(() => {
@@ -65,6 +83,24 @@ function Households() {
   useEffect(() => {
     localStorage.setItem('households', JSON.stringify(households));
   }, [households]);
+
+  useEffect(() => {
+    // Load from API on mount
+    fetch(`${API_BASE_URL}/households`)
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch households');
+        return res.json();
+      })
+      .then(data => {
+        if (Array.isArray(data.households)) {
+          setHouseholds(data.households.map(mapApiHousehold));
+        }
+      })
+      .catch(err => {
+        // Optionally, show an error or fallback to localStorage
+        // console.error(err);
+      });
+  }, []);
 
   const handleHouseholdChange = (e) => {
     const { name, value } = e.target;
