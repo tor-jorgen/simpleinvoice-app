@@ -79,6 +79,36 @@ function Households() {
   const [errors, setErrors] = useState({});
   const [editingId, setEditingId] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+
+  const sortableColumns = [
+    { key: 'name', label: 'Name' },
+    { key: 'address', label: 'Address' },
+    { key: 'zipCode', label: 'Zip' },
+    { key: 'city', label: 'City' },
+    { key: 'country', label: 'Country' },
+  ];
+
+  function handleSort(column) {
+    setSortConfig(prev => {
+      if (prev.key === column) {
+        return { key: column, direction: prev.direction === 'asc' ? 'desc' : 'asc' };
+      }
+      return { key: column, direction: 'asc' };
+    });
+  }
+
+  function getSortedHouseholds() {
+    const sorted = [...households];
+    sorted.sort((a, b) => {
+      const valA = a[sortConfig.key]?.toString().toLowerCase() || '';
+      const valB = b[sortConfig.key]?.toString().toLowerCase() || '';
+      if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }
 
   useEffect(() => {
     localStorage.setItem('households', JSON.stringify(households));
@@ -343,17 +373,24 @@ function Households() {
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Address</TableCell>
-              <TableCell>Zip</TableCell>
-              <TableCell>City</TableCell>
-              <TableCell>Country</TableCell>
+              {sortableColumns.map(col => (
+                <TableCell
+                  key={col.key}
+                  onClick={() => handleSort(col.key)}
+                  style={{ cursor: 'pointer', userSelect: 'none' }}
+                >
+                  {col.label}
+                  {sortConfig.key === col.key && (
+                    sortConfig.direction === 'asc' ? ' ▲' : ' ▼'
+                  )}
+                </TableCell>
+              ))}
               <TableCell>Persons</TableCell>
               <TableCell align="center">Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {households.map(hh => (
+            {getSortedHouseholds().map(hh => (
               <TableRow key={hh.id} selected={editingId === hh.id}>
                 <TableCell>{hh.name}</TableCell>
                 <TableCell>{hh.address}</TableCell>
