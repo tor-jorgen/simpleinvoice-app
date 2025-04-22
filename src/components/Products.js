@@ -14,6 +14,10 @@ import {
   Typography,
   Box,
   useTheme,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import { 
   Edit as EditIcon, 
@@ -41,6 +45,7 @@ function Products() {
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
   const [productsLoadError, setProductsLoadError] = useState(false);
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const navigate = useNavigate();
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
@@ -165,10 +170,30 @@ function Products() {
     setEditingId(product.id);
   };
 
-  const handleDelete = (id) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
-      setProducts(products.filter((product) => product.id !== id));
+  const handleDelete = async () => {
+    if (!deleteDialog.id) return;
+    try {
+      const response = await fetch(`http://localhost:8080/products/${deleteDialog.id}`, {
+        method: 'DELETE',
+        headers: {
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        },
+      });
+      // Accept 200, 201, 204 as success (empty body is fine)
+      if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete product');
+      setProducts(products.filter((product) => product.id !== deleteDialog.id));
+    } catch (err) {
+      alert('Failed to delete product.');
     }
+    setDeleteDialog({ open: false, id: null });
+  };
+
+  const openDeleteDialog = (id) => {
+    setDeleteDialog({ open: true, id });
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteDialog({ open: false, id: null });
   };
 
   return (
@@ -275,7 +300,7 @@ function Products() {
                   <IconButton onClick={() => handleEdit(product)} color="primary">
                     <EditIcon />
                   </IconButton>
-                  <IconButton onClick={() => handleDelete(product.id)} color="error">
+                  <IconButton onClick={() => openDeleteDialog(product.id)} color="error">
                     <DeleteIcon />
                   </IconButton>
                 </TableCell>
@@ -284,6 +309,21 @@ function Products() {
           </TableBody>
         </Table>
       </TableContainer>
+
+      <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this product?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeDeleteDialog} color="primary">
+            Cancel
+          </Button>
+          <Button onClick={handleDelete} color="error" variant="contained">
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Container>
   );
 }
