@@ -594,6 +594,18 @@ function Invoices() {
                 </Button>
               </>
             )}
+            <Box sx={{ mt: 2, mb: 2 }}>
+              <TextField
+                label="Total Price"
+                value={t('currency.symbol') + (formData.products.reduce((sum, line) => {
+                  const product = products.find(p => p.id === line.productId);
+                  return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
+                }, 0)).toFixed(2)}
+                InputProps={{ readOnly: true, disabled: true }}
+                fullWidth
+                sx={{ maxWidth: 320 }}
+              />
+            </Box>
             <Box sx={{ mt: 4 }}>
               <Button
                 type="submit"
