@@ -116,26 +116,20 @@ function Households() {
   }, [households]);
 
   useEffect(() => {
-    // Load from API on mount
     fetch(`${API_BASE_URL}/households`)
-      .then(res => {
-        if (!res.ok) throw new Error('Failed to fetch households');
-        return res.json();
-      })
+      .then(res => res.json())
       .then(data => {
-        if (Array.isArray(data.households)) {
-          setHouseholds(data.households.map(mapApiHousehold));
-          setHouseholdsLoadError(false);
-        } else {
-          setHouseholds([]);
-          setHouseholdsLoadError(true);
+        let arr = [];
+        if (data && Array.isArray(data.households)) {
+          arr = data.households.map(mapApiHousehold);
+        } else if (Array.isArray(data)) {
+          arr = data.map(mapApiHousehold);
         }
+        setHouseholds(arr);
+        localStorage.setItem('households', JSON.stringify(arr));
       })
-      .catch(err => {
+      .catch(() => {
         setHouseholds([]);
-        setHouseholdsLoadError(true);
-        // Optionally, show an error or fallback to localStorage
-        // console.error(err);
       });
   }, []);
 
