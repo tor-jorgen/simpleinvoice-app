@@ -34,7 +34,7 @@ function GenerateInvoice() {
   const [lastInvoiceNumber, setLastInvoiceNumber] = useState(0);
   const [defaultDueDays, setDefaultDueDays] = useState(30);
   const [loading, setLoading] = useState(true);
-  const [householdsError, setHouseholdsError] = useState('');
+  const [errors, setErrors] = useState({});
 
   // Fetch config, products, households
   useEffect(() => {
@@ -148,18 +148,22 @@ function GenerateInvoice() {
     setDueDate(e.target.value);
   };
 
+  const validate = () => {
+    const newErrors = {};
+    if (!dueDate) newErrors.dueDate = 'Due date is required.';
+    if (!invoiceLines || invoiceLines.length === 0) newErrors.invoiceLines = 'At least one invoice line is required.';
+    invoiceLines.forEach((line, idx) => {
+      if (!line.productId) newErrors[`product-${idx}`] = 'Product is required.';
+      if (!line.quantity || Number(line.quantity) < 1) newErrors[`quantity-${idx}`] = 'Quantity is required.';
+    });
+    if (!checkedHouseholds || checkedHouseholds.length === 0) newErrors.households = 'At least one household is required.';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!invoiceLines || invoiceLines.length === 0) {
-      alert('At least one invoice line is required.');
-      return;
-    }
-    if (!checkedHouseholds || checkedHouseholds.length === 0) {
-      setHouseholdsError('At least one household is required.');
-      return;
-    } else {
-      setHouseholdsError('');
-    }
+    if (!validate()) return;
     // Prepare invoice data for POST
     const invoice = {
       invoiceNo: nextInvoiceNumber,
@@ -190,7 +194,7 @@ function GenerateInvoice() {
       <Paper sx={{ p: 4 }}>
         <IconButton onClick={() => navigate('/')}><ArrowBackIcon /></IconButton>
         <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={e => { e.preventDefault(); handleSubmit(e); }} autoComplete="off">
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
               <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
@@ -207,64 +211,75 @@ function GenerateInvoice() {
                 type="date"
                 value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
                 onChange={e => setDueDate(e.target.value)}
-                required
+                error={Boolean(errors.dueDate)}
+                helperText={errors.dueDate || ''}
                 fullWidth
                 margin="normal"
                 InputLabelProps={{ shrink: true }}
+                inputProps={{ required: false }}
               />
             </Grid>
           </Grid>
           <Box mt={3}>
-            <Typography variant="h6" sx={{ mb: 2 }}>Invoice Lines</Typography>
+            <Typography variant="h6" sx={{ mb: 2 }} color={errors.invoiceLines ? 'error' : undefined}>
+              Invoice Lines{errors.invoiceLines ? ` - ${errors.invoiceLines}` : ''}
+            </Typography>
             {invoiceLines.map((line, idx) => (
               <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
                 <Grid item sx={{ flex: 2, minWidth: 200 }}>
-                  <FormControl fullWidth required>
-                    <InputLabel>Product</InputLabel>
+                  <FormControl fullWidth error={Boolean(errors[`product-${idx}`])}>
+                    <InputLabel id={`product-label-${line.id}`}>Product</InputLabel>
                     <Select
-                      value={line.productId}
+                      labelId={`product-label-${line.id}`}
+                      value={line.productId || ''}
                       label="Product"
-                      onChange={(e) => handleLineChange(line.id, 'productId', e.target.value)}
-                      required
+                      onChange={e => handleLineChange(line.id, 'productId', e.target.value)}
+                      inputProps={{ required: false }}
                     >
-                      {products.map((p) => (
-                        <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>
+                      <MenuItem value=""><em>None</em></MenuItem>
+                      {products.map((product) => (
+                        <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
                       ))}
                     </Select>
+                    {errors[`product-${idx}`] && (
+                      <Typography color="error" variant="caption">{errors[`product-${idx}`]}</Typography>
+                    )}
                   </FormControl>
                 </Grid>
-                <Grid item sx={{ flex: '0 1 90px', minWidth: 80, maxWidth: 120 }}>
+                <Grid item sx={{ flex: 1, minWidth: 120 }}>
                   <TextField
                     label="Quantity"
                     type="number"
                     value={line.quantity}
-                    onChange={(e) => handleLineChange(line.id, 'quantity', parseInt(e.target.value, 10) || 1)}
-                    required
+                    onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
+                    inputProps={{ min: 1, required: false }}
+                    error={Boolean(errors[`quantity-${idx}`])}
+                    helperText={errors[`quantity-${idx}`] || ''}
                     fullWidth
-                    inputProps={{ maxLength: 5 }}
                   />
                 </Grid>
-                <Grid item sx={{ flex: 1, minWidth: 100 }}>
+                <Grid item sx={{ flex: 1, minWidth: 120 }}>
                   <TextField
                     label="Total Price"
-                    value={line.totalPrice}
-                    InputProps={{ readOnly: true }}
+                    value={line.totalPrice || 0}
+                    InputProps={{ readOnly: true, disabled: true }}
                     fullWidth
                   />
                 </Grid>
-                <Grid item sx={{ flex: '0 1 40px', minWidth: 40 }}>
-                  <IconButton onClick={() => handleDeleteLine(line.id)} color="error"><DeleteIcon /></IconButton>
+                <Grid item>
+                  <IconButton onClick={() => handleDeleteLine(line.id)} aria-label="delete">
+                    <DeleteIcon />
+                  </IconButton>
                 </Grid>
               </Grid>
             ))}
             <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2 }} variant="outlined">Add Line</Button>
           </Box>
           <Box mt={3}>
-            <Typography variant="h6">Households</Typography>
-            {householdsError && (
-              <Typography color="error" sx={{ mb: 1 }}>{householdsError}</Typography>
-            )}
-            <List>
+            <Typography variant="h6" sx={{ mb: 1 }} color={errors.households ? 'error' : undefined}>
+              Households{errors.households ? ` - ${errors.households}` : ''}
+            </Typography>
+            <List sx={errors.households ? { border: '1px solid #d32f2f', borderRadius: 1 } : {}}>
               {households.map((hh) => (
                 <ListItem key={hh.id}>
                   <Checkbox
