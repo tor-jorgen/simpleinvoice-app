@@ -122,6 +122,7 @@ function Settings() {
               inputProps={{ min: 1 }}
               helperText={"Number of days until invoice is due"}
               sx={{ width: 200 }}
+              disabled={!isServerSettings}
             />
             <TextField
               label="Last Invoice Number"
@@ -131,13 +132,15 @@ function Settings() {
               inputProps={{ min: 0 }}
               helperText={"Last used invoice number"}
               sx={{ width: 200 }}
+              disabled={!isServerSettings}
             />
-            <FormControl sx={{ minWidth: 200 }}>
+            <FormControl sx={{ minWidth: 200 }} disabled={!isServerSettings}>
               <InputLabel>Default Currency</InputLabel>
               <Select
                 value={settings.default_currency}
                 onChange={handleChange('default_currency')}
                 label="Default Currency"
+                disabled={!isServerSettings}
               >
                 <MenuItem value="NOK">NOK</MenuItem>
               </Select>
@@ -148,7 +151,7 @@ function Settings() {
           variant="contained"
           onClick={handleSave}
           sx={{ backgroundColor: 'primary.main' }}
-          disabled={saving}
+          disabled={saving || !isServerSettings}
         >
           Save
         </Button>
