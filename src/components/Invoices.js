@@ -568,9 +568,9 @@ function Invoices() {
                         helperText={!!errors[`product-${index}-quantity`] ? 'Required' : ''}
                       />
                       <TextField
-                        label={t('invoices.totalPrice')}
+                        label={t('Total Price')}
                         value={totalPrice.toFixed(2)}
-                        InputProps={{ readOnly: true }}
+                        InputProps={{ readOnly: true, disabled: true }}
                         sx={{ width: 120 }}
                       />
                       <IconButton
