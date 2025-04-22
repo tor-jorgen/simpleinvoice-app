@@ -182,6 +182,11 @@ function Invoices() {
     if (!formData.householdId) newErrors.householdId = 'Required';
     if (!formData.status) newErrors.status = 'Required';
     if (!formData.dueDate) newErrors.dueDate = 'Required';
+    if (!formData.products || formData.products.length === 0) newErrors.products = 'Required';
+    formData.products?.forEach((product, idx) => {
+      if (!product.productId) newErrors[`product-${idx}-productId`] = 'Required';
+      if (!product.quantity) newErrors[`product-${idx}-quantity`] = 'Required';
+    });
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -479,12 +484,20 @@ function Invoices() {
                   label={<span>Generated Time</span>}
                   value={formData.generatedTime}
                   onChange={(newValue) => handleDateChange('generatedTime', newValue)}
-                  slotProps={{ textField: { fullWidth: true, margin: 'normal', InputProps: { readOnly: true }, disabled: true },
-                    openPickerButton: false }}
-                  componentsProps={{
-                    actionBar: { actions: [] },
-                    openPickerButton: { style: { display: 'none' } }
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                      margin: 'normal',
+                      InputProps: {
+                        readOnly: true,
+                        disabled: true,
+                        endAdornment: null, // Remove calendar icon
+                        sx: { '& .MuiInputAdornment-root': { display: 'none' } }
+                      }
+                    },
+                    openPickerButton: false
                   }}
+                  slots={{ openPickerIcon: () => null }}
                 />
               </Grid>
               <Grid item xs={12} md={6}>
@@ -503,8 +516,13 @@ function Invoices() {
             </Grid>
 
             <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
-              {t('invoices.products')}
+              Products<span style={{ color: '#d32f2f' }}> *</span>
             </Typography>
+            {formData.products.length === 0 && (
+              <Typography variant="caption" sx={{ color: '#d32f2f', mb: 2, display: 'block' }}>
+                Required
+              </Typography>
+            )}
             {formData.products.length === 0 ? (
               <Button
                 variant="outlined"
@@ -522,13 +540,14 @@ function Invoices() {
                   const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
                   return (
                     <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-                      <FormControl sx={{ flexGrow: 1 }}>
-                        <InputLabel>{t('invoices.products')}</InputLabel>
+                      <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]}> 
+                        <InputLabel>
+                          Product<span style={{ color: '#d32f2f' }}> *</span>
+                        </InputLabel>
                         <Select
-                          required
                           value={product.productId}
                           onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
-                          label={t('invoices.products')}
+                          label="Product"
                         >
                           {products.map((p) => (
                             <MenuItem key={p.id} value={p.id}>
@@ -536,15 +555,17 @@ function Invoices() {
                             </MenuItem>
                           ))}
                         </Select>
+                        {!!errors[`product-${index}-productId`] && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
                       </FormControl>
                       <TextField
-                        required
-                        type="number"
-                        label={t('invoices.quantity')}
+                        name="quantity"
+                        label={<span>Quantity<span style={{ color: '#d32f2f' }}> *</span></span>}
                         value={product.quantity}
-                        onChange={(e) => handleProductLineChange(index, 'quantity', parseInt(e.target.value, 10))}
-                        inputProps={{ min: 1 }}
+                        onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
+                        type="number"
                         sx={{ width: 100 }}
+                        error={!!errors[`product-${index}-quantity`]}
+                        helperText={!!errors[`product-${index}-quantity`] ? 'Required' : ''}
                       />
                       <TextField
                         label={t('invoices.totalPrice')}
