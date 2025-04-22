@@ -19,6 +19,10 @@ import {
   FormControl,
   InputLabel,
   Grid,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 import { 
   Edit as EditIcon, 
@@ -127,7 +131,25 @@ function Invoices() {
       .then(res => res.json())
       .then(data => {
         if (data && Array.isArray(data.invoices)) {
-          setInvoices(data.invoices.map(inv => ({ ...inv, products: Array.isArray(inv.products) ? inv.products : [] })));
+          setInvoices(data.invoices.map(inv => ({
+            id: inv.id,
+            invoiceNo: typeof inv.invoice_number !== 'undefined' && inv.invoice_number !== null ? String(inv.invoice_number) : '',
+            status: inv.status,
+            generatedTime: inv.generated_date && !isNaN(Date.parse(inv.generated_date)) ? new Date(inv.generated_date) : '',
+            dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
+            householdId: inv.household?.id ?? '',
+            products: Array.isArray(inv.invoice_lines)
+              ? inv.invoice_lines.map(line => ({
+                  id: line.id,
+                  productId: line.product?.id ?? '',
+                  quantity: line.quantity,
+                  code: line.product?.code ?? '',
+                  name: line.product?.name ?? '',
+                  price: line.product?.price ?? 0,
+                  currency: line.product?.currency ?? '',
+                }))
+              : []
+          })));
           setInvoicesLoadError(false);
         } else {
           setInvoices([]);
@@ -312,16 +334,20 @@ function Invoices() {
       // Transform the server response to match our local data structure
       const transformedInvoice = {
         id: savedInvoice.id,
-        invoiceNo: savedInvoice.invoice_number?.toString() ?? '',
+        invoiceNo: typeof savedInvoice.invoice_number !== 'undefined' && savedInvoice.invoice_number !== null ? String(savedInvoice.invoice_number) : '',
         status: savedInvoice.status,
-        generatedTime: savedInvoice.generated_date,
-        dueDate: savedInvoice.due_date,
+        generatedTime: savedInvoice.generated_date && !isNaN(Date.parse(savedInvoice.generated_date)) ? new Date(savedInvoice.generated_date) : '',
+        dueDate: savedInvoice.due_date && !isNaN(Date.parse(savedInvoice.due_date)) ? new Date(savedInvoice.due_date) : '',
         householdId: savedInvoice.household?.id ?? '',
         products: Array.isArray(savedInvoice.invoice_lines)
           ? savedInvoice.invoice_lines.map(line => ({
-              id: line.id, // Store the server-generated line ID
+              id: line.id,
               productId: line.product?.id ?? '',
-              quantity: line.quantity
+              quantity: line.quantity,
+              code: line.product?.code ?? '',
+              name: line.product?.name ?? '',
+              price: line.product?.price ?? 0,
+              currency: line.product?.currency ?? '',
             }))
           : []
       };
@@ -360,28 +386,33 @@ function Invoices() {
     setEditingId(invoice.id);
   };
 
-  const handleDelete = async (id) => {
-    if (window.confirm(t('invoices.deleteConfirm'))) {
-      try {
-        const response = await fetch(`${API_BASE_URL}/invoices/${id}`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-          }
-        });
+  // --- Invoice Delete Dialog State ---
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
 
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+  const openDeleteDialog = (id) => {
+    setDeleteDialog({ open: true, id });
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteDialog({ open: false, id: null });
+  };
+
+  const handleDelete = async () => {
+    if (!deleteDialog.id) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
         }
-
-        // Only remove from local state if the server delete was successful
-        setInvoices(invoices.filter((invoice) => invoice.id !== id));
-      } catch (error) {
-        console.error('Error deleting invoice:', error);
-        // You might want to show an error message to the user here
-      }
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
+    } catch (error) {
+      console.error('Error deleting invoice:', error);
     }
+    closeDeleteDialog();
   };
 
   const getHouseholdName = (householdId) => {
@@ -727,7 +758,7 @@ function Invoices() {
                     <IconButton onClick={() => handleEdit(invoice)} color="primary">
                       <EditIcon />
                     </IconButton>
-                    <IconButton onClick={() => handleDelete(invoice.id)} color="error">
+                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error">
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
@@ -737,6 +768,16 @@ function Invoices() {
           </Table>
         </TableContainer>
       </Container>
+      <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
+        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogContent>
+          Are you sure you want to delete this invoice?
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={closeDeleteDialog} color="primary">Cancel</Button>
+          <Button onClick={handleDelete} color="error" autoFocus>Delete</Button>
+        </DialogActions>
+      </Dialog>
     </LocalizationProvider>
   );
 }
