@@ -217,11 +217,13 @@ function Households() {
       if (editingId) {
         setHouseholds(households.map(h => h.id === editingId ? transformedHousehold : h));
         setEditingId(null);
+        setFormData(initialHousehold);
       } else {
         setHouseholds([...households, transformedHousehold]);
+        // Reset the form to the newly created household, preserving person IDs
+        setFormData(transformedHousehold);
       }
       
-      setFormData(initialHousehold);
       setErrors({});
     } catch (err) {
       alert(err.message || 'Error processing household');
