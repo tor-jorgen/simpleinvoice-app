@@ -92,6 +92,7 @@ function Invoices() {
     invoiceNo: getNextInvoiceNumber()
   }));
   const [editingId, setEditingId] = useState(null);
+  const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const theme = useTheme();
   const { t } = useTranslation();
@@ -176,8 +177,18 @@ function Invoices() {
     }, 0);
   };
 
+  const validate = () => {
+    const newErrors = {};
+    if (!formData.householdId) newErrors.householdId = 'Required';
+    if (!formData.status) newErrors.status = 'Required';
+    if (!formData.dueDate) newErrors.dueDate = 'Required';
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!validate()) return;
     
     const selectedHousehold = households.find(h => h.id === formData.householdId);
     if (!selectedHousehold) {
@@ -413,31 +424,27 @@ function Invoices() {
             <Grid container spacing={2}>
               <Grid item xs={12} md={6}>
                 <TextField
-                  required
                   name="invoiceNo"
-                  label={t('invoices.invoiceNo')}
+                  label={<span>Invoice No<span style={{ color: '#d32f2f' }}> *</span></span>}
                   value={formData.invoiceNo}
                   onChange={handleInputChange}
                   fullWidth
                   margin="normal"
                   disabled
+                  InputLabelProps={{ required: false }}
                 />
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }}>
-                  <InputLabel>Household</InputLabel>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId}>
+                  <InputLabel>
+                    <span>Household<span style={{ color: '#d32f2f' }}> *</span></span>
+                  </InputLabel>
                   <Select
-                    required
                     name="householdId"
                     value={formData.householdId}
                     onChange={handleInputChange}
                     label="Household"
-                    sx={{ 
-                      '& .MuiSelect-select': {
-                        minWidth: '300px',
-                        whiteSpace: 'normal'
-                      }
-                    }}
+                    sx={{ '& .MuiSelect-select': { minWidth: '300px', whiteSpace: 'normal' } }}
                   >
                     {households.map((household) => (
                       <MenuItem key={household.id} value={household.id}>
@@ -445,39 +452,52 @@ function Invoices() {
                       </MenuItem>
                     ))}
                   </Select>
+                  {!!errors.householdId && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }}>
-                  <InputLabel>Status</InputLabel>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }} error={!!errors.status}>
+                  <InputLabel>
+                    <span>Status<span style={{ color: '#d32f2f' }}> *</span></span>
+                  </InputLabel>
                   <Select
                     name="status"
                     value={formData.status}
                     label="Status"
                     onChange={handleInputChange}
-                    required
                   >
                     <MenuItem value="UNPAID">UNPAID</MenuItem>
                     <MenuItem value="PAID">PAID</MenuItem>
                     <MenuItem value="REPLACED">REPLACED</MenuItem>
                     <MenuItem value="CANCELLED">CANCELLED</MenuItem>
                   </Select>
+                  {!!errors.status && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
                 <DateTimePicker
-                  label={t('invoices.generatedTime')}
+                  label={<span>Generated Time</span>}
                   value={formData.generatedTime}
                   onChange={(newValue) => handleDateChange('generatedTime', newValue)}
-                  slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
+                  slotProps={{ textField: { fullWidth: true, margin: 'normal', InputProps: { readOnly: true }, disabled: true },
+                    openPickerButton: false }}
+                  componentsProps={{
+                    actionBar: { actions: [] },
+                    openPickerButton: { style: { display: 'none' } }
+                  }}
                 />
               </Grid>
               <Grid item xs={12} md={6}>
                 <DatePicker
-                  label={t('invoices.dueDate')}
+                  label={<span>Due Date<span style={{ color: '#d32f2f' }}> *</span></span>}
                   value={formData.dueDate}
                   onChange={(newValue) => handleDateChange('dueDate', newValue)}
-                  slotProps={{ textField: { fullWidth: true, margin: 'normal' } }}
+                  slotProps={{ textField: {
+                    fullWidth: true,
+                    margin: 'normal',
+                    error: !!errors.dueDate,
+                    helperText: !!errors.dueDate ? 'Required' : ''
+                  }}}
                 />
               </Grid>
             </Grid>
