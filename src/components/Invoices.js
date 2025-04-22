@@ -241,6 +241,7 @@ function Invoices() {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
           body: JSON.stringify(invoiceData)
         });
@@ -250,6 +251,7 @@ function Invoices() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
           body: JSON.stringify(invoiceData)
         });
@@ -317,6 +319,7 @@ function Invoices() {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
+            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           }
         });
 

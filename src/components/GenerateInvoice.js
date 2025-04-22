@@ -113,7 +113,10 @@ function GenerateInvoice() {
     // POST to backend
     await fetch(`${API_BASE_URL}/invoices`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+      },
       body: JSON.stringify(invoice),
     });
     // Update lastInvoiceNumber in localStorage
