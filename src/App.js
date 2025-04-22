@@ -10,11 +10,10 @@ import {
   CssBaseline,
 } from '@mui/material';
 import { Settings as SettingsIcon } from '@mui/icons-material';
-import Persons from './components/Persons';
+import Households from './components/Households';
 import Products from './components/Products';
 import Invoices from './components/Invoices';
 import Settings from './components/Settings';
-import Households from './components/Households';
 import GenerateInvoice from './components/GenerateInvoice';
 import UserSettings from './components/UserSettings';
 import { ThemeContextProvider } from './theme/ThemeContext';
@@ -41,15 +40,6 @@ function HomePage() {
           sx={{ backgroundColor: theme.palette.primary.main }}
         >
           Register Households
-        </Button>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/persons')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.custom.persons }}
-        >
-          {t('buttons.registerPersons')}
         </Button>
         <Button
           className="register-button"
@@ -104,7 +94,6 @@ function AppContent() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/households" element={<Households />} />
-        <Route path="/persons" element={<Persons />} />
         <Route path="/products" element={<Products />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/settings" element={<Settings />} />
