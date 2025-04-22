@@ -250,7 +250,7 @@ function Households() {
         setFormData(initialHousehold);
       } else {
         setHouseholds([...households, transformedHousehold]);
-        setFormData(transformedHousehold); // Reset form to new household, preserving person IDs
+        setFormData(initialHousehold); // Clear form after registering
       }
       
       setErrors({});
