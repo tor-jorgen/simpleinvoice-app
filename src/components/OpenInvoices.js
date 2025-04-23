@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import {
   Container,
   Paper,
@@ -14,7 +14,11 @@ import {
   TableSortLabel,
   CircularProgress,
   Alert,
-  Button
+  Button,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -62,6 +66,7 @@ export default function OpenInvoices() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [filter, setFilter] = useState('');
+  const [dueYear, setDueYear] = useState('');
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('invoice_number');
 
@@ -89,8 +94,20 @@ export default function OpenInvoices() {
     setOrderBy(property);
   };
 
+  const dueYears = useMemo(() => {
+    const years = invoices
+      .map(inv => inv.due_date ? new Date(inv.due_date).getFullYear() : null)
+      .filter(y => y !== null);
+    return Array.from(new Set(years)).sort((a, b) => b - a);
+  }, [invoices]);
+
   const filteredInvoices = invoices.filter(inv => {
     const text = filter.toLowerCase();
+    // Due Year filter
+    if (dueYear && dueYear !== 'all') {
+      const year = inv.due_date ? new Date(inv.due_date).getFullYear().toString() : '';
+      if (year !== dueYear) return false;
+    }
     return (
       inv.invoice_number?.toString().toLowerCase().includes(text) ||
       (inv.household && typeof inv.household.name === 'string' && inv.household.name.toLowerCase().includes(text)) ||
@@ -115,6 +132,19 @@ export default function OpenInvoices() {
           size="small"
           sx={{ minWidth: 320 }}
         />
+        <FormControl size="small" sx={{ width: 140 }}>
+          <InputLabel>{t('open_invoices.due_year', 'Due Year')}</InputLabel>
+          <Select
+            value={dueYear || 'all'}
+            label={t('open_invoices.due_year', 'Due Year')}
+            onChange={e => setDueYear(e.target.value)}
+          >
+            <MenuItem value="all">{t('open_invoices.all_years', 'All')}</MenuItem>
+            {dueYears.map(year => (
+              <MenuItem key={year} value={year.toString()}>{year}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
         <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
       </Box>
       {/* List/Table Section */}
