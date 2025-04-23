@@ -87,17 +87,21 @@ function Invoices() {
     return loaded;
   });
   
-  const [households] = useState(() => {
-    const savedHouseholds = localStorage.getItem('households');
-    let parsed = [];
-    try {
-      parsed = savedHouseholds ? JSON.parse(savedHouseholds) : [];
-    } catch (e) {
-      parsed = [];
-    }
-    return Array.isArray(parsed) ? parsed : [];
-  });
-  
+  const [households, setHouseholds] = useState([]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL || 'http://localhost:8080'}/households?active_only=true`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && Array.isArray(data.households)) {
+          setHouseholds(data.households);
+        } else {
+          setHouseholds([]);
+        }
+      })
+      .catch(() => setHouseholds([]));
+  }, []);
+
   const [products] = useState(() => {
     const savedProducts = localStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
