@@ -102,7 +102,7 @@ function AppContent() {
         <SidebarMenu />
         <Box sx={{ flex: 1, ml: '220px', minHeight: '100vh', bgcolor: 'background.default' }}>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<OpenInvoices />} />
             <Route path="/open-invoices" element={<OpenInvoices />} />
             <Route path="/households" element={<Households />} />
             <Route path="/products" element={<Products />} />
