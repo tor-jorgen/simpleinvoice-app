@@ -97,63 +97,70 @@ export default function OpenInvoices() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: 4 }}>
+      {/* Header Section */}
+      <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
         <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
-        <Box sx={{ mb: 2, mt: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-          <TextField
-            label={t('open_invoices.filter', 'Filter by Invoice No, Household, or Status')}
-            value={filter}
-            onChange={e => setFilter(e.target.value)}
-            size="small"
-            sx={{ minWidth: 320 }}
-          />
-          <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
-        </Box>
-        {loading ? (
-          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
-        ) : error ? (
-          <Alert severity="error">{error}</Alert>
-        ) : (
-          <TableContainer>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  {columns.map((col) => (
-                    <TableCell key={col.id} sortDirection={orderBy === col.id ? order : false}>
-                      <TableSortLabel
-                        active={orderBy === col.id}
-                        direction={orderBy === col.id ? order : 'asc'}
-                        onClick={() => handleRequestSort(col.id)}
-                      >
-                        {t(col.label, col.default)}
-                      </TableSortLabel>
-                    </TableCell>
-                  ))}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {stableSort(filteredInvoices, getComparator(order, orderBy)).map((inv) => (
-                  <TableRow key={inv.id}>
-                    <TableCell>{inv.invoice_number}</TableCell>
-                    <TableCell>{inv.household && typeof inv.household.name === 'string' ? inv.household.name : ''}</TableCell>
-                    <TableCell>{inv.generated_date ? new Date(inv.generated_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
-                    <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
-                    <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
-                    <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
-                  </TableRow>
-                ))}
-                {filteredInvoices.length === 0 && (
+      </Box>
+      {/* Search Filter Section */}
+      <Box sx={{ maxWidth: 1200, mx: 'auto', mb: 3, p: 0, bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+        <TextField
+          label={t('open_invoices.filter', 'Filter by Invoice No, Household, or Status')}
+          value={filter}
+          onChange={e => setFilter(e.target.value)}
+          size="small"
+          sx={{ minWidth: 320 }}
+        />
+        <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
+      </Box>
+      {/* List/Table Section */}
+      <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
+        <Paper sx={{ p: 3 }}>
+          {loading ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
+          ) : error ? (
+            <Alert severity="error">{error}</Alert>
+          ) : (
+            <TableContainer>
+              <Table>
+                <TableHead>
                   <TableRow>
-                    <TableCell colSpan={columns.length} align="center">
-                      {t('open_invoices.no_results', 'No open invoices found.')}
-                    </TableCell>
+                    {columns.map((col) => (
+                      <TableCell key={col.id} sortDirection={orderBy === col.id ? order : false}>
+                        <TableSortLabel
+                          active={orderBy === col.id}
+                          direction={orderBy === col.id ? order : 'asc'}
+                          onClick={() => handleRequestSort(col.id)}
+                        >
+                          {t(col.label, col.default)}
+                        </TableSortLabel>
+                      </TableCell>
+                    ))}
                   </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        )}
-      </Paper>
+                </TableHead>
+                <TableBody>
+                  {stableSort(filteredInvoices, getComparator(order, orderBy)).map((inv) => (
+                    <TableRow key={inv.id}>
+                      <TableCell>{inv.invoice_number}</TableCell>
+                      <TableCell>{inv.household && typeof inv.household.name === 'string' ? inv.household.name : ''}</TableCell>
+                      <TableCell>{inv.generated_date ? new Date(inv.generated_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                      <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                      <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
+                      <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
+                    </TableRow>
+                  ))}
+                  {filteredInvoices.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={columns.length} align="center">
+                        {t('open_invoices.no_results', 'No open invoices found.')}
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Paper>
+      </Box>
     </Container>
   );
 }
