@@ -107,6 +107,7 @@ function AppContent() {
             <Route path="/households" element={<Households />} />
             <Route path="/products" element={<Products />} />
             <Route path="/invoices" element={<Invoices />} />
+            <Route path="/invoices/:id" element={<Invoices />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/generate-invoice" element={<GenerateInvoice />} />
             <Route path="/user-settings" element={<UserSettings />} />

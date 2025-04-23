@@ -17,6 +17,7 @@ import {
   Button
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -50,11 +51,13 @@ const columns = [
   { id: 'generated_date', label: 'open_invoices.table.date', default: 'Date' },
   { id: 'due_date', label: 'open_invoices.table.due_date', default: 'Due Date' },
   { id: 'total_price', label: 'open_invoices.table.amount', default: 'Amount' },
-  { id: 'status', label: 'open_invoices.table.status', default: 'Status' }
+  { id: 'status', label: 'open_invoices.table.status', default: 'Status' },
+  { id: 'open_invoice', label: 'open_invoices.table.open_invoice', default: 'Open Invoice' }
 ];
 
 export default function OpenInvoices() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -148,6 +151,9 @@ export default function OpenInvoices() {
                       <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
                       <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
                       <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
+                      <TableCell>
+                        <Button variant="contained" size="small" onClick={() => navigate(`/invoices/${inv.id}`)}>{t('open_invoices.open_invoice', 'Open')}</Button>
+                      </TableCell>
                     </TableRow>
                   ))}
                   {filteredInvoices.length === 0 && (
