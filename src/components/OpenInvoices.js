@@ -99,7 +99,9 @@ export default function OpenInvoices() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       {/* Header Section */}
       <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
-        <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
+        <Paper sx={{ p: 3 }}>
+          <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
+        </Paper>
       </Box>
       {/* Search Filter Section */}
       <Box sx={{ maxWidth: 1200, mx: 'auto', mb: 3, p: 0, bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
