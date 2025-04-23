@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button, Box, Typography, Paper, Alert } from '@mui/material';
+import GoogleIcon from '@mui/icons-material/Google';
 
 const PROVIDERS = [
   { name: 'Google', url: 'http://localhost:8080/logingoogle' },
@@ -35,6 +36,7 @@ export default function Login({ onLogin }) {
             sx={{ my: 2 }}
             onClick={() => handleLogin(provider)}
             data-testid={`login-${provider.name.toLowerCase()}`}
+            startIcon={provider.name === 'Google' ? <GoogleIcon /> : null}
           >
             {provider.name}
           </Button>

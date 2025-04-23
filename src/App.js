@@ -9,7 +9,13 @@ import {
   useTheme,
   CssBaseline,
 } from '@mui/material';
-import { Settings as SettingsIcon } from '@mui/icons-material';
+import { 
+  Group as GroupIcon, 
+  Inventory2 as Inventory2Icon, 
+  Receipt as ReceiptIcon, 
+  AddCircle as AddCircleIcon, 
+  Settings as SettingsIcon 
+} from '@mui/icons-material';
 import Households from './components/Households';
 import Products from './components/Products';
 import Invoices from './components/Invoices';
@@ -40,6 +46,7 @@ function HomePage() {
           variant="contained"
           size="large"
           sx={{ backgroundColor: theme.palette.primary.main }}
+          startIcon={<GroupIcon />}
         >
           Register Households
         </Button>
@@ -49,6 +56,7 @@ function HomePage() {
           variant="contained"
           size="large"
           sx={{ backgroundColor: theme.palette.custom.products }}
+          startIcon={<Inventory2Icon />}
         >
           {t('buttons.registerProducts')}
         </Button>
@@ -58,6 +66,7 @@ function HomePage() {
           variant="contained"
           size="large"
           sx={{ backgroundColor: theme.palette.custom.invoices }}
+          startIcon={<ReceiptIcon />}
         >
           {t('buttons.registerInvoices')}
         </Button>
@@ -67,6 +76,7 @@ function HomePage() {
           variant="contained"
           size="large"
           sx={{ backgroundColor: theme.palette.custom.invoices }}
+          startIcon={<AddCircleIcon />}
         >
           Generate invoices
         </Button>
@@ -76,6 +86,7 @@ function HomePage() {
           variant="contained"
           size="large"
           sx={{ backgroundColor: theme.palette.primary.main }}
+          startIcon={<SettingsIcon />}
         >
           Settings
         </Button>
