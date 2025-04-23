@@ -186,7 +186,7 @@ function GenerateInvoice() {
     // Prepare invoice data for POST
     const invoice = {
       invoiceNo: nextInvoiceNumber,
-      status: 'UNPAID',
+      status: 'CREATED',
       generatedTime: today,
       dueDate,
       invoiceLines: invoiceLines.map(({ id, ...rest }) => rest), // hide id, server generates
@@ -237,7 +237,7 @@ function GenerateInvoice() {
             <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label={t('generate_invoice.status', 'Status')} value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.status', 'Status')} value="CREATED" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
@@ -299,7 +299,7 @@ function GenerateInvoice() {
             <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label={t('generate_invoice.status', 'Status')} value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.status', 'Status')} value="CREATED" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
