@@ -20,6 +20,10 @@ import {
   DialogActions,
   FormControlLabel,
   Switch,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import { Add as AddIcon, Remove as RemoveIcon, ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
@@ -87,6 +91,7 @@ function Households() {
   const [householdsLoadError, setHouseholdsLoadError] = useState(false);
   const [registerError, setRegisterError] = useState("");
   const [filterText, setFilterText] = useState('');
+  const [filterInactive, setFilterInactive] = useState('');
 
   const sortableColumns = [
     { key: 'name', label: 'Name' },
@@ -459,6 +464,20 @@ function Households() {
           onChange={e => setFilterText(e.target.value)}
           sx={{ minWidth: 380, maxWidth: 500 }}
         />
+        <FormControl sx={{ minWidth: 120, mr: 2 }} size="small">
+          <InputLabel id="inactive-filter-label">Inactive</InputLabel>
+          <Select
+            labelId="inactive-filter-label"
+            id="inactive-filter"
+            value={filterInactive}
+            label="Inactive"
+            onChange={e => setFilterInactive(e.target.value)}
+          >
+            <MenuItem value="">All</MenuItem>
+            <MenuItem value="false">Active</MenuItem>
+            <MenuItem value="true">Inactive</MenuItem>
+          </Select>
+        </FormControl>
         <Button
           variant="outlined"
           size="small"
@@ -495,12 +514,16 @@ function Households() {
             {getSortedHouseholds()
               .filter(hh => {
                 const text = filterText.toLowerCase();
-                return (
+                const matchesText =
                   hh.name.toLowerCase().includes(text) ||
                   hh.address.toLowerCase().includes(text) ||
                   hh.city.toLowerCase().includes(text) ||
-                  hh.country.toLowerCase().includes(text)
-                );
+                  hh.country.toLowerCase().includes(text);
+                const matchesInactive =
+                  filterInactive === '' ? true :
+                  filterInactive === 'true' ? !!hh.inactive :
+                  !hh.inactive;
+                return matchesText && matchesInactive;
               })
               .map(hh => (
                 <TableRow key={hh.id} selected={editingId === hh.id}>
