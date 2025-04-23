@@ -22,6 +22,7 @@ import { Add as AddIcon, Delete as DeleteIcon, ArrowBack as ArrowBackIcon } from
 import { useNavigate } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
 import { red } from '@mui/material/colors';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -31,6 +32,7 @@ const RedDot = () => (
 );
 
 function GenerateInvoice() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [households, setHouseholds] = useState([]);
@@ -111,7 +113,7 @@ function GenerateInvoice() {
         setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
       } catch (err) {
         setLoading(false);
-        setLoadError('Failed to load data from server. Please check your connection or try again later.');
+        setLoadError(t('generate_invoice.load_error', 'Failed to load data from server. Please check your connection or try again later.'));
       }
     }
     fetchData();
@@ -166,13 +168,13 @@ function GenerateInvoice() {
 
   const validate = () => {
     const newErrors = {};
-    if (!dueDate) newErrors.dueDate = 'Due date is required.';
-    if (!invoiceLines || invoiceLines.length === 0) newErrors.invoiceLines = 'At least one invoice line is required.';
+    if (!dueDate) newErrors.dueDate = t('generate_invoice.due_date_required', 'Due date is required.');
+    if (!invoiceLines || invoiceLines.length === 0) newErrors.invoiceLines = t('generate_invoice.at_least_one_line_required', 'At least one invoice line is required.');
     invoiceLines.forEach((line, idx) => {
-      if (!line.productId) newErrors[`product-${idx}`] = 'Product is required.';
-      if (!line.quantity || Number(line.quantity) < 1) newErrors[`quantity-${idx}`] = 'Quantity is required.';
+      if (!line.productId) newErrors[`product-${idx}`] = t('generate_invoice.product_required', 'Product is required.');
+      if (!line.quantity || Number(line.quantity) < 1) newErrors[`quantity-${idx}`] = t('generate_invoice.quantity_required', 'Quantity is required.');
     });
-    if (!checkedHouseholds || checkedHouseholds.length === 0) newErrors.households = 'At least one household is required.';
+    if (!checkedHouseholds || checkedHouseholds.length === 0) newErrors.households = t('generate_invoice.at_least_one_household_required', 'At least one household is required.');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -205,18 +207,18 @@ function GenerateInvoice() {
         try {
           errorText = await response.text();
         } catch (e) {}
-        setSubmitError('Failed to generate invoices. Server unavailable.' + (errorText ? ` (${errorText})` : ''));
+        setSubmitError(t('generate_invoice.generate_invoice_error', 'Failed to generate invoices. Server unavailable.') + (errorText ? ` (${errorText})` : ''));
       } else {
         // Update lastInvoiceNumber in localStorage
         localStorage.setItem('lastInvoiceNumber', nextInvoiceNumber.toString());
         navigate('/invoices');
       }
     } catch (err) {
-      setSubmitError('Server unavailable. Please try again later.');
+      setSubmitError(t('generate_invoice.server_unavailable', 'Server unavailable. Please try again later.'));
     }
   };
 
-  if (loading) return <Typography>Loading...</Typography>;
+  if (loading) return <Typography>{t('generate_invoice.loading', 'Loading...')}</Typography>;
 
   // Show all fields but disable them if loading failed, except for the back button
   if (loadError) return (
@@ -225,54 +227,54 @@ function GenerateInvoice() {
         <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        <Typography variant="h4" gutterBottom>{t('generate_invoice.title', 'Generate Invoice')}</Typography>
       </Box>
       <Typography color="error" sx={{ mb: 2, pointerEvents: 'auto', opacity: 1 }}>
-        Failed to load Generate Invoices. Please try again later.
+        {loadError}
       </Typography>
       <form autoComplete="off">
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.status', 'Status')} value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label={<span>Due Date<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} disabled fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} />
+            <TextField label={<span>{t('generate_invoice.due', 'Due Date')}<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} disabled fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} />
           </Grid>
         </Grid>
         <Box mt={3}>
           <Typography variant="h6" sx={{ mb: 2 }}>
-            Invoice Lines
+            {t('generate_invoice.lines', 'Invoice Lines')}
           </Typography>
           {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{ id: 'dummy', productId: '', quantity: 1 }]).map((line, idx) => (
             <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
               <Grid item sx={{ flex: 2, minWidth: 200 }}>
                 <FormControl fullWidth disabled>
-                  <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
-                  <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label="Product" inputProps={{ required: false }} disabled>
-                    <MenuItem value=""><em>None</em></MenuItem>
+                  <InputLabel id={`product-label-${line.id}`}>{t('generate_invoice.product', 'Product')}<RedDot /></InputLabel>
+                  <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label={t('generate_invoice.product', 'Product')} inputProps={{ required: false }} disabled>
+                    <MenuItem value=""><em>{t('generate_invoice.none', 'None')}</em></MenuItem>
                   </Select>
                 </FormControl>
               </Grid>
               <Grid item sx={{ flex: 1, minWidth: 120 }}>
-                <TextField label="Quantity" type="number" value={line.quantity} disabled inputProps={{ min: 1, required: false }} fullWidth />
+                <TextField label={t('generate_invoice.quantity', 'Quantity')} type="number" value={line.quantity} disabled inputProps={{ min: 1, required: false }} fullWidth />
               </Grid>
             </Grid>
           ))}
         </Box>
         <Box mt={3}>
           <Typography variant="h6" sx={{ mb: 2 }}>
-            Households
+            {t('generate_invoice.households', 'Households')}
           </Typography>
           <List>
             <ListItem>
               <Checkbox disabled />
-              <ListItemText primary="Household" />
+              <ListItemText primary={t('generate_invoice.household', 'Household')} />
             </ListItem>
           </List>
         </Box>
@@ -286,7 +288,7 @@ function GenerateInvoice() {
         <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
           <ArrowBackIcon />
         </IconButton>
-        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        <Typography variant="h4" gutterBottom>{t('generate_invoice.title', 'Generate Invoice')}</Typography>
       </Box>
       {submitError && (
         <Typography color="error" sx={{ mb: 2 }}>
@@ -296,17 +298,17 @@ function GenerateInvoice() {
       <form onSubmit={e => { e.preventDefault(); handleSubmit(e); }} autoComplete="off">
         <Grid container spacing={2}>
           <Grid item xs={12} sm={6}>
-            <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.status', 'Status')} value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
-            <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
           <Grid item xs={12} sm={6}>
             <TextField
-              label={<span>Due Date<RedDot /></span>}
+              label={<span>{t('generate_invoice.due', 'Due Date')}<RedDot /></span>}
               type="date"
               value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
               onChange={e => setDueDate(e.target.value)}
@@ -321,21 +323,21 @@ function GenerateInvoice() {
         </Grid>
         <Box mt={3}>
           <Typography variant="h6" sx={{ mb: 2 }} color={errors.invoiceLines ? 'error' : undefined}>
-            Invoice Lines{errors.invoiceLines ? ` - ${errors.invoiceLines}` : ''}
+            {t('generate_invoice.lines', 'Invoice Lines')}{errors.invoiceLines ? ` - ${errors.invoiceLines}` : ''}
           </Typography>
           {invoiceLines.map((line, idx) => (
             <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
               <Grid item sx={{ flex: 2, minWidth: 200 }}>
                 <FormControl fullWidth error={Boolean(errors[`product-${idx}`])}>
-                  <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
+                  <InputLabel id={`product-label-${line.id}`}>{t('generate_invoice.product', 'Product')}<RedDot /></InputLabel>
                   <Select
                     labelId={`product-label-${line.id}`}
                     value={line.productId || ''}
-                    label="Product"
+                    label={t('generate_invoice.product', 'Product')}
                     onChange={e => handleLineChange(line.id, 'productId', e.target.value)}
                     inputProps={{ required: false }}
                   >
-                    <MenuItem value=""><em>None</em></MenuItem>
+                    <MenuItem value=""><em>{t('generate_invoice.none', 'None')}</em></MenuItem>
                     {products.map((product) => (
                       <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
                     ))}
@@ -347,7 +349,7 @@ function GenerateInvoice() {
               </Grid>
               <Grid item sx={{ flex: 1, minWidth: 120 }}>
                 <TextField
-                  label="Quantity"
+                  label={t('generate_invoice.quantity', 'Quantity')}
                   type="number"
                   value={line.quantity}
                   onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
@@ -359,7 +361,7 @@ function GenerateInvoice() {
               </Grid>
               <Grid item sx={{ flex: 1, minWidth: 120 }}>
                 <TextField
-                  label="Total Price"
+                  label={t('generate_invoice.total', 'Total Price')}
                   value={line.totalPrice || 0}
                   InputProps={{ readOnly: true, disabled: true }}
                   fullWidth
@@ -372,19 +374,19 @@ function GenerateInvoice() {
               </Grid>
             </Grid>
           ))}
-          <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2, mr: 2 }} variant="outlined">Add Line</Button>
+          <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2, mr: 2 }} variant="outlined">{t('generate_invoice.add_line', 'Add Line')}</Button>
           <Button
             variant="outlined"
             color="secondary"
             sx={{ mt: 2 }}
             onClick={() => setInvoiceLines([{ id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 }])}
           >
-            CLEAR
+            {t('generate_invoice.clear_lines', 'CLEAR')}
           </Button>
         </Box>
         <Box mt={3}>
           <Typography variant="h6" sx={{ mb: 1 }} color={errors.households ? 'error' : undefined}>
-            Households{errors.households ? ` - ${errors.households}` : ''}
+            {t('generate_invoice.households', 'Households')}{errors.households ? ` - ${errors.households}` : ''}
           </Typography>
           <List sx={errors.households ? { border: '1px solid #d32f2f', borderRadius: 1 } : {}}>
             {households.map((hh) => (
@@ -398,22 +400,22 @@ function GenerateInvoice() {
             ))}
           </List>
         </Box>
-        <Box mt={4} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', gap: 2 }}>
-          <Button type="submit" variant="contained" color="primary">
-            Generate Invoice
+        <Box mt={3}>
+          <Button type="submit" variant="contained" color="primary" sx={{ mr: 2 }}>
+            {t('generate_invoice.generate', 'Generate Invoice')}
           </Button>
           <Button
             variant="outlined"
             color="secondary"
+            sx={{ mr: 2 }}
             onClick={() => {
               setInvoiceLines([{ id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 }]);
               setDueDate(format(addDays(new Date(), defaultDueDays), 'yyyy-MM-dd'));
               setCheckedHouseholds([]);
               setErrors({});
-              setSubmitError("");
             }}
           >
-            CLEAR
+            {t('generate_invoice.clear_form', 'CLEAR')}
           </Button>
         </Box>
       </form>

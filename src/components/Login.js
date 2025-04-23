@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Button, Box, Typography, Paper, Alert, IconButton } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import GoogleIcon from '@mui/icons-material/Google';
+import { useTranslation } from 'react-i18next';
 
 const PROVIDERS = [
   { name: 'Google', url: 'http://localhost:8080/logingoogle' },
@@ -9,6 +10,7 @@ const PROVIDERS = [
 ];
 
 export default function Login({ onLogin }) {
+  const { t } = useTranslation();
   const [error, setError] = useState("");
 
   const handleLogin = async (provider) => {
@@ -30,10 +32,10 @@ export default function Login({ onLogin }) {
           <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>Login</Typography>
+          <Typography variant="h4" gutterBottom>{t('login.title', 'Login')}</Typography>
         </Box>
-        <Typography variant="h5" gutterBottom>Sign in with</Typography>
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+        <Typography variant="h5" gutterBottom>{t('login.sign_in_with', 'Sign in with')}</Typography>
+        {error && <Alert severity="error" sx={{ mb: 2 }}>{t('login.error', error)}</Alert>}
         {PROVIDERS.map((provider) => (
           <Button
             key={provider.name}
@@ -45,7 +47,7 @@ export default function Login({ onLogin }) {
             data-testid={`login-${provider.name.toLowerCase()}`}
             startIcon={provider.name === 'Google' ? <GoogleIcon /> : null}
           >
-            {provider.name}
+            {t(`login.provider.${provider.name.toLowerCase()}`, provider.name)}
           </Button>
         ))}
       </Paper>

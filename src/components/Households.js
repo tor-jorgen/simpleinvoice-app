@@ -27,6 +27,7 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Remove as RemoveIcon, ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
 
@@ -78,6 +79,7 @@ function mapApiHousehold(hh) {
 }
 
 function Households() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [households, setHouseholds] = useState(() => {
     const saved = localStorage.getItem('households');
@@ -94,12 +96,12 @@ function Households() {
   const [filterInactive, setFilterInactive] = useState('');
 
   const sortableColumns = [
-    { key: 'name', label: 'Name' },
-    { key: 'address', label: 'Address' },
-    { key: 'zipCode', label: 'Zip' },
-    { key: 'city', label: 'City' },
-    { key: 'country', label: 'Country' },
-    { key: 'inactive', label: 'Inactive' },
+    { key: 'name', label: t('households.table.name', 'Name') },
+    { key: 'address', label: t('households.table.address', 'Address') },
+    { key: 'zipCode', label: t('households.table.zip', 'Zip') },
+    { key: 'city', label: t('households.table.city', 'City') },
+    { key: 'country', label: t('households.table.country', 'Country') },
+    { key: 'inactive', label: t('households.table.inactive', 'Inactive') },
   ];
 
   function handleSort(column) {
@@ -174,12 +176,12 @@ function Households() {
   const validate = () => {
     let newErrors = {};
     requiredFields.household.forEach(field => {
-      if (!formData[field]) newErrors[field] = 'Required';
+      if (!formData[field]) newErrors[field] = t('households.form.required', 'Required');
     });
     formData.persons.forEach((person, idx) => {
       requiredFields.person.forEach(field => {
         if (!person[field]) {
-          newErrors[`person-${idx}-${field}`] = 'Required';
+          newErrors[`person-${idx}-${field}`] = t('households.form.required', 'Required');
         }
       });
     });
@@ -237,7 +239,7 @@ function Households() {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Household API error:', response.status, response.statusText, errorText);
-        setRegisterError(editingId ? 'Failed to update household. Server unavailable.' : 'Failed to register household. Server unavailable.');
+        setRegisterError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
         throw new Error(editingId ? 'Failed to update household' : 'Failed to register household');
       }
 
@@ -273,7 +275,7 @@ function Households() {
       }
       setErrors({});
     } catch (err) {
-      if (!registerError) setRegisterError('Server unavailable. Please try again later.');
+      if (!registerError) setRegisterError(t('households.error.server_unavailable', 'Server unavailable. Please try again later.'));
     }
   };
 
@@ -327,14 +329,14 @@ function Households() {
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>Register Household</Typography>
+          <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
         </Box>
         {householdsLoadError && (
           <Typography color="error" sx={{ mb: 2 }}>
-            Failed to load households. Please try again later.
+            {t('households.load_error', 'Failed to load households. Please try again later.')}
           </Typography>
         )}
-        <Typography variant="h5" gutterBottom>{editingId ? 'Edit Household' : 'Household Details'}</Typography>
+        <Typography variant="h5" gutterBottom>{editingId ? t('households.edit', 'Edit Household') : t('households.details', 'Household Details')}</Typography>
         {registerError && (
           <Typography color="error" sx={{ mb: 2 }}>
             {registerError}
@@ -343,45 +345,45 @@ function Households() {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
-              <TextField label="Name" name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" />
+              <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField label="Country" name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" />
+              <TextField label={t('households.form.country', 'Country')} name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" />
             </Grid>
             <Grid item xs={12} md={6}>
               <TextField
-                label={<span>Address<span style={{ color: '#d32f2f' }}> *</span></span>}
+                label={<span>{t('households.form.address', 'Address')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                 name="address"
                 value={formData.address}
                 onChange={handleHouseholdChange}
                 fullWidth
                 margin="normal"
                 error={!!errors.address}
-                helperText={!!errors.address ? 'Required' : ''}
+                helperText={!!errors.address ? t('households.form.required', 'Required') : ''}
               />
             </Grid>
             <Grid item xs={12} md={3}>
               <TextField
-                label={<span>Zip Code<span style={{ color: '#d32f2f' }}> *</span></span>}
+                label={<span>{t('households.form.zip', 'Zip Code')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                 name="zipCode"
                 value={formData.zipCode}
                 onChange={handleHouseholdChange}
                 fullWidth
                 margin="normal"
                 error={!!errors.zipCode}
-                helperText={!!errors.zipCode ? 'Required' : ''}
+                helperText={!!errors.zipCode ? t('households.form.required', 'Required') : ''}
               />
             </Grid>
             <Grid item xs={12} md={3}>
               <TextField
-                label={<span>City<span style={{ color: '#d32f2f' }}> *</span></span>}
+                label={<span>{t('households.form.city', 'City')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                 name="city"
                 value={formData.city}
                 onChange={handleHouseholdChange}
                 fullWidth
                 margin="normal"
                 error={!!errors.city}
-                helperText={!!errors.city ? 'Required' : ''}
+                helperText={!!errors.city ? t('households.form.required', 'Required') : ''}
               />
             </Grid>
             <Grid item xs={12} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
@@ -393,7 +395,7 @@ function Households() {
                     color="primary"
                   />
                 }
-                label="Inactive"
+                label={t('households.form.inactive', 'Inactive')}
               />
             </Grid>
           </Grid>
@@ -401,30 +403,30 @@ function Households() {
           <Divider sx={{ my: 3 }} />
           {/* Add extra space above the list of households */}
           <Box sx={{ mt: 4 }} />
-          <Typography variant="h6" sx={{ mb: 2 }}>Persons in Household</Typography>
+          <Typography variant="h6" sx={{ mb: 2 }}>{t('households.persons.title', 'Persons in Household')}</Typography>
           {formData.persons.length === 0 ? null : (
             formData.persons.map((person, idx) => (
               <Box key={person.id || idx} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
                 <TextField
-                  label={<span>First Name<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={<span>{t('households.persons.first_name', 'First Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                   name="firstName"
                   value={person.firstName}
                   onChange={e => handlePersonChange(idx, e)}
                   error={!!errors[`person-${idx}-firstName`]}
-                  helperText={!!errors[`person-${idx}-firstName`] ? 'Required' : ''}
+                  helperText={!!errors[`person-${idx}-firstName`] ? t('households.form.required', 'Required') : ''}
                   sx={{ flex: 1 }}
                 />
                 <TextField
-                  label={<span>Last Name<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={<span>{t('households.persons.last_name', 'Last Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                   name="lastName"
                   value={person.lastName}
                   onChange={e => handlePersonChange(idx, e)}
                   error={!!errors[`person-${idx}-lastName`]}
-                  helperText={!!errors[`person-${idx}-lastName`] ? 'Required' : ''}
+                  helperText={!!errors[`person-${idx}-lastName`] ? t('households.form.required', 'Required') : ''}
                   sx={{ flex: 1 }}
                 />
-                <TextField label="Email" name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
-                <TextField label="Phone" name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+                <TextField label={t('households.persons.email', 'Email')} name="email" value={person.email} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
+                <TextField label={t('households.persons.phone', 'Phone')} name="phone" value={person.phone} onChange={e => handlePersonChange(idx, e)} sx={{ flex: 1 }} />
                 <IconButton onClick={() => removePerson(idx)} color="error" sx={{ ml: 1 }}>
                   <DeleteIcon />
                 </IconButton>
@@ -438,7 +440,7 @@ function Households() {
             onClick={addPerson}
             sx={{ mb: 2 }}
           >
-            ADD PERSON
+            {t('households.persons.add', 'ADD PERSON')}
           </Button>
           <Button
             variant="outlined"
@@ -447,11 +449,11 @@ function Households() {
             onClick={() => setFormData(prev => ({ ...prev, persons: prev.persons.map((p, i) => i === prev.persons.length - 1 ? initialPerson() : p) }))}
             disabled={formData.persons.length === 0}
           >
-            CLEAR
+            {t('households.persons.clear', 'CLEAR')}
           </Button>
           <Box sx={{ mt: 4 }}>
             <Button type="submit" variant="contained">
-              {editingId ? 'Update Household' : 'Register Household'}
+              {editingId ? t('households.form.update', 'Update Household') : t('households.form.register', 'Register Household')}
             </Button>
             <Button
               variant="outlined"
@@ -459,10 +461,10 @@ function Households() {
               sx={{ ml: 2 }}
               onClick={() => setFormData(initialHousehold)}
             >
-              CLEAR
+              {t('households.form.clear', 'CLEAR')}
             </Button>
             {editingId && (
-              <Button sx={{ ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>Cancel</Button>
+              <Button sx={{ ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>{t('households.form.cancel', 'Cancel')}</Button>
             )}
           </Box>
         </form>
@@ -474,7 +476,7 @@ function Households() {
       {/* FILTER BAR FOR HOUSEHOLDS LIST */}
       <Box sx={{ mb: 2, mt: 1, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
         <TextField
-          label="Search by Name, Address, City, or Country"
+          label={t('households.filter.search', 'Search by Name, Address, City, or Country')}
           variant="outlined"
           size="small"
           value={filterText}
@@ -482,17 +484,17 @@ function Households() {
           sx={{ minWidth: 380, maxWidth: 500 }}
         />
         <FormControl sx={{ minWidth: 120, mr: 2 }} size="small">
-          <InputLabel id="inactive-filter-label">Inactive</InputLabel>
+          <InputLabel id="inactive-filter-label">{t('households.filter.inactive', 'Inactive')}</InputLabel>
           <Select
             labelId="inactive-filter-label"
             id="inactive-filter"
             value={filterInactive}
-            label="Inactive"
+            label={t('households.filter.inactive', 'Inactive')}
             onChange={e => setFilterInactive(e.target.value)}
           >
-            <MenuItem value="">All</MenuItem>
-            <MenuItem value="false">Active</MenuItem>
-            <MenuItem value="true">Inactive</MenuItem>
+            <MenuItem value="">{t('households.filter.all', 'All')}</MenuItem>
+            <MenuItem value="false">{t('households.filter.active', 'Active')}</MenuItem>
+            <MenuItem value="true">{t('households.filter.inactive_only', 'Inactive')}</MenuItem>
           </Select>
         </FormControl>
         <Button
@@ -501,13 +503,13 @@ function Households() {
           onClick={() => setFilterText('')}
           sx={{ ml: 1 }}
         >
-          Clear Filter
+          {t('households.filter.clear', 'Clear Filter')}
         </Button>
       </Box>
       {/* END FILTER BAR */}
       {/* Households List */}
       <Paper sx={{ p: 3, maxWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
-        <Typography variant="h6" gutterBottom>Registered Households</Typography>
+        <Typography variant="h6" gutterBottom>{t('households.list.title', 'Registered Households')}</Typography>
         <Table>
           <TableHead>
             <TableRow>
@@ -523,8 +525,8 @@ function Households() {
                   )}
                 </TableCell>
               ))}
-              <TableCell>Persons</TableCell>
-              <TableCell align="center">Actions</TableCell>
+              <TableCell>{t('households.table.persons', 'Persons')}</TableCell>
+              <TableCell align="center">{t('households.table.actions', 'Actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -549,7 +551,7 @@ function Households() {
                   <TableCell>{hh.zipCode}</TableCell>
                   <TableCell>{hh.city}</TableCell>
                   <TableCell>{hh.country}</TableCell>
-                  <TableCell>{hh.inactive ? 'Yes' : 'No'}</TableCell>
+                  <TableCell>{hh.inactive ? t('households.table.yes', 'Yes') : t('households.table.no', 'No')}</TableCell>
                   <TableCell>
                     {hh.persons.map((p, i) => (
                       <div key={p.id}>{p.firstName} {p.lastName}</div>
@@ -566,11 +568,11 @@ function Households() {
       </Paper>
 
       <Dialog open={deleteDialog.open} onClose={cancelDelete}>
-        <DialogTitle>Delete Household</DialogTitle>
-        <DialogContent>Are you sure you want to delete this household?</DialogContent>
+        <DialogTitle>{t('households.delete.title', 'Delete Household')}</DialogTitle>
+        <DialogContent>{t('households.delete.confirm', 'Are you sure you want to delete this household?')}</DialogContent>
         <DialogActions>
-          <Button onClick={cancelDelete}>Cancel</Button>
-          <Button onClick={confirmDelete} color="error">Delete</Button>
+          <Button onClick={cancelDelete}>{t('households.delete.cancel', 'Cancel')}</Button>
+          <Button onClick={confirmDelete} color="error">{t('households.delete.confirm_button', 'Delete')}</Button>
         </DialogActions>
       </Dialog>
     </Container>

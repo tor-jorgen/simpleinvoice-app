@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Drawer, List, ListItem, ListItemIcon, ListItemText, Toolbar, IconButton, Divider, Tooltip, Box } from '@mui/material';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import MenuIcon from '@mui/icons-material/Menu';
 import GroupIcon from '@mui/icons-material/Group';
@@ -13,20 +14,21 @@ import SidebarLogo from './SidebarLogo';
 const drawerWidth = 220;
 const collapsedWidth = 64;
 
-const menuItems = [
-  { text: 'Register Households', icon: <GroupIcon />, path: '/households' },
-  { text: 'Register Products', icon: <Inventory2Icon />, path: '/products' },
-  { text: 'Register Invoices', icon: <ReceiptIcon />, path: '/invoices' },
-  { text: 'Generate Invoices', icon: <AddCircleIcon />, path: '/generate-invoice' },
-  { divider: true },
-  { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
-  { text: 'Register Users', icon: <SettingsIcon />, path: '/users' },
-];
-
 function SidebarMenu() {
   const navigate = useNavigate();
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
+  const { t } = useTranslation();
+
+  const menuItems = [
+    { text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon />, path: '/households' },
+    { text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon />, path: '/products' },
+    { text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon />, path: '/invoices' },
+    { text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon />, path: '/generate-invoice' },
+    { divider: true },
+    { text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon />, path: '/settings' },
+    { text: t('sidebar.register_users', 'Register Users'), icon: <SettingsIcon />, path: '/users' },
+  ];
 
   return (
     <Drawer
@@ -46,7 +48,7 @@ function SidebarMenu() {
       }}
     >
       <Toolbar disableGutters sx={{ minHeight: 56, px: 0, justifyContent: 'flex-start', position: 'relative' }}>
-        <Tooltip title={collapsed ? 'Expand menu' : 'Collapse menu'}>
+        <Tooltip title={collapsed ? t('sidebar.expand_menu', 'Expand menu') : t('sidebar.collapse_menu', 'Collapse menu')}>
           <IconButton 
             onClick={() => setCollapsed(c => !c)} 
             size="medium" 

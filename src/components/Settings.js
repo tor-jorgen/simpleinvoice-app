@@ -15,10 +15,12 @@ import {
 } from '@mui/material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
 
 function Settings() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [settings, setSettings] = useState({
     id: '',
@@ -91,7 +93,7 @@ function Settings() {
 
   const isServerSettings = settings.id !== '';
 
-  if (loading) return <Typography>Loading...</Typography>;
+  if (loading) return <Typography>{t('settings.loading', 'Loading...')}</Typography>;
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
@@ -100,46 +102,46 @@ function Settings() {
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>Settings</Typography>
+          <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
         </Box>
         {!isServerSettings && (
           <Typography color="error" sx={{ mb: 2 }}>
-            Warning: Settings could not be loaded from the server. Using default values.
+            {t('settings.warning', 'Warning: Settings could not be loaded from the server. Using default values.')}
           </Typography>
         )}
         {/* Hidden ID field */}
         <input type="hidden" value={settings.id} />
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
-            Invoice Settings
+            {t('settings.invoice_settings', 'Invoice Settings')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
             <TextField
-              label="Default Due Days"
+              label={t('settings.default_due_days', 'Default Due Days')}
               type="number"
               value={settings.default_due_days}
               onChange={handleChange('default_due_days')}
               inputProps={{ min: 1 }}
-              helperText={"Number of days until invoice is due"}
+              helperText={t('settings.default_due_days_help', 'Number of days until invoice is due')}
               sx={{ width: 200 }}
               disabled={!isServerSettings}
             />
             <TextField
-              label="Last Invoice Number"
+              label={t('settings.last_invoice_number', 'Last Invoice Number')}
               type="number"
               value={settings.last_invoice_number}
               onChange={handleChange('last_invoice_number')}
               inputProps={{ min: 0 }}
-              helperText={"Last used invoice number"}
+              helperText={t('settings.last_invoice_number_help', 'Last used invoice number')}
               sx={{ width: 200 }}
               disabled={!isServerSettings}
             />
             <FormControl sx={{ minWidth: 200 }} disabled={!isServerSettings}>
-              <InputLabel>Default Currency</InputLabel>
+              <InputLabel>{t('settings.default_currency', 'Default Currency')}</InputLabel>
               <Select
                 value={settings.default_currency}
                 onChange={handleChange('default_currency')}
-                label="Default Currency"
+                label={t('settings.default_currency', 'Default Currency')}
                 disabled={!isServerSettings}
               >
                 <MenuItem value="NOK">NOK</MenuItem>
@@ -153,7 +155,7 @@ function Settings() {
           sx={{ backgroundColor: 'primary.main' }}
           disabled={saving || !isServerSettings}
         >
-          Save
+          {t('settings.save', 'Save')}
         </Button>
       </Paper>
     </Container>

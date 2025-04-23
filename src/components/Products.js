@@ -34,6 +34,7 @@ import {
 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
+import { useTranslation } from 'react-i18next';
 
 const initialFormState = {
   id: null,
@@ -45,6 +46,7 @@ const initialFormState = {
 };
 
 function Products() {
+  const { t } = useTranslation();
   const [products, setProducts] = useState(() => {
     const savedProducts = localStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -64,9 +66,9 @@ function Products() {
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
 
   const sortableColumns = [
-    { key: 'code', label: 'Code' },
-    { key: 'name', label: 'Name' },
-    { key: 'price', label: 'Price' }
+    { key: 'code', label: t('products.table.code', 'Code') },
+    { key: 'name', label: t('products.table.name', 'Name') },
+    { key: 'price', label: t('products.table.price', 'Price') }
   ];
 
   function handleSort(column) {
@@ -260,31 +262,31 @@ function Products() {
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>{editingId !== null ? 'Edit Product' : 'Register New Product'}</Typography>
+          <Typography variant="h4" gutterBottom>{editingId !== null ? t('products.edit.title', 'Edit Product') : t('products.register.title', 'Register New Product')}</Typography>
         </Box>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
               name="code"
-              label={<span>Product Code<span style={{ color: '#d32f2f' }}> *</span></span>}
+              label={<span>{t('products.form.code', 'Product Code')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.code}
               onChange={handleInputChange}
               fullWidth
               error={!!errors.code}
-              helperText={!!errors.code ? 'Required' : ''}
+              helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
             />
             <TextField
               name="name"
-              label={<span>Product Name<span style={{ color: '#d32f2f' }}> *</span></span>}
+              label={<span>{t('products.form.name', 'Product Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.name}
               onChange={handleInputChange}
               fullWidth
               error={!!errors.name}
-              helperText={!!errors.name ? 'Required' : ''}
+              helperText={!!errors.name ? t('products.form.required', 'Required') : ''}
             />
             <TextField
               name="price"
-              label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
+              label={<span>{t('products.form.price', 'Price')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.price}
               onChange={handleInputChange}
               type="text"
@@ -294,13 +296,13 @@ function Products() {
               }}
               fullWidth
               error={!!errors.price}
-              helperText={!!errors.price ? 'Required' : ''}
+              helperText={!!errors.price ? t('products.form.required', 'Required') : ''}
               sx={{ flex: 1 }}
             />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <TextField
                 name="quantity"
-                label={<span>Quantity<span style={{ color: '#d32f2f' }}> *</span></span>}
+                label={<span>{t('products.form.quantity', 'Quantity')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                 value={formData.quantity}
                 onChange={e => {
                   let val = e.target.value.replace(/[^0-9]/g, '');
@@ -320,7 +322,7 @@ function Products() {
                     color="primary"
                   />
                 }
-                label="Inactive"
+                label={t('products.form.inactive', 'Inactive')}
                 sx={{ ml: 2, flexShrink: 0 }}
               />
             </Box>
@@ -333,14 +335,14 @@ function Products() {
               type="submit"
               sx={{ mr: 2 }}
             >
-              {editingId !== null ? 'Update Product' : 'Add Product'}
+              {editingId !== null ? t('products.form.update', 'Update Product') : t('products.form.add', 'Add Product')}
             </Button>
             <Button
               variant="outlined"
               color="secondary"
               onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); }}
             >
-              CLEAR
+              {t('products.form.clear', 'CLEAR')}
             </Button>
             {editingId !== null && (
               <Button
@@ -350,7 +352,7 @@ function Products() {
                   setFormData(initialFormState);
                 }}
               >
-                Cancel
+                {t('products.form.cancel', 'Cancel')}
               </Button>
             )}
           </Box>
@@ -360,7 +362,7 @@ function Products() {
       {/* FILTER BAR FOR PRODUCTS LIST */}
       <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
         <TextField
-          label="Search by Code or Name"
+          label={t('products.filter.search', 'Search by Code or Name')}
           variant="outlined"
           size="small"
           value={filterText}
@@ -368,15 +370,15 @@ function Products() {
           sx={{ minWidth: 380, maxWidth: 500 }}
         />
         <FormControl size="small" sx={{ minWidth: 120 }}>
-          <InputLabel>Inactive</InputLabel>
+          <InputLabel>{t('products.filter.inactive', 'Inactive')}</InputLabel>
           <Select
             value={filterInactive}
-            label="Inactive"
+            label={t('products.filter.inactive', 'Inactive')}
             onChange={e => setFilterInactive(e.target.value)}
           >
-            <MenuItem value="">All</MenuItem>
-            <MenuItem value="false">Active</MenuItem>
-            <MenuItem value="true">Inactive</MenuItem>
+            <MenuItem value="">{t('products.filter.all', 'All')}</MenuItem>
+            <MenuItem value="false">{t('products.filter.active', 'Active')}</MenuItem>
+            <MenuItem value="true">{t('products.filter.inactive', 'Inactive')}</MenuItem>
           </Select>
         </FormControl>
         <Button
@@ -385,7 +387,7 @@ function Products() {
           onClick={() => { setFilterText(''); setFilterInactive(''); }}
           sx={{ ml: 1 }}
         >
-          Clear Filter
+          {t('products.filter.clear', 'Clear Filter')}
         </Button>
       </Box>
       {/* END FILTER BAR */}
@@ -403,9 +405,9 @@ function Products() {
                   {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
                 </TableCell>
               ))}
-              <TableCell>Quantity</TableCell>
-              <TableCell>Inactive</TableCell>
-              <TableCell>Actions</TableCell>
+              <TableCell>{t('products.table.quantity', 'Quantity')}</TableCell>
+              <TableCell>{t('products.table.inactive', 'Inactive')}</TableCell>
+              <TableCell>{t('products.table.actions', 'Actions')}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
@@ -425,7 +427,7 @@ function Products() {
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                   <TableCell>{product.quantity}</TableCell>
-                  <TableCell>{product.inactive ? 'Yes' : 'No'}</TableCell>
+                  <TableCell>{product.inactive ? t('products.table.yes', 'Yes') : t('products.table.no', 'No')}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
                     <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
@@ -437,26 +439,24 @@ function Products() {
       </TableContainer>
 
       <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
-        <DialogTitle>Confirm Delete</DialogTitle>
-        <DialogContent>
-          Are you sure you want to delete this product?
-        </DialogContent>
+        <DialogTitle>{t('products.delete.title', 'Confirm Delete')}</DialogTitle>
+        <DialogContent>{t('products.delete.message', 'Are you sure you want to delete this product?')}</DialogContent>
         <DialogActions>
           <Button onClick={closeDeleteDialog} color="primary">
-            Cancel
+            {t('products.delete.cancel', 'Cancel')}
           </Button>
           <Button onClick={handleDelete} color="error" variant="contained">
-            Delete
+            {t('products.delete.delete', 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* ERROR DIALOG COMPONENT */}
       <Dialog open={errorDialog.open} onClose={() => setErrorDialog({ open: false, message: '' })}>
-        <DialogTitle>Error</DialogTitle>
+        <DialogTitle>{t('products.error.title', 'Error')}</DialogTitle>
         <DialogContent>{errorDialog.message}</DialogContent>
         <DialogActions>
-          <Button onClick={() => setErrorDialog({ open: false, message: '' })} color="primary" autoFocus>OK</Button>
+          <Button onClick={() => setErrorDialog({ open: false, message: '' })} color="primary" autoFocus>{t('products.error.ok', 'OK')}</Button>
         </DialogActions>
       </Dialog>
     </Container>
