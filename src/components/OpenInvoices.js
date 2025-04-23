@@ -74,7 +74,7 @@ export default function OpenInvoices() {
 
   useEffect(() => {
     setLoading(true);
-    fetch('http://localhost:8080/invoices?open=true')
+    fetch('http://localhost:8080/invoices?open_only=true', { cache: 'no-store' })
       .then(res => {
         if (!res.ok) throw new Error('Failed to fetch open invoices');
         return res.json();
@@ -88,7 +88,7 @@ export default function OpenInvoices() {
         setInvoices([]);
       })
       .finally(() => setLoading(false));
-  }, [t]);
+  }, []);
 
   const handleRequestSort = (property) => {
     const isAsc = orderBy === property && order === 'asc';
