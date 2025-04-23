@@ -83,15 +83,37 @@ function HomePage() {
   );
 }
 
+function useLoginStatus() {
+  const [isLoggedIn, setIsLoggedIn] = React.useState(() => !!localStorage.getItem('userLoggedIn'));
+
+  React.useEffect(() => {
+    const checkLogin = () => setIsLoggedIn(!!localStorage.getItem('userLoggedIn'));
+    window.addEventListener('storage', checkLogin);
+    window.addEventListener('focus', checkLogin);
+    return () => {
+      window.removeEventListener('storage', checkLogin);
+      window.removeEventListener('focus', checkLogin);
+    };
+  }, []);
+
+  return [isLoggedIn, setIsLoggedIn];
+}
+
 function Header({ isLoggedIn, onLogout }) {
   const navigate = useNavigate();
+  const handleLogout = (e) => {
+    e.preventDefault();
+    localStorage.removeItem('userLoggedIn');
+    if (onLogout) onLogout();
+    window.location.href = 'http://localhost:8080/logout';
+  };
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
       <Typography variant="h5" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>Simple Invoice</Typography>
       <Box>
         <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
         {isLoggedIn ? (
-          <Button color="inherit" href="http://localhost:8080//logout">Logout</Button>
+          <Button color="inherit" onClick={handleLogout}>Logout</Button>
         ) : (
           <Button color="inherit" onClick={() => navigate('/login')}>Login</Button>
         )}
@@ -101,17 +123,7 @@ function Header({ isLoggedIn, onLogout }) {
 }
 
 function AppContent() {
-  const [isLoggedIn, setIsLoggedIn] = React.useState(!!localStorage.getItem('userLoggedIn'));
-
-  React.useEffect(() => {
-    // Simple login state check (could be improved with real session or token)
-    const checkLogin = () => {
-      // For demo, check a flag in localStorage. In real app, use backend/session.
-      setIsLoggedIn(!!localStorage.getItem('userLoggedIn'));
-    };
-    window.addEventListener('storage', checkLogin);
-    return () => window.removeEventListener('storage', checkLogin);
-  }, []);
+  const [isLoggedIn, setIsLoggedIn] = useLoginStatus();
 
   return (
     <Router>
@@ -125,7 +137,10 @@ function AppContent() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/generate-invoice" element={<GenerateInvoice />} />
         <Route path="/user-settings" element={<UserSettings />} />
-        <Route path="/login" element={<Login onLogin={() => setIsLoggedIn(true)} />} />
+        <Route path="/login" element={<Login onLogin={() => {
+          localStorage.setItem('userLoggedIn', 'true');
+          setIsLoggedIn(true);
+        }} />} />
       </Routes>
     </Router>
   );
