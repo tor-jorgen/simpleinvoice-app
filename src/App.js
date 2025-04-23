@@ -24,6 +24,7 @@ import GenerateInvoice from './components/GenerateInvoice';
 import UserSettings from './components/UserSettings';
 import Login from './components/Login';
 import SidebarMenu from './components/SidebarMenu';
+import Users from './components/Users';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -107,6 +108,7 @@ function AppContent() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/generate-invoice" element={<GenerateInvoice />} />
             <Route path="/user-settings" element={<UserSettings />} />
+            <Route path="/users" element={<Users />} />
             <Route path="/login" element={<Login onLogin={() => {
               localStorage.setItem('userLoggedIn', 'true');
               setIsLoggedIn(true);

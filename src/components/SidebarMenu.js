@@ -19,6 +19,7 @@ const menuItems = [
   { text: 'Register Invoices', icon: <ReceiptIcon />, path: '/invoices' },
   { text: 'Generate Invoices', icon: <AddCircleIcon />, path: '/generate-invoice' },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
+  { text: 'Register Users', icon: <SettingsIcon />, path: '/users' },
 ];
 
 function SidebarMenu() {
