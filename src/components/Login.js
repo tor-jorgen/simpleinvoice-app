@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Button, Box, Typography, Paper, Alert } from '@mui/material';
+import { Button, Box, Typography, Paper, Alert, IconButton } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import GoogleIcon from '@mui/icons-material/Google';
 
 const PROVIDERS = [
@@ -24,7 +25,13 @@ export default function Login({ onLogin }) {
 
   return (
     <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
-      <Paper elevation={3} sx={{ p: 4, minWidth: 320 }}>
+      <Paper sx={{ p: 4, maxWidth: 400, mx: 'auto', mt: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" gutterBottom>Login</Typography>
+        </Box>
         <Typography variant="h5" gutterBottom>Sign in with</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         {PROVIDERS.map((provider) => (

@@ -59,14 +59,14 @@ function UserSettings() {
   };
 
   return (
-    <Container maxWidth="sm" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 2 }}>
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4">User Settings</Typography>
-      </Box>
-      <Paper sx={{ p: 3 }}>
+    <Container maxWidth="lg">
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" gutterBottom>User Settings</Typography>
+        </Box>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
             {t('settings.theme')}
