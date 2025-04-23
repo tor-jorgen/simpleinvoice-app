@@ -730,7 +730,7 @@ function Invoices() {
             size="small"
             value={filterText}
             onChange={e => setFilterText(e.target.value)}
-            sx={{ minWidth: 240 }}
+            sx={{ minWidth: 380, maxWidth: 500 }}
           />
           <FormControl size="small" sx={{ minWidth: 120 }}>
             <InputLabel>Status</InputLabel>
