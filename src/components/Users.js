@@ -25,6 +25,7 @@ import {
   MenuItem
 } from '@mui/material';
 import { Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
 
@@ -38,6 +39,7 @@ const initialFormState = {
 };
 
 function Users() {
+  const { t } = useTranslation();
   const [users, setUsers] = useState([]);
   const [formData, setFormData] = useState(initialFormState);
   const [editingId, setEditingId] = useState(null);
@@ -189,67 +191,81 @@ function Users() {
     });
   };
 
+  const sortableColumns = [
+    { key: 'principal_id', label: t('users.table.principal_id', 'Principal ID') },
+    { key: 'login_provider', label: t('users.table.login_provider', 'Login Provider') },
+    { key: 'first_name', label: t('users.table.first_name', 'First Name') },
+    { key: 'last_name', label: t('users.table.last_name', 'Last Name') },
+    { key: 'email_address', label: t('users.table.email_address', 'Email Address') },
+    { key: 'scopes', label: t('users.table.scopes', 'Scopes') },
+    { key: 'actions', label: t('users.table.actions', 'Actions') },
+  ];
+
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Typography variant="h6" gutterBottom>Register User</Typography>
+        <Typography variant="h6" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
               name="principal_id"
-              label="Principal ID"
+              label={t('users.form.principal_id', 'Principal ID')}
               value={formData.principal_id}
-              disabled
+              onChange={handleInputChange}
               fullWidth
+              margin="normal"
+              disabled={editingId !== null}
             />
-            <FormControl fullWidth>
-              <InputLabel id="login-provider-label">Login Provider</InputLabel>
+            <FormControl fullWidth margin="normal">
+              <InputLabel>{t('users.form.login_provider', 'Login Provider')}</InputLabel>
               <Select
-                labelId="login-provider-label"
                 name="login_provider"
                 value={formData.login_provider}
-                label="Login Provider"
                 onChange={handleInputChange}
+                label={t('users.form.login_provider', 'Login Provider')}
               >
-                <MenuItem value="GOOGLE">GOOGLE</MenuItem>
+                <MenuItem value="GOOGLE">Google</MenuItem>
+                <MenuItem value="LOCAL">Local</MenuItem>
               </Select>
             </FormControl>
             <TextField
               name="first_name"
-              label="First Name"
+              label={<span>{t('users.form.first_name', 'First Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.first_name}
               onChange={handleInputChange}
-              error={!!errors.first_name}
-              helperText={errors.first_name}
               fullWidth
+              margin="normal"
+              error={!!errors.first_name}
+              helperText={!!errors.first_name ? t('users.form.required', 'Required') : ''}
             />
             <TextField
               name="last_name"
-              label="Last Name"
+              label={<span>{t('users.form.last_name', 'Last Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.last_name}
               onChange={handleInputChange}
-              error={!!errors.last_name}
-              helperText={errors.last_name}
               fullWidth
+              margin="normal"
+              error={!!errors.last_name}
+              helperText={!!errors.last_name ? t('users.form.required', 'Required') : ''}
             />
             <TextField
               name="email_address"
-              label="Email Address"
+              label={<span>{t('users.form.email_address', 'Email Address')}<span style={{ color: '#d32f2f' }}> *</span></span>}
               value={formData.email_address}
               onChange={handleInputChange}
-              error={!!errors.email_address}
-              helperText={errors.email_address}
               fullWidth
+              margin="normal"
+              error={!!errors.email_address}
+              helperText={!!errors.email_address ? t('users.form.required', 'Required') : ''}
             />
-            <FormControl fullWidth>
-              <InputLabel id="scopes-label">Scopes</InputLabel>
+            <FormControl fullWidth margin="normal">
+              <InputLabel>{t('users.form.scopes', 'Scopes')}</InputLabel>
               <Select
-                labelId="scopes-label"
-                name="scopes"
                 multiple
+                name="scopes"
                 value={formData.scopes}
                 onChange={handleScopesChange}
-                input={<OutlinedInput label="Scopes" />}
+                input={<OutlinedInput label={t('users.form.scopes', 'Scopes')} />}
                 renderValue={(selected) => (
                   <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                     {selected.map((value) => (
@@ -258,27 +274,33 @@ function Users() {
                   </Box>
                 )}
               >
-                {/* Scopes can be dynamically loaded or hardcoded */}
-                <MenuItem value="read">read</MenuItem>
-                <MenuItem value="write">write</MenuItem>
-                <MenuItem value="admin">admin</MenuItem>
+                <MenuItem value="ADMIN">Admin</MenuItem>
+                <MenuItem value="USER">User</MenuItem>
               </Select>
             </FormControl>
           </Box>
-          <Box sx={{ mt: 2, display: 'flex', gap: 2 }}>
-            <Button type="submit" variant="contained" color="primary">
-              {editingId !== null ? 'Update' : 'Register'}
+          <Box sx={{ mt: 2 }}>
+            <Button type="submit" variant="contained" sx={{ mr: 2 }}>
+              {editingId !== null ? t('users.form.update', 'Update User') : t('users.form.add', 'Add User')}
             </Button>
-            <Button variant="outlined" onClick={() => { setFormData(initialFormState); setEditingId(null); setDialogOpen(false); setErrors({}); }}>
-              Clear
+            <Button
+              variant="outlined"
+              color="secondary"
+              sx={{ mr: 2 }}
+              onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); setDialogOpen(false); }}
+            >
+              {t('users.form.clear', 'CLEAR')}
             </Button>
+            {editingId !== null && (
+              <Button sx={{ mr: 2 }} onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); setDialogOpen(false); }}>{t('users.form.cancel', 'Cancel')}</Button>
+            )}
           </Box>
         </form>
       </Paper>
       {/* Filter section styled like Register Household, but separate from registration form */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, mt: 2 }}>
         <TextField
-          label="Filter by: Principal ID, Login Provider, First Name, Last Name, Email Address, Scopes"
+          label={t('users.filter.label', 'Filter by: Principal ID, Login Provider, First Name, Last Name, Email Address, Scopes')}
           value={filterText}
           onChange={e => setFilterText(e.target.value)}
           size="small"
@@ -291,32 +313,20 @@ function Users() {
           onClick={() => setFilterText('')}
           sx={{ height: 40 }}
         >
-          Clear
+          {t('users.filter.clear', 'Clear')}
         </Button>
       </Box>
       <Paper sx={{ p: 2 }}>
-        <Typography variant="h6" gutterBottom>User List</Typography>
+        <Typography variant="h6" gutterBottom>{t('users.list.title', 'User List')}</Typography>
         <TableContainer>
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell onClick={() => handleSort('principal_id')} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-                  Principal ID{sortConfig.key === 'principal_id' ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell onClick={() => handleSort('login_provider')} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-                  Login Provider{sortConfig.key === 'login_provider' ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell onClick={() => handleSort('first_name')} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-                  First Name{sortConfig.key === 'first_name' ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell onClick={() => handleSort('last_name')} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-                  Last Name{sortConfig.key === 'last_name' ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell onClick={() => handleSort('email_address')} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
-                  Email Address{sortConfig.key === 'email_address' ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell>Scopes</TableCell>
-                <TableCell>Actions</TableCell>
+                {sortableColumns.map((column, index) => (
+                  <TableCell key={index} onClick={() => handleSort(column.key)} sx={{ cursor: 'pointer', fontWeight: 'bold' }}>
+                    {column.label}{sortConfig.key === column.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>
@@ -340,11 +350,11 @@ function Users() {
       </Paper>
       {/* Delete Confirmation Dialog */}
       <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({ open: false, id: null })}>
-        <DialogTitle>Delete User</DialogTitle>
-        <DialogContent>Are you sure you want to delete this user?</DialogContent>
+        <DialogTitle>{t('users.delete.title', 'Delete User')}</DialogTitle>
+        <DialogContent>{t('users.delete.message', 'Are you sure you want to delete this user?')}</DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog({ open: false, id: null })}>Cancel</Button>
-          <Button onClick={handleDelete} color="error">Delete</Button>
+          <Button onClick={() => setDeleteDialog({ open: false, id: null })}>{t('users.delete.cancel', 'Cancel')}</Button>
+          <Button onClick={handleDelete} color="error">{t('users.delete.delete', 'Delete')}</Button>
         </DialogActions>
       </Dialog>
     </Container>

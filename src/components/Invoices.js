@@ -508,6 +508,17 @@ function Invoices() {
     return (invoiceNoMatch || householdMatch) && statusMatch && yearMatch;
   });
 
+  const sortableColumns = [
+    { key: 'invoiceNo', label: t('invoices.table.invoice_no', 'Invoice #') },
+    { key: 'householdId', label: t('invoices.table.household', 'Household') },
+    { key: 'status', label: t('invoices.table.status', 'Status') },
+    { key: 'generatedTime', label: t('invoices.table.generated', 'Generated') },
+    { key: 'dueDate', label: t('invoices.table.due', 'Due Date') },
+    { key: 'products', label: t('invoices.table.products', 'Products') },
+    { key: 'total', label: t('invoices.table.total', 'Total') },
+    { key: 'actions', label: t('invoices.table.actions', 'Actions') },
+  ];
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -820,28 +831,11 @@ function Invoices() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell align="right" sx={{ minWidth: 100, cursor: 'pointer' }} onClick={() => handleSort('invoiceNo')}>
-                  {t('invoices.invoiceNo')}{orderBy === 'invoiceNo' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('householdId')}>
-                  Household{orderBy === 'householdId' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('status')}>
-                  Status{orderBy === 'status' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('generatedTime')}>
-                  {t('invoices.generatedTime')}{orderBy === 'generatedTime' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('dueDate')}>
-                  {t('invoices.dueDate')}{orderBy === 'dueDate' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell sx={{ cursor: 'pointer' }} onClick={() => handleSort('products')}>
-                  {t('invoices.products')}{orderBy === 'products' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell align="right" sx={{ cursor: 'pointer' }} onClick={() => handleSort('total')}>
-                  {t('invoices.total')}{orderBy === 'total' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                </TableCell>
-                <TableCell>{t('invoices.actions')}</TableCell>
+                {sortableColumns.map((column) => (
+                  <TableCell key={column.key} align="right" sx={{ minWidth: 100, cursor: 'pointer' }} onClick={() => handleSort(column.key)}>
+                    {column.label}{orderBy === column.key ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>

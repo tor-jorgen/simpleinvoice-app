@@ -65,11 +65,11 @@ function UserSettings() {
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>User Settings</Typography>
+          <Typography variant="h4" gutterBottom>{t('user_settings.title', 'User Settings')}</Typography>
         </Box>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
-            {t('settings.theme')}
+            {t('user_settings.theme', 'Theme')}
           </Typography>
           <FormControlLabel
             control={
@@ -78,27 +78,27 @@ function UserSettings() {
                 onChange={handleDarkModeChange}
               />
             }
-            label={t('theme.darkMode')}
+            label={t('user_settings.dark_mode', 'Dark Mode')}
           />
         </Box>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
-            Language
+            {t('user_settings.language', 'Language')}
           </Typography>
           <FormControl sx={{ minWidth: 200 }}>
-            <InputLabel>Language</InputLabel>
+            <InputLabel>{t('user_settings.language', 'Language')}</InputLabel>
             <Select
               value={language}
               onChange={handleLanguageChange}
-              label="Language"
+              label={t('user_settings.language', 'Language')}
             >
-              <MenuItem value="en">English</MenuItem>
-              <MenuItem value="nl">Nederlands</MenuItem>
+              <MenuItem value="en">{t('user_settings.english', 'English')}</MenuItem>
+              <MenuItem value="nl">{t('user_settings.dutch', 'Nederlands')}</MenuItem>
             </Select>
           </FormControl>
         </Box>
         <Button variant="contained" onClick={() => navigate('/')} sx={{ backgroundColor: 'primary.main' }}>
-          Save
+          {t('user_settings.save', 'Save')}
         </Button>
       </Paper>
     </Container>
