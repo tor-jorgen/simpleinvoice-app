@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   Container,
   Paper,
@@ -24,6 +24,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Edit as EditIcon } from '@mui/icons-material';
+import { Refresh as RefreshIcon } from '@mui/icons-material';
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -72,7 +73,7 @@ export default function OpenInvoices() {
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('invoice_number');
 
-  useEffect(() => {
+  const fetchInvoices = useCallback(() => {
     setLoading(true);
     fetch('http://localhost:8080/invoices?open_only=true', { cache: 'no-store' })
       .then(res => {
@@ -88,7 +89,11 @@ export default function OpenInvoices() {
         setInvoices([]);
       })
       .finally(() => setLoading(false));
-  }, []);
+  }, [t]);
+
+  useEffect(() => {
+    fetchInvoices();
+  }, [fetchInvoices]);
 
   const handleRequestSort = (property) => {
     const isAsc = orderBy === property && order === 'asc';
@@ -148,6 +153,9 @@ export default function OpenInvoices() {
           </Select>
         </FormControl>
         <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
+        <IconButton aria-label={t('open_invoices.refresh', 'Refresh')} onClick={fetchInvoices} size="small" sx={{ ml: 1 }} disabled={loading}>
+          <RefreshIcon />
+        </IconButton>
       </Box>
       {/* List/Table Section */}
       <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
