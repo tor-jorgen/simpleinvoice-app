@@ -44,31 +44,28 @@ function SidebarMenu() {
       }}
     >
       <Toolbar disableGutters sx={{ minHeight: 56, px: 0, justifyContent: 'flex-start', position: 'relative' }}>
-        <Box sx={{ width: '100%', display: 'flex', alignItems: 'center', position: 'relative' }}>
-          <SidebarLogo collapsed={collapsed} />
-          <Tooltip title={collapsed ? 'Expand menu' : 'Collapse menu'}>
-            <IconButton 
-              onClick={() => setCollapsed(c => !c)} 
-              size="medium" 
-              edge="start" 
-              sx={{
-                ml: 0,
-                position: 'absolute',
-                left: 4,
-                top: 8,
-                bgcolor: 'background.paper',
-                border: 1,
-                borderColor: 'divider',
-                zIndex: 2,
-                boxShadow: 1,
-                transition: 'left 0.2s',
-              }}
-            >
-              {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
-            </IconButton>
-          </Tooltip>
-        </Box>
+        <Tooltip title={collapsed ? 'Expand menu' : 'Collapse menu'}>
+          <IconButton 
+            onClick={() => setCollapsed(c => !c)} 
+            size="medium" 
+            edge="start" 
+            sx={{
+              ml: 0,
+              bgcolor: 'background.paper',
+              border: 1,
+              borderColor: 'divider',
+              zIndex: 2,
+              boxShadow: 1,
+              transition: 'left 0.2s',
+            }}
+          >
+            {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
+          </IconButton>
+        </Tooltip>
       </Toolbar>
+      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 2, px: 0 }}>
+        <SidebarLogo collapsed={collapsed} />
+      </Box>
       <Divider />
       <List>
         {menuItems.map((item) => (
