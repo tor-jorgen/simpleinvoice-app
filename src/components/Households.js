@@ -17,7 +17,9 @@ import {
   Dialog,
   DialogTitle,
   DialogContent,
-  DialogActions
+  DialogActions,
+  FormControlLabel,
+  Switch,
 } from '@mui/material';
 import { Add as AddIcon, Remove as RemoveIcon, ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
@@ -44,6 +46,7 @@ const initialHousehold = {
   city: '',
   country: '',
   persons: [],
+  inactive: false,
 };
 
 const requiredFields = {
@@ -65,7 +68,8 @@ function mapApiHousehold(hh) {
       lastName: person.last_name,
       email: person.email_address,
       phone: person.phone_number,
-    }))
+    })),
+    inactive: !!hh.inactive,
   };
 }
 
@@ -90,6 +94,7 @@ function Households() {
     { key: 'zipCode', label: 'Zip' },
     { key: 'city', label: 'City' },
     { key: 'country', label: 'Country' },
+    { key: 'inactive', label: 'Inactive' },
   ];
 
   function handleSort(column) {
@@ -188,6 +193,7 @@ function Households() {
       zip_code: formData.zipCode,
       city: formData.city,
       country: formData.country,
+      inactive: formData.inactive,
       persons: formData.persons.map(p => ({
         id: editingId ? p.id : null, // Use existing id for PUT, null for POST
         first_name: p.firstName,
@@ -242,6 +248,7 @@ function Households() {
         zipCode: hh.zip_code,
         city: hh.city,
         country: hh.country,
+        inactive: !!hh.inactive,
         persons: (hh.persons || []).map(p => ({
           id: p.id, // Always set from server
           firstName: p.first_name,
@@ -372,6 +379,18 @@ function Households() {
                 helperText={!!errors.city ? 'Required' : ''}
               />
             </Grid>
+            <Grid item xs={12} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={!!formData.inactive}
+                    onChange={e => setFormData(prev => ({ ...prev, inactive: e.target.checked }))}
+                    color="primary"
+                  />
+                }
+                label="Inactive"
+              />
+            </Grid>
           </Grid>
 
           <Divider sx={{ my: 3 }} />
@@ -490,6 +509,7 @@ function Households() {
                   <TableCell>{hh.zipCode}</TableCell>
                   <TableCell>{hh.city}</TableCell>
                   <TableCell>{hh.country}</TableCell>
+                  <TableCell>{hh.inactive ? 'Yes' : 'No'}</TableCell>
                   <TableCell>
                     {hh.persons.map((p, i) => (
                       <div key={p.id}>{p.firstName} {p.lastName}</div>
