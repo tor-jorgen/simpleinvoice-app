@@ -309,13 +309,12 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 3, mb: 4, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
-        {/* Back button should always be enabled */}
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate(-1)} color="primary" sx={{ pointerEvents: 'auto' }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" sx={{ ml: 2 }}>Register Household</Typography>
+          <Typography variant="h4" gutterBottom>Register Household</Typography>
         </Box>
         {householdsLoadError && (
           <Typography color="error" sx={{ mb: 2 }}>

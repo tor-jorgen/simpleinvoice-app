@@ -220,185 +220,181 @@ function GenerateInvoice() {
 
   // Show all fields but disable them if loading failed, except for the back button
   if (loadError) return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Paper sx={{ p: 4, opacity: 0.5, pointerEvents: 'none' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pointerEvents: 'auto', opacity: 1 }}>
-          <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
-        </Box>
-        <Typography color="error" sx={{ mb: 2, pointerEvents: 'auto', opacity: 1 }}>
-          Failed to load Generate Invoices. Please try again later.
-        </Typography>
-        <form autoComplete="off">
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label={<span>Due Date<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} disabled fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} />
-            </Grid>
+    <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+      </Box>
+      <Typography color="error" sx={{ mb: 2, pointerEvents: 'auto', opacity: 1 }}>
+        Failed to load Generate Invoices. Please try again later.
+      </Typography>
+      <form autoComplete="off">
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
-          <Box mt={3}>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              Invoice Lines
-            </Typography>
-            {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{ id: 'dummy', productId: '', quantity: 1 }]).map((line, idx) => (
-              <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
-                <Grid item sx={{ flex: 2, minWidth: 200 }}>
-                  <FormControl fullWidth disabled>
-                    <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
-                    <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label="Product" inputProps={{ required: false }} disabled>
-                      <MenuItem value=""><em>None</em></MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item sx={{ flex: 1, minWidth: 120 }}>
-                  <TextField label="Quantity" type="number" value={line.quantity} disabled inputProps={{ min: 1, required: false }} fullWidth />
-                </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField label={<span>Due Date<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} disabled fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} />
+          </Grid>
+        </Grid>
+        <Box mt={3}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            Invoice Lines
+          </Typography>
+          {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{ id: 'dummy', productId: '', quantity: 1 }]).map((line, idx) => (
+            <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
+              <Grid item sx={{ flex: 2, minWidth: 200 }}>
+                <FormControl fullWidth disabled>
+                  <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
+                  <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label="Product" inputProps={{ required: false }} disabled>
+                    <MenuItem value=""><em>None</em></MenuItem>
+                  </Select>
+                </FormControl>
               </Grid>
-            ))}
-          </Box>
-          <Box mt={3}>
-            <Typography variant="h6" sx={{ mb: 2 }}>
-              Households
-            </Typography>
-            <List>
-              <ListItem>
-                <Checkbox disabled />
-                <ListItemText primary="Household" />
-              </ListItem>
-            </List>
-          </Box>
-        </form>
-      </Paper>
-    </Container>
+              <Grid item sx={{ flex: 1, minWidth: 120 }}>
+                <TextField label="Quantity" type="number" value={line.quantity} disabled inputProps={{ min: 1, required: false }} fullWidth />
+              </Grid>
+            </Grid>
+          ))}
+        </Box>
+        <Box mt={3}>
+          <Typography variant="h6" sx={{ mb: 2 }}>
+            Households
+          </Typography>
+          <List>
+            <ListItem>
+              <Checkbox disabled />
+              <ListItemText primary="Household" />
+            </ListItem>
+          </List>
+        </Box>
+      </form>
+    </Paper>
   );
 
   return (
-    <Container maxWidth="md" sx={{ mt: 4 }}>
-      <Paper sx={{ p: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
-        </Box>
-        {submitError && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {submitError}
-          </Typography>
-        )}
-        <form onSubmit={e => { e.preventDefault(); handleSubmit(e); }} autoComplete="off">
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                label={<span>Due Date<RedDot /></span>}
-                type="date"
-                value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
-                onChange={e => setDueDate(e.target.value)}
-                error={Boolean(errors.dueDate)}
-                helperText={errors.dueDate || ''}
-                fullWidth
-                margin="normal"
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ required: false }}
-              />
-            </Grid>
+    <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+        <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+      </Box>
+      {submitError && (
+        <Typography color="error" sx={{ mb: 2 }}>
+          {submitError}
+        </Typography>
+      )}
+      <form onSubmit={e => { e.preventDefault(); handleSubmit(e); }} autoComplete="off">
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
           </Grid>
-          <Box mt={3}>
-            <Typography variant="h6" sx={{ mb: 2 }} color={errors.invoiceLines ? 'error' : undefined}>
-              Invoice Lines{errors.invoiceLines ? ` - ${errors.invoiceLines}` : ''}
-            </Typography>
-            {invoiceLines.map((line, idx) => (
-              <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
-                <Grid item sx={{ flex: 2, minWidth: 200 }}>
-                  <FormControl fullWidth error={Boolean(errors[`product-${idx}`])}>
-                    <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
-                    <Select
-                      labelId={`product-label-${line.id}`}
-                      value={line.productId || ''}
-                      label="Product"
-                      onChange={e => handleLineChange(line.id, 'productId', e.target.value)}
-                      inputProps={{ required: false }}
-                    >
-                      <MenuItem value=""><em>None</em></MenuItem>
-                      {products.map((product) => (
-                        <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
-                      ))}
-                    </Select>
-                    {errors[`product-${idx}`] && (
-                      <Typography color="error" variant="caption">{errors[`product-${idx}`]}</Typography>
-                    )}
-                  </FormControl>
-                </Grid>
-                <Grid item sx={{ flex: 1, minWidth: 120 }}>
-                  <TextField
-                    label="Quantity"
-                    type="number"
-                    value={line.quantity}
-                    onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
-                    inputProps={{ min: 1, required: false }}
-                    error={Boolean(errors[`quantity-${idx}`])}
-                    helperText={errors[`quantity-${idx}`] || ''}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item sx={{ flex: 1, minWidth: 120 }}>
-                  <TextField
-                    label="Total Price"
-                    value={line.totalPrice || 0}
-                    InputProps={{ readOnly: true, disabled: true }}
-                    fullWidth
-                  />
-                </Grid>
-                <Grid item>
-                  <IconButton onClick={() => handleDeleteLine(line.id)} aria-label="delete">
-                    <DeleteIcon />
-                  </IconButton>
-                </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+          </Grid>
+          <Grid item xs={12} sm={6}>
+            <TextField
+              label={<span>Due Date<RedDot /></span>}
+              type="date"
+              value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
+              onChange={e => setDueDate(e.target.value)}
+              error={Boolean(errors.dueDate)}
+              helperText={errors.dueDate || ''}
+              fullWidth
+              margin="normal"
+              InputLabelProps={{ shrink: true }}
+              inputProps={{ required: false }}
+            />
+          </Grid>
+        </Grid>
+        <Box mt={3}>
+          <Typography variant="h6" sx={{ mb: 2 }} color={errors.invoiceLines ? 'error' : undefined}>
+            Invoice Lines{errors.invoiceLines ? ` - ${errors.invoiceLines}` : ''}
+          </Typography>
+          {invoiceLines.map((line, idx) => (
+            <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
+              <Grid item sx={{ flex: 2, minWidth: 200 }}>
+                <FormControl fullWidth error={Boolean(errors[`product-${idx}`])}>
+                  <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
+                  <Select
+                    labelId={`product-label-${line.id}`}
+                    value={line.productId || ''}
+                    label="Product"
+                    onChange={e => handleLineChange(line.id, 'productId', e.target.value)}
+                    inputProps={{ required: false }}
+                  >
+                    <MenuItem value=""><em>None</em></MenuItem>
+                    {products.map((product) => (
+                      <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
+                    ))}
+                  </Select>
+                  {errors[`product-${idx}`] && (
+                    <Typography color="error" variant="caption">{errors[`product-${idx}`]}</Typography>
+                  )}
+                </FormControl>
               </Grid>
+              <Grid item sx={{ flex: 1, minWidth: 120 }}>
+                <TextField
+                  label="Quantity"
+                  type="number"
+                  value={line.quantity}
+                  onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
+                  inputProps={{ min: 1, required: false }}
+                  error={Boolean(errors[`quantity-${idx}`])}
+                  helperText={errors[`quantity-${idx}`] || ''}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item sx={{ flex: 1, minWidth: 120 }}>
+                <TextField
+                  label="Total Price"
+                  value={line.totalPrice || 0}
+                  InputProps={{ readOnly: true, disabled: true }}
+                  fullWidth
+                />
+              </Grid>
+              <Grid item>
+                <IconButton onClick={() => handleDeleteLine(line.id)} aria-label="delete">
+                  <DeleteIcon />
+                </IconButton>
+              </Grid>
+            </Grid>
+          ))}
+          <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2 }} variant="outlined">Add Line</Button>
+        </Box>
+        <Box mt={3}>
+          <Typography variant="h6" sx={{ mb: 1 }} color={errors.households ? 'error' : undefined}>
+            Households{errors.households ? ` - ${errors.households}` : ''}
+          </Typography>
+          <List sx={errors.households ? { border: '1px solid #d32f2f', borderRadius: 1 } : {}}>
+            {households.map((hh) => (
+              <ListItem key={hh.id}>
+                <Checkbox
+                  checked={checkedHouseholds.includes(hh.id)}
+                  onChange={() => handleHouseholdCheck(hh.id)}
+                />
+                <ListItemText primary={hh.name} />
+              </ListItem>
             ))}
-            <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2 }} variant="outlined">Add Line</Button>
-          </Box>
-          <Box mt={3}>
-            <Typography variant="h6" sx={{ mb: 1 }} color={errors.households ? 'error' : undefined}>
-              Households{errors.households ? ` - ${errors.households}` : ''}
-            </Typography>
-            <List sx={errors.households ? { border: '1px solid #d32f2f', borderRadius: 1 } : {}}>
-              {households.map((hh) => (
-                <ListItem key={hh.id}>
-                  <Checkbox
-                    checked={checkedHouseholds.includes(hh.id)}
-                    onChange={() => handleHouseholdCheck(hh.id)}
-                  />
-                  <ListItemText primary={hh.name} />
-                </ListItem>
-              ))}
-            </List>
-          </Box>
-          <Box mt={4}>
-            <Button type="submit" variant="contained" color="primary">Generate Invoice</Button>
-          </Box>
-        </form>
-      </Paper>
-    </Container>
+          </List>
+        </Box>
+        <Box mt={4}>
+          <Button type="submit" variant="contained" color="primary">Generate Invoice</Button>
+        </Box>
+      </form>
+    </Paper>
   );
 }
 

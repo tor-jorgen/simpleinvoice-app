@@ -230,14 +230,12 @@ function Products() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 3, mb: 4, opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h5" gutterBottom>
-            {editingId !== null ? 'Edit Product' : 'Register New Product'}
-          </Typography>
+          <Typography variant="h4" gutterBottom>{editingId !== null ? 'Edit Product' : 'Register New Product'}</Typography>
         </Box>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
