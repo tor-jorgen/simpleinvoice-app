@@ -431,7 +431,7 @@ function Households() {
       <Box sx={{ height: 40 }} />
 
       {/* FILTER BAR FOR HOUSEHOLDS LIST */}
-      <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
+      <Box sx={{ mb: 2, mt: 1, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
         <TextField
           label="Search by Name, Address, City, or Country"
           variant="outlined"
