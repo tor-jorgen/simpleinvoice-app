@@ -374,6 +374,8 @@ function Households() {
           </Grid>
 
           <Divider sx={{ my: 3 }} />
+          {/* Add extra space above the list of households */}
+          <Box sx={{ mt: 4 }} />
           <Typography variant="h6" sx={{ mb: 2 }}>Persons in Household</Typography>
           {formData.persons.length === 0 ? null : (
             formData.persons.map((person, idx) => (
@@ -423,6 +425,9 @@ function Households() {
           </Box>
         </form>
       </Paper>
+
+      {/* Add clear separation between form and households list */}
+      <Box sx={{ height: 40 }} />
 
       {/* Households List */}
       <Paper sx={{ p: 3, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
