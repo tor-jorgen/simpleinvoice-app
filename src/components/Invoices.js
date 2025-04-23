@@ -626,15 +626,25 @@ function Invoices() {
               </Typography>
             )}
             {formData.products.length === 0 ? (
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                color="primary"
-                onClick={addProductLine}
-                sx={{ mb: 2 }}
-              >
-                ADD PRODUCT
-              </Button>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Button
+                  variant="outlined"
+                  startIcon={<AddIcon />}
+                  color="primary"
+                  onClick={addProductLine}
+                  sx={{ mb: 2 }}
+                >
+                  ADD PRODUCT
+                </Button>
+                <Button
+                  variant="outlined"
+                  color="secondary"
+                  sx={{ mb: 2 }}
+                  onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                >
+                  CLEAR
+                </Button>
+              </Box>
             ) : (
               <>
                 {formData.products.map((product, index) => {
@@ -685,15 +695,25 @@ function Invoices() {
                     </Box>
                   );
                 })}
-                <Button
-                  variant="outlined"
-                  startIcon={<AddIcon />}
-                  color="primary"
-                  onClick={addProductLine}
-                  sx={{ mb: 2 }}
-                >
-                  ADD PRODUCT
-                </Button>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <Button
+                    variant="outlined"
+                    startIcon={<AddIcon />}
+                    color="primary"
+                    onClick={addProductLine}
+                    sx={{ mb: 2 }}
+                  >
+                    ADD PRODUCT
+                  </Button>
+                  <Button
+                    variant="outlined"
+                    color="secondary"
+                    sx={{ mb: 2 }}
+                    onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                  >
+                    CLEAR
+                  </Button>
+                </Box>
               </>
             )}
             <Box sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', mt: 2, mb: 2 }}>
@@ -720,7 +740,15 @@ function Invoices() {
                 variant="contained"
                 sx={{ backgroundColor: theme.palette.custom.invoices }}
               >
-                {editingId !== null ? t('buttons.updateInvoice') : t('buttons.addInvoice')}
+                {editingId !== null ? t('invoices.updateInvoice') : t('invoices.addInvoice')}
+              </Button>
+              <Button
+                variant="outlined"
+                color="secondary"
+                sx={{ ml: 2 }}
+                onClick={() => { resetForm(); setEditingId(null); setErrors({}); }}
+              >
+                CLEAR
               </Button>
               {editingId !== null && (
                 <Button
