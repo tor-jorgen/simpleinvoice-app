@@ -25,6 +25,7 @@ import UserSettings from './components/UserSettings';
 import Login from './components/Login';
 import SidebarMenu from './components/SidebarMenu';
 import Users from './components/Users';
+import OpenInvoices from './components/OpenInvoices';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -102,6 +103,7 @@ function AppContent() {
         <Box sx={{ flex: 1, ml: '220px', minHeight: '100vh', bgcolor: 'background.default' }}>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/open-invoices" element={<OpenInvoices />} />
             <Route path="/households" element={<Households />} />
             <Route path="/products" element={<Products />} />
             <Route path="/invoices" element={<Invoices />} />
