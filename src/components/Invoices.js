@@ -818,10 +818,10 @@ function Invoices() {
                   </TableCell>
                   <TableCell align="right">{t('currency.symbol')}{calculateTotal(invoice).toFixed(2)}</TableCell>
                   <TableCell>
-                    <IconButton onClick={() => handleEdit(invoice)} color="primary">
+                    <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'UNPAID'}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error">
+                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error" disabled={invoice.status !== 'UNPAID'}>
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
