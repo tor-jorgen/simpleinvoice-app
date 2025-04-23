@@ -428,7 +428,7 @@ function Households() {
       </Paper>
 
       {/* Add clear separation between form and households list */}
-      <Box sx={{ height: 40 }} />
+      <Box sx={{ height: 20 }} />
 
       {/* FILTER BAR FOR HOUSEHOLDS LIST */}
       <Box sx={{ mb: 2, mt: 1, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
