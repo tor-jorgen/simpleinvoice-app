@@ -231,7 +231,8 @@ function Products() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      {/* FORM CONTAINER - make as wide as list */}
+      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
@@ -294,7 +295,8 @@ function Products() {
         </form>
       </Paper>
 
-      <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+      {/* FILTER BAR FOR PRODUCTS LIST */}
+      <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
         <TextField
           label="Search by Code or Name"
           variant="outlined"
@@ -312,8 +314,8 @@ function Products() {
           Clear Filter
         </Button>
       </Box>
-
-      <TableContainer component={Paper} sx={{ mt: 2 }}>
+      {/* END FILTER BAR */}
+      <TableContainer component={Paper} sx={{ mt: 2, maxWidth: 1000, mx: 'auto' }}>
         <Table>
           <TableHead>
             <TableRow>
