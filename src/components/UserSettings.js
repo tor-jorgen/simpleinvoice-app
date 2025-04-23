@@ -93,7 +93,7 @@ function UserSettings() {
               label={t('user_settings.language', 'Language')}
             >
               <MenuItem value="en">{t('user_settings.english', 'English')}</MenuItem>
-              <MenuItem value="nl">{t('user_settings.dutch', 'Nederlands')}</MenuItem>
+              <MenuItem value="nb">{t('user_settings.norwegian', 'Norwegian')}</MenuItem>
             </Select>
           </FormControl>
         </Box>
