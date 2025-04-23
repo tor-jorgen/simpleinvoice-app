@@ -95,13 +95,13 @@ function Settings() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 2 }}>
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4">Settings</Typography>
-      </Box>
-      <Paper sx={{ p: 3 }}>
+      <Paper sx={{ p: 4, maxWidth: 600, mx: 'auto', mt: 4 }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" gutterBottom>Settings</Typography>
+        </Box>
         {!isServerSettings && (
           <Typography color="error" sx={{ mb: 2 }}>
             Warning: Settings could not be loaded from the server. Using default values.
