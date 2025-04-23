@@ -222,12 +222,12 @@ function GenerateInvoice() {
   if (loadError) return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
       <Paper sx={{ p: 4, opacity: 0.5, pointerEvents: 'none' }}>
-        <IconButton onClick={() => window.history.back()} color="inherit" sx={{ pointerEvents: 'auto', opacity: 1 }}>
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4" gutterBottom sx={{ pointerEvents: 'auto', opacity: 1 }}>
-          Generate Invoice
-        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2, pointerEvents: 'auto', opacity: 1 }}>
+          <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        </Box>
         <Typography color="error" sx={{ mb: 2, pointerEvents: 'auto', opacity: 1 }}>
           Failed to load Generate Invoices. Please try again later.
         </Typography>
@@ -285,8 +285,12 @@ function GenerateInvoice() {
   return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
       <Paper sx={{ p: 4 }}>
-        <IconButton onClick={() => navigate('/')}><ArrowBackIcon /></IconButton>
-        <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
+            <ArrowBackIcon />
+          </IconButton>
+          <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        </Box>
         {submitError && (
           <Typography color="error" sx={{ mb: 2 }}>
             {submitError}

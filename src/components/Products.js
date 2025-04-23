@@ -230,32 +230,15 @@ function Products() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <IconButton onClick={() => navigate('/')} color="inherit">
-          <ArrowBackIcon />
-        </IconButton>
-        <Typography variant="h4">Manage Products</Typography>
-        <IconButton onClick={colorMode.toggleColorMode} color="inherit">
-          {theme.palette.mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
-        </IconButton>
-      </Box>
-
       <Paper sx={{ p: 3, mb: 4, opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
-        {/* Back button should always be enabled */}
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ pointerEvents: 'auto' }}>
+          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" sx={{ ml: 2 }}>Manage Products</Typography>
-        </Box>
-        {productsLoadError && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            Failed to load products. Please try again later.
+          <Typography variant="h5" gutterBottom>
+            {editingId !== null ? 'Edit Product' : 'Register New Product'}
           </Typography>
-        )}
-        <Typography variant="h5" gutterBottom>
-          {editingId !== null ? 'Edit Product' : 'Register New Product'}
-        </Typography>
+        </Box>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField

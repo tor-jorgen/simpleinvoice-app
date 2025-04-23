@@ -480,16 +480,6 @@ function Invoices() {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit">
-            <ArrowBackIcon />
-          </IconButton>
-          <Typography variant="h4">{t('invoices.title')}</Typography>
-          <IconButton onClick={colorMode.toggleColorMode} color="inherit">
-            {theme.palette.mode === 'dark' ? <Brightness7 /> : <Brightness4 />}
-          </IconButton>
-        </Box>
-
         <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
           {/* Back button should always be enabled */}
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
