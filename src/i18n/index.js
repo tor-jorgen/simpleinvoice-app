@@ -44,9 +44,6 @@ const resources = {
         actions: 'Actions',
         quantity: 'Quantity',
         deleteConfirm: 'Are you sure you want to delete this invoice?'
-      },
-      currency: {
-        symbol: '$'
       }
     }
   },
@@ -92,9 +89,6 @@ const resources = {
         actions: 'Acties',
         quantity: 'Aantal',
         deleteConfirm: 'Weet u zeker dat u deze factuur wilt verwijderen?'
-      },
-      currency: {
-        symbol: '€'
       }
     }
   }

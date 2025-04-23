@@ -1,4 +1,7 @@
 {
+  "currency": {
+    "symbol": "NOK"
+  },
   "open_invoices": {
     "title": "Åpne fakturaer",
     "filter": "Filtrer på fakturanummer, husstand eller status",
