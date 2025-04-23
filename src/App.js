@@ -21,6 +21,7 @@ import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
 import './App.css';
+import { hasSessionCookie } from './utils/session';
 
 function HomePage() {
   const navigate = useNavigate();
@@ -84,15 +85,18 @@ function HomePage() {
 }
 
 function useLoginStatus() {
-  const [isLoggedIn, setIsLoggedIn] = React.useState(() => !!localStorage.getItem('userLoggedIn'));
+  const [isLoggedIn, setIsLoggedIn] = React.useState(() => hasSessionCookie());
 
   React.useEffect(() => {
-    const checkLogin = () => setIsLoggedIn(!!localStorage.getItem('userLoggedIn'));
+    const checkLogin = () => setIsLoggedIn(hasSessionCookie());
     window.addEventListener('storage', checkLogin);
     window.addEventListener('focus', checkLogin);
+    // Also poll every 10 seconds in case session expires
+    const interval = setInterval(checkLogin, 10000);
     return () => {
       window.removeEventListener('storage', checkLogin);
       window.removeEventListener('focus', checkLogin);
+      clearInterval(interval);
     };
   }, []);
 
