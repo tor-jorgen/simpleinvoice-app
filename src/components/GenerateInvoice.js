@@ -55,8 +55,8 @@ function GenerateInvoice() {
         const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
         setLastInvoiceNumber(lastInv);
         setDefaultDueDays(dueDays);
-        // Fetch products
-        const productRes = await fetch(`${API_BASE_URL}/products`);
+        // Fetch products (active only)
+        const productRes = await fetch(`${API_BASE_URL}/products?active_only=true`);
         if (!productRes.ok) throw new Error('Failed to fetch products');
         const productData = await productRes.json();
         let arr = [];
@@ -66,8 +66,8 @@ function GenerateInvoice() {
           arr = productData;
         }
         setProducts(Array.isArray(arr) ? arr : []);
-        // Fetch households
-        const hhRes = await fetch(`${API_BASE_URL}/households`);
+        // Fetch households (active only)
+        const hhRes = await fetch(`${API_BASE_URL}/households?active_only=true`);
         if (!hhRes.ok) throw new Error('Failed to fetch households');
         const hhData = await hhRes.json();
         let hhArr = [];
