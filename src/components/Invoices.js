@@ -525,7 +525,7 @@ function Invoices() {
           {/* Back button should always be enabled */}
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             {/* Removed IconButton with ArrowBackIcon */}
-            <Typography variant="h4" sx={{ ml: 2 }}>{t('invoices.title')}</Typography>
+            <Typography variant="h4" sx={{ ml: 0 }}>{t('invoices.title')}</Typography>
           </Box>
           {invoicesLoadError && (
             <Typography color="error" sx={{ mb: 2 }}>
@@ -533,14 +533,14 @@ function Invoices() {
             </Typography>
           )}
           <Typography variant="h5" gutterBottom>
-            {editingId !== null ? t('invoices.editInvoice') : t('invoices.newInvoice')}
+            {editingId !== null ? t('invoices.edit_invoice') : t('invoices.new_invoice')}
           </Typography>
           <form onSubmit={handleSubmit}>
             <Grid container spacing={2}>
               <Grid item xs={12} md={6}>
                 <TextField
                   name="invoiceNo"
-                  label={<span>Invoice No<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={<span>{t('invoices.form.invoice_no')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                   value={formData.invoiceNo}
                   onChange={handleInputChange}
                   fullWidth
@@ -551,14 +551,12 @@ function Invoices() {
               </Grid>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId}>
-                  <InputLabel>
-                    <span>Household<span style={{ color: '#d32f2f' }}> *</span></span>
-                  </InputLabel>
+                  <InputLabel><span>{t('invoices.form.household')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
                   <Select
                     name="householdId"
                     value={formData.householdId}
                     onChange={handleInputChange}
-                    label="Household"
+                    label={t('invoices.form.household')}
                     sx={{ '& .MuiSelect-select': { minWidth: '300px', whiteSpace: 'normal' } }}
                   >
                     {households.map((household) => (
@@ -567,32 +565,30 @@ function Invoices() {
                       </MenuItem>
                     ))}
                   </Select>
-                  {!!errors.householdId && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
+                  {!!errors.householdId && <Typography variant="caption" sx={{ color: '#d32f2f' }}>{t('invoices.form.required')}</Typography>}
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }} error={!!errors.status}>
-                  <InputLabel>
-                    <span>Status<span style={{ color: '#d32f2f' }}> *</span></span>
-                  </InputLabel>
+                  <InputLabel><span>{t('invoices.form.status')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
                   <Select
                     name="status"
                     value={formData.status}
-                    label="Status"
+                    label={t('invoices.form.status')}
                     onChange={handleInputChange}
                   >
-                    <MenuItem value="CREATED">CREATED</MenuItem>
-                    <MenuItem value="DELIVERED">DELIVERED</MenuItem>
-                    <MenuItem value="PAID">PAID</MenuItem>
-                    <MenuItem value="REPLACED">REPLACED</MenuItem>
-                    <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+                    <MenuItem value="CREATED">{t('invoice.status.unpaid', 'Created')}</MenuItem>
+                    <MenuItem value="DELIVERED">{t('invoice.status.delivered', 'Delivered')}</MenuItem>
+                    <MenuItem value="PAID">{t('invoice.status.paid', 'Paid')}</MenuItem>
+                    <MenuItem value="REPLACED">{t('invoice.status.replaced', 'Replaced')}</MenuItem>
+                    <MenuItem value="CANCELLED">{t('invoice.status.cancelled', 'Cancelled')}</MenuItem>
                   </Select>
-                  {!!errors.status && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
+                  {!!errors.status && <Typography variant="caption" sx={{ color: '#d32f2f' }}>{t('invoices.form.required')}</Typography>}
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
                 <DateTimePicker
-                  label={<span>Generated Time</span>}
+                  label={t('invoices.form.date')}
                   value={formData.generatedTime}
                   onChange={(newValue) => handleDateChange('generatedTime', newValue)}
                   slotProps={{
@@ -613,25 +609,25 @@ function Invoices() {
               </Grid>
               <Grid item xs={12} md={6}>
                 <DatePicker
-                  label={<span>Due Date<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={<span>{t('invoices.form.due_date')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                   value={formData.dueDate}
                   onChange={(newValue) => handleDateChange('dueDate', newValue)}
                   slotProps={{ textField: {
                     fullWidth: true,
                     margin: 'normal',
                     error: !!errors.dueDate,
-                    helperText: !!errors.dueDate ? 'Required' : ''
+                    helperText: !!errors.dueDate ? t('invoices.form.required') : ''
                   }}}
                 />
               </Grid>
             </Grid>
 
             <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
-              Products<span style={{ color: '#d32f2f' }}> *</span>
+              {t('invoices.form.products')}<span style={{ color: '#d32f2f' }}> *</span>
             </Typography>
             {errors.products && formData.products.length === 0 && (
               <Typography variant="caption" sx={{ color: '#d32f2f', mb: 2, display: 'block' }}>
-                Required
+                {t('invoices.form.required')}
               </Typography>
             )}
             {formData.products.length === 0 ? (
@@ -643,7 +639,7 @@ function Invoices() {
                   onClick={addProductLine}
                   sx={{ mb: 2 }}
                 >
-                  ADD PRODUCT
+                  {t('invoices.form.add_product')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -651,7 +647,7 @@ function Invoices() {
                   sx={{ mb: 2 }}
                   onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
                 >
-                  CLEAR
+                  {t('invoices.form.clear')}
                 </Button>
               </Box>
             ) : (
@@ -662,13 +658,11 @@ function Invoices() {
                   return (
                     <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
                       <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]}> 
-                        <InputLabel>
-                          Product<span style={{ color: '#d32f2f' }}> *</span>
-                        </InputLabel>
+                        <InputLabel>{t('products.form.name')}<span style={{ color: '#d32f2f' }}> *</span></InputLabel>
                         <Select
                           value={product.productId}
                           onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
-                          label="Product"
+                          label={t('products.form.name')}
                         >
                           {products.map((p) => (
                             <MenuItem key={p.id} value={p.id}>
@@ -676,20 +670,20 @@ function Invoices() {
                             </MenuItem>
                           ))}
                         </Select>
-                        {!!errors[`product-${index}-productId`] && <Typography variant="caption" sx={{ color: '#d32f2f' }}>Required</Typography>}
+                        {!!errors[`product-${index}-productId`] && <Typography variant="caption" sx={{ color: '#d32f2f' }}>{t('invoices.form.required')}</Typography>}
                       </FormControl>
                       <TextField
                         name="quantity"
-                        label={<span>Quantity<span style={{ color: '#d32f2f' }}> *</span></span>}
+                        label={t('products.form.quantity') + ' *'}
                         value={product.quantity}
                         onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
                         type="number"
                         sx={{ width: 100 }}
                         error={!!errors[`product-${index}-quantity`]}
-                        helperText={!!errors[`product-${index}-quantity`] ? 'Required' : ''}
+                        helperText={!!errors[`product-${index}-quantity`] ? t('invoices.form.required') : ''}
                       />
                       <TextField
-                        label={t('Total Price')}
+                        label={t('invoices.form.total_price', 'Total Price')}
                         value={totalPrice.toFixed(2)}
                         InputProps={{ readOnly: true, disabled: true }}
                         sx={{ width: 120 }}
@@ -712,7 +706,7 @@ function Invoices() {
                     onClick={addProductLine}
                     sx={{ mb: 2 }}
                   >
-                    ADD PRODUCT
+                    {t('invoices.form.add_product')}
                   </Button>
                   <Button
                     variant="outlined"
@@ -720,7 +714,7 @@ function Invoices() {
                     sx={{ mb: 2 }}
                     onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
                   >
-                    CLEAR
+                    {t('invoices.form.clear')}
                   </Button>
                 </Box>
               </>
@@ -732,7 +726,7 @@ function Invoices() {
               <Box sx={{ width: 100 }} />
               {/* Total Price field, aligned with invoice line */}
               <TextField
-                label="Total Price"
+                label={t('invoices.form.total_price', 'Total Price')}
                 value={t('currency.symbol') + (formData.products.reduce((sum, line) => {
                   const product = products.find(p => p.id === line.productId);
                   return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
@@ -749,7 +743,7 @@ function Invoices() {
                 variant="contained"
                 sx={{ backgroundColor: theme.palette.custom.invoices }}
               >
-                {editingId !== null ? t('invoices.updateInvoice') : t('invoices.addInvoice')}
+                {editingId !== null ? t('invoices.edit_invoice') : t('invoices.add_invoice')}
               </Button>
               <Button
                 variant="outlined"
@@ -757,7 +751,7 @@ function Invoices() {
                 sx={{ ml: 2 }}
                 onClick={() => { resetForm(); setEditingId(null); setErrors({}); }}
               >
-                CLEAR
+                {t('invoices.form.clear')}
               </Button>
               {editingId !== null && (
                 <Button
@@ -777,7 +771,7 @@ function Invoices() {
         {/* FILTER BAR */}
         <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
           <TextField
-            label="Search by Invoice No or Household"
+            label={t('invoices.filter.search')}
             variant="outlined"
             size="small"
             value={filterText}
@@ -785,28 +779,28 @@ function Invoices() {
             sx={{ minWidth: 380, maxWidth: 500 }}
           />
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Status</InputLabel>
+            <InputLabel>{t('invoices.filter.status')}</InputLabel>
             <Select
               value={filterStatus}
-              label="Status"
+              label={t('invoices.filter.status')}
               onChange={e => setFilterStatus(e.target.value)}
             >
-              <MenuItem value="">All</MenuItem>
-              <MenuItem value="CREATED">CREATED</MenuItem>
-              <MenuItem value="DELIVERED">DELIVERED</MenuItem>
-              <MenuItem value="PAID">PAID</MenuItem>
-              <MenuItem value="REPLACED">REPLACED</MenuItem>
-              <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+              <MenuItem value="">{t('invoices.filter.all')}</MenuItem>
+              <MenuItem value="CREATED">{t('invoice.status.unpaid', 'Created')}</MenuItem>
+              <MenuItem value="DELIVERED">{t('invoice.status.delivered', 'Delivered')}</MenuItem>
+              <MenuItem value="PAID">{t('invoice.status.paid', 'Paid')}</MenuItem>
+              <MenuItem value="REPLACED">{t('invoice.status.replaced', 'Replaced')}</MenuItem>
+              <MenuItem value="CANCELLED">{t('invoice.status.cancelled', 'Cancelled')}</MenuItem>
             </Select>
           </FormControl>
           <FormControl size="small" sx={{ minWidth: 120 }}>
-            <InputLabel>Due Year</InputLabel>
+            <InputLabel>{t('invoices.filter.year')}</InputLabel>
             <Select
               value={filterYear}
-              label="Due Year"
+              label={t('invoices.filter.year')}
               onChange={e => setFilterYear(e.target.value)}
             >
-              <MenuItem value="">All</MenuItem>
+              <MenuItem value="">{t('invoices.filter.all')}</MenuItem>
               {allYears.map(year => (
                 <MenuItem key={year} value={year.toString()}>{year}</MenuItem>
               ))}
@@ -822,7 +816,7 @@ function Invoices() {
             }}
             sx={{ ml: 1 }}
           >
-            Clear Filters
+            {t('invoices.filter.clear')}
           </Button>
         </Box>
         {/* END FILTER BAR */}
@@ -868,13 +862,13 @@ function Invoices() {
         </TableContainer>
       </Container>
       <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
-        <DialogTitle>Confirm Delete</DialogTitle>
+        <DialogTitle>{t('invoices.delete.title')}</DialogTitle>
         <DialogContent>
-          Are you sure you want to delete this invoice?
+          {t('invoices.delete.confirm')}
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeDeleteDialog} color="primary">Cancel</Button>
-          <Button onClick={handleDelete} color="error" autoFocus>Delete</Button>
+          <Button onClick={closeDeleteDialog} color="primary">{t('buttons.cancel')}</Button>
+          <Button onClick={handleDelete} color="error" autoFocus>{t('buttons.delete')}</Button>
         </DialogActions>
       </Dialog>
     </LocalizationProvider>

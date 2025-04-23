@@ -63,7 +63,7 @@
     "confirm_delete": "Er du sikker på at du vil slette dette produktet?",
     "form": {
       "code": "Kode",
-      "name": "Navn",
+      "name": "Produkt",
       "price": "Pris",
       "quantity": "Antall",
       "inactive": "Inaktiv",
@@ -79,10 +79,15 @@
   },
   "invoices": {
     "title": "Registrer fakturaer",
+    "new_invoice": "Ny faktura",
+    "edit_invoice": "Oppdatert faktura",
     "add_invoice": "Legg til faktura",
     "edit_invoice": "Rediger faktura",
     "delete_invoice": "Slett faktura",
-    "confirm_delete": "Er du sikker på at du vil slette denne fakturaen?",
+    "delete": {
+      "title": "Bekreft sletting",
+      "confirm": "Er du sikker på at du vil slette denne fakturaen?"
+    },
     "form": {
       "invoice_no": "Fakturanr.",
       "household": "Husstand",
@@ -90,7 +95,17 @@
       "due_date": "Forfallsdato",
       "status": "Status",
       "products": "Produkter",
-      "required": "Påkrevd"
+      "required": "Påkrevd",
+      "add_product": "Legg til produkt",
+      "clear": "Tøm",
+      "total_price": "Sum"
+    },
+    "filter": {
+      "search": "Søk på fakturanr. eller husstand",
+      "status": "Status",
+      "year": "Forfallsår",
+      "all": "Alle",
+      "clear": "Tøm filter"
     },
     "actions": {
       "edit": "Rediger",
@@ -162,9 +177,15 @@
   },
   "invoice": {
     "status": {
+      "unpaid": "Opprettet",
+      "delivered": "Levert",
       "paid": "Betalt",
-      "unpaid": "Ubetalt",
-      "overdue": "Forfalt"
+      "replaced": "Erstattet",
+      "cancelled": "Kansellert"
     }
+  },
+  "buttons": {
+    "cancel": "Avbryt",
+    "delete": "Slett"
   }
 }
