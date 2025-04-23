@@ -16,6 +16,7 @@ import Invoices from './components/Invoices';
 import Settings from './components/Settings';
 import GenerateInvoice from './components/GenerateInvoice';
 import UserSettings from './components/UserSettings';
+import Login from './components/Login';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -78,19 +79,44 @@ function HomePage() {
           Settings
         </Button>
       </Box>
-      <Box sx={{ position: 'absolute', top: 16, right: 16 }}>
-        <IconButton onClick={() => navigate('/user-settings')} color="inherit">
-          <SettingsIcon />
-        </IconButton>
-      </Box>
     </Container>
   );
 }
 
+function Header({ isLoggedIn, onLogout }) {
+  const navigate = useNavigate();
+  return (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider' }}>
+      <Typography variant="h5" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>Simple Invoice</Typography>
+      <Box>
+        <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
+        {isLoggedIn ? (
+          <Button color="inherit" href="http://localhost:8080//logout">Logout</Button>
+        ) : (
+          <Button color="inherit" onClick={() => navigate('/login')}>Login</Button>
+        )}
+      </Box>
+    </Box>
+  );
+}
+
 function AppContent() {
+  const [isLoggedIn, setIsLoggedIn] = React.useState(!!localStorage.getItem('userLoggedIn'));
+
+  React.useEffect(() => {
+    // Simple login state check (could be improved with real session or token)
+    const checkLogin = () => {
+      // For demo, check a flag in localStorage. In real app, use backend/session.
+      setIsLoggedIn(!!localStorage.getItem('userLoggedIn'));
+    };
+    window.addEventListener('storage', checkLogin);
+    return () => window.removeEventListener('storage', checkLogin);
+  }, []);
+
   return (
     <Router>
       <CssBaseline />
+      <Header isLoggedIn={isLoggedIn} onLogout={() => setIsLoggedIn(false)} />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/households" element={<Households />} />
@@ -99,6 +125,7 @@ function AppContent() {
         <Route path="/settings" element={<Settings />} />
         <Route path="/generate-invoice" element={<GenerateInvoice />} />
         <Route path="/user-settings" element={<UserSettings />} />
+        <Route path="/login" element={<Login onLogin={() => setIsLoggedIn(true)} />} />
       </Routes>
     </Router>
   );
