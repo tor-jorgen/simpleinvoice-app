@@ -1,0 +1,24 @@
+{
+  "open_invoices": {
+    "title": "Open Invoices",
+    "filter": "Filter by Invoice No, Household, or Status",
+    "clear_filter": "Clear",
+    "table": {
+      "invoice_no": "Invoice No",
+      "household": "Household",
+      "date": "Date",
+      "due_date": "Due Date",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "no_results": "No open invoices found.",
+    "error": "Failed to fetch open invoices"
+  },
+  "invoice": {
+    "status": {
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "overdue": "Overdue"
+    }
+  }
+}

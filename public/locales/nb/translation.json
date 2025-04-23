@@ -1,0 +1,24 @@
+{
+  "open_invoices": {
+    "title": "Åpne fakturaer",
+    "filter": "Filtrer på fakturanummer, husstand eller status",
+    "clear_filter": "Tøm filter",
+    "table": {
+      "invoice_no": "Fakturanr.",
+      "household": "Husstand",
+      "date": "Dato",
+      "due_date": "Forfallsdato",
+      "amount": "Beløp",
+      "status": "Status"
+    },
+    "no_results": "Ingen åpne fakturaer funnet.",
+    "error": "Kunne ikke hente åpne fakturaer"
+  },
+  "invoice": {
+    "status": {
+      "paid": "Betalt",
+      "unpaid": "Ubetalt",
+      "overdue": "Forfalt"
+    }
+  }
+}

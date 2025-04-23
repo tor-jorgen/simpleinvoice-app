@@ -1,0 +1,159 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Container,
+  Paper,
+  Typography,
+  Box,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  TableSortLabel,
+  CircularProgress,
+  Alert,
+  Button
+} from '@mui/material';
+import { useTranslation } from 'react-i18next';
+
+function descendingComparator(a, b, orderBy) {
+  if (b[orderBy] < a[orderBy]) {
+    return -1;
+  }
+  if (b[orderBy] > a[orderBy]) {
+    return 1;
+  }
+  return 0;
+}
+
+function getComparator(order, orderBy) {
+  return order === 'desc'
+    ? (a, b) => descendingComparator(a, b, orderBy)
+    : (a, b) => -descendingComparator(a, b, orderBy);
+}
+
+function stableSort(array, comparator) {
+  const stabilizedThis = array.map((el, index) => [el, index]);
+  stabilizedThis.sort((a, b) => {
+    const order = comparator(a[0], b[0]);
+    if (order !== 0) return order;
+    return a[1] - b[1];
+  });
+  return stabilizedThis.map((el) => el[0]);
+}
+
+const columns = [
+  { id: 'invoice_number', label: 'open_invoices.table.invoice_no', default: 'Invoice No' },
+  { id: 'household', label: 'open_invoices.table.household', default: 'Household' },
+  { id: 'generated_date', label: 'open_invoices.table.date', default: 'Date' },
+  { id: 'due_date', label: 'open_invoices.table.due_date', default: 'Due Date' },
+  { id: 'total_price', label: 'open_invoices.table.amount', default: 'Amount' },
+  { id: 'status', label: 'open_invoices.table.status', default: 'Status' }
+];
+
+export default function OpenInvoices() {
+  const { t, i18n } = useTranslation();
+  const [invoices, setInvoices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [filter, setFilter] = useState('');
+  const [order, setOrder] = useState('asc');
+  const [orderBy, setOrderBy] = useState('invoice_number');
+
+  useEffect(() => {
+    setLoading(true);
+    fetch('http://localhost:8080/invoices?open=true')
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch open invoices');
+        return res.json();
+      })
+      .then(data => {
+        setInvoices(Array.isArray(data.invoices) ? data.invoices : []);
+        setError('');
+      })
+      .catch(err => {
+        setError(t('open_invoices.error', 'Failed to fetch open invoices'));
+        setInvoices([]);
+      })
+      .finally(() => setLoading(false));
+  }, [t]);
+
+  const handleRequestSort = (property) => {
+    const isAsc = orderBy === property && order === 'asc';
+    setOrder(isAsc ? 'desc' : 'asc');
+    setOrderBy(property);
+  };
+
+  const filteredInvoices = invoices.filter(inv => {
+    const text = filter.toLowerCase();
+    return (
+      inv.invoice_number?.toString().toLowerCase().includes(text) ||
+      (inv.household && typeof inv.household.name === 'string' && inv.household.name.toLowerCase().includes(text)) ||
+      (typeof inv.status === 'string' && inv.status.toLowerCase().includes(text))
+    );
+  });
+
+  return (
+    <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+      <Paper sx={{ p: 3, maxWidth: 1200, mx: 'auto', mt: 4 }}>
+        <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
+        <Box sx={{ mb: 2, mt: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+          <TextField
+            label={t('open_invoices.filter', 'Filter by Invoice No, Household, or Status')}
+            value={filter}
+            onChange={e => setFilter(e.target.value)}
+            size="small"
+            sx={{ minWidth: 320 }}
+          />
+          <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
+        </Box>
+        {loading ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
+        ) : error ? (
+          <Alert severity="error">{error}</Alert>
+        ) : (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  {columns.map((col) => (
+                    <TableCell key={col.id} sortDirection={orderBy === col.id ? order : false}>
+                      <TableSortLabel
+                        active={orderBy === col.id}
+                        direction={orderBy === col.id ? order : 'asc'}
+                        onClick={() => handleRequestSort(col.id)}
+                      >
+                        {t(col.label, col.default)}
+                      </TableSortLabel>
+                    </TableCell>
+                  ))}
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {stableSort(filteredInvoices, getComparator(order, orderBy)).map((inv) => (
+                  <TableRow key={inv.id}>
+                    <TableCell>{inv.invoice_number}</TableCell>
+                    <TableCell>{inv.household && typeof inv.household.name === 'string' ? inv.household.name : ''}</TableCell>
+                    <TableCell>{inv.generated_date ? new Date(inv.generated_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                    <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                    <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
+                    <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
+                  </TableRow>
+                ))}
+                {filteredInvoices.length === 0 && (
+                  <TableRow>
+                    <TableCell colSpan={columns.length} align="center">
+                      {t('open_invoices.no_results', 'No open invoices found.')}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </TableContainer>
+        )}
+      </Paper>
+    </Container>
+  );
+}
