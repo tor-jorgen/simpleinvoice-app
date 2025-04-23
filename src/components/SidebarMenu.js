@@ -22,10 +22,10 @@ function SidebarMenu() {
 
   const menuItems = [
     { text: t('sidebar.open_invoices', 'Open Invoices'), icon: <ReceiptIcon />, path: '/open-invoices' },
-    { text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon />, path: '/households' },
-    { text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon />, path: '/products' },
     { text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon />, path: '/invoices' },
     { text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon />, path: '/generate-invoice' },
+    { text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon />, path: '/households' },
+    { text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon />, path: '/products' },
     { divider: true },
     { text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon />, path: '/settings' },
     { text: t('sidebar.register_users', 'Register Users'), icon: <SettingsIcon />, path: '/users' },

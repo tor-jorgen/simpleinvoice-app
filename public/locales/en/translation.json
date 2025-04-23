@@ -14,6 +14,152 @@
     "no_results": "No open invoices found.",
     "error": "Failed to fetch open invoices"
   },
+  "sidebar": {
+    "open_invoices": "Open Invoices",
+    "register_households": "Register Households",
+    "register_products": "Register Products",
+    "register_invoices": "Register Invoices",
+    "settings": "Settings",
+    "generate_invoice": "Generate Invoice",
+    "user_settings": "User Settings",
+    "users": "Users"
+  },
+  "households": {
+    "title": "Register Households",
+    "add_household": "Add Household",
+    "edit_household": "Edit Household",
+    "delete_household": "Delete Household",
+    "confirm_delete": "Are you sure you want to delete this household?",
+    "form": {
+      "name": "Name",
+      "address": "Address",
+      "zip_code": "Zip Code",
+      "city": "City",
+      "country": "Country",
+      "inactive": "Inactive",
+      "add_person": "Add Person",
+      "remove_person": "Remove Person",
+      "required": "Required"
+    },
+    "persons": {
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "error": {
+      "server_unavailable": "Server unavailable. Please try again later."
+    }
+  },
+  "products": {
+    "title": "Register Products",
+    "add_product": "Add Product",
+    "edit_product": "Edit Product",
+    "delete_product": "Delete Product",
+    "confirm_delete": "Are you sure you want to delete this product?",
+    "form": {
+      "code": "Code",
+      "name": "Name",
+      "price": "Price",
+      "quantity": "Quantity",
+      "inactive": "Inactive",
+      "required": "Required"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "error": {
+      "server_unavailable": "Server unavailable. Please try again later."
+    }
+  },
+  "invoices": {
+    "title": "Register Invoices",
+    "add_invoice": "Add Invoice",
+    "edit_invoice": "Edit Invoice",
+    "delete_invoice": "Delete Invoice",
+    "confirm_delete": "Are you sure you want to delete this invoice?",
+    "form": {
+      "invoice_no": "Invoice No",
+      "household": "Household",
+      "date": "Date",
+      "due_date": "Due Date",
+      "status": "Status",
+      "products": "Products",
+      "required": "Required"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "error": {
+      "server_unavailable": "Server unavailable. Please try again later."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "default_due_days": "Default Due Days",
+    "last_invoice_number": "Last Invoice Number",
+    "default_currency": "Default Currency",
+    "save": "Save"
+  },
+  "generate_invoice": {
+    "title": "Generate Invoice",
+    "due_date": "Due Date",
+    "select_households": "Select Households",
+    "select_products": "Select Products",
+    "generate": "Generate",
+    "due_date_required": "Due date is required.",
+    "at_least_one_line_required": "At least one invoice line is required.",
+    "product_required": "Product is required.",
+    "quantity_required": "Quantity is required.",
+    "at_least_one_household_required": "At least one household is required.",
+    "generate_invoice_error": "Failed to generate invoices. Server unavailable.",
+    "server_unavailable": "Server unavailable. Please try again later."
+  },
+  "user_settings": {
+    "title": "User Settings",
+    "theme": "Theme",
+    "language": "Language",
+    "save": "Save",
+    "english": "English",
+    "norwegian": "Norwegian",
+    "dutch": "Nederlands"
+  },
+  "users": {
+    "title": "Users",
+    "add_user": "Add User",
+    "edit_user": "Edit User",
+    "delete_user": "Delete User",
+    "confirm_delete": "Are you sure you want to delete this user?",
+    "form": {
+      "principal_id": "Principal ID",
+      "login_provider": "Login Provider",
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "email": "Email",
+      "scopes": "Scopes",
+      "required": "Required"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "error": {
+      "server_unavailable": "Server unavailable. Please try again later."
+    }
+  },
+  "login": {
+    "title": "Login",
+    "provider": {
+      "google": "Sign in with Google"
+    },
+    "error": "Unable to connect to authentication server. Please try again later."
+  },
   "invoice": {
     "status": {
       "paid": "Paid",
