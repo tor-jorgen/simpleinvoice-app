@@ -102,10 +102,21 @@ function Invoices() {
       .catch(() => setHouseholds([]));
   }, []);
 
-  const [products] = useState(() => {
-    const savedProducts = localStorage.getItem('products');
-    return savedProducts ? JSON.parse(savedProducts) : [];
-  });
+  // Fetch products (active only)
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    fetch(`${API_BASE_URL || 'http://localhost:8080'}/products?active_only=true`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && Array.isArray(data.products)) {
+          setProducts(data.products);
+        } else {
+          setProducts([]);
+        }
+      })
+      .catch(() => setProducts([]));
+  }, []);
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormState,
