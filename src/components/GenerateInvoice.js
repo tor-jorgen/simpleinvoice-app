@@ -372,7 +372,15 @@ function GenerateInvoice() {
               </Grid>
             </Grid>
           ))}
-          <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2 }} variant="outlined">Add Line</Button>
+          <Button startIcon={<AddIcon />} onClick={handleAddLine} sx={{ mt: 2, mr: 2 }} variant="outlined">Add Line</Button>
+          <Button
+            variant="outlined"
+            color="secondary"
+            sx={{ mt: 2 }}
+            onClick={() => setInvoiceLines([{ id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 }])}
+          >
+            CLEAR
+          </Button>
         </Box>
         <Box mt={3}>
           <Typography variant="h6" sx={{ mb: 1 }} color={errors.households ? 'error' : undefined}>
@@ -390,8 +398,23 @@ function GenerateInvoice() {
             ))}
           </List>
         </Box>
-        <Box mt={4}>
-          <Button type="submit" variant="contained" color="primary">Generate Invoice</Button>
+        <Box mt={4} sx={{ display: 'flex', flexDirection: 'row', justifyContent: 'flex-start', gap: 2 }}>
+          <Button type="submit" variant="contained" color="primary">
+            Generate Invoice
+          </Button>
+          <Button
+            variant="outlined"
+            color="secondary"
+            onClick={() => {
+              setInvoiceLines([{ id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0 }]);
+              setDueDate(format(addDays(new Date(), defaultDueDays), 'yyyy-MM-dd'));
+              setCheckedHouseholds([]);
+              setErrors({});
+              setSubmitError("");
+            }}
+          >
+            CLEAR
+          </Button>
         </Box>
       </form>
     </Paper>
