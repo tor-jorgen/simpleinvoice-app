@@ -32,7 +32,7 @@ import {
   Add as AddIcon,
   Remove as RemoveIcon
 } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -75,6 +75,7 @@ const initialFormState = {
 };
 
 function Invoices() {
+  const { id } = useParams();
   const [invoices, setInvoices] = useState(() => {
     const savedInvoices = localStorage.getItem('invoices');
     let loaded = savedInvoices ? JSON.parse(savedInvoices) : [];
@@ -182,6 +183,24 @@ function Invoices() {
         console.error('Failed to fetch invoices from backend:', err);
       });
   }, []);
+
+  useEffect(() => {
+    if (id && invoices.length > 0) {
+      const invoiceToEdit = invoices.find(inv => String(inv.id) === String(id));
+      if (invoiceToEdit) {
+        setEditingId(invoiceToEdit.id);
+        setFormData({
+          ...formData,
+          ...invoiceToEdit,
+          invoiceNo: invoiceToEdit.invoice_number || invoiceToEdit.invoiceNo || '',
+          householdId: invoiceToEdit.household?.id || invoiceToEdit.householdId || '',
+          products: Array.isArray(invoiceToEdit.products) ? invoiceToEdit.products : [],
+          dueDate: invoiceToEdit.due_date || invoiceToEdit.dueDate || new Date(),
+          generatedTime: invoiceToEdit.generated_date || invoiceToEdit.generatedTime || new Date(),
+        });
+      }
+    }
+  }, [id, invoices]);
 
   const resetForm = () => {
     setFormData({
