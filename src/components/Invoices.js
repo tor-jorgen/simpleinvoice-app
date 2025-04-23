@@ -27,7 +27,6 @@ import {
 import { 
   Edit as EditIcon, 
   Delete as DeleteIcon, 
-  ArrowBack as ArrowBackIcon,
   Brightness4,
   Brightness7,
   Add as AddIcon,
@@ -525,9 +524,7 @@ function Invoices() {
         <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
           {/* Back button should always be enabled */}
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            <IconButton onClick={() => navigate(-1)} color="primary" sx={{ pointerEvents: 'auto' }}>
-              <ArrowBackIcon />
-            </IconButton>
+            {/* Removed IconButton with ArrowBackIcon */}
             <Typography variant="h4" sx={{ ml: 2 }}>{t('invoices.title')}</Typography>
           </Box>
           {invoicesLoadError && (
@@ -631,7 +628,7 @@ function Invoices() {
             <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
               Products<span style={{ color: '#d32f2f' }}> *</span>
             </Typography>
-            {formData.products.length === 0 && (
+            {errors.products && formData.products.length === 0 && (
               <Typography variant="caption" sx={{ color: '#d32f2f', mb: 2, display: 'block' }}>
                 Required
               </Typography>

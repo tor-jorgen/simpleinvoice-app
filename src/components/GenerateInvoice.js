@@ -18,7 +18,7 @@ import {
   ListItemSecondaryAction,
   Grid,
 } from '@mui/material';
-import { Add as AddIcon, Delete as DeleteIcon, ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
 import { red } from '@mui/material/colors';
@@ -225,7 +225,6 @@ function GenerateInvoice() {
     <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
-          <ArrowBackIcon />
         </IconButton>
         <Typography variant="h4" gutterBottom>{t('generate_invoice.title', 'Generate Invoice')}</Typography>
       </Box>
@@ -286,7 +285,6 @@ function GenerateInvoice() {
     <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-          <ArrowBackIcon />
         </IconButton>
         <Typography variant="h4" gutterBottom>{t('generate_invoice.title', 'Generate Invoice')}</Typography>
       </Box>

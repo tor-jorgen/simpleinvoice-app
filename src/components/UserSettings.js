@@ -10,10 +10,8 @@ import {
   InputLabel,
   Select,
   MenuItem,
-  IconButton,
   Button
 } from '@mui/material';
-import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 import { useTheme } from '@mui/material/styles';
@@ -62,9 +60,6 @@ function UserSettings() {
     <Container maxWidth="lg">
       <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
-          </IconButton>
           <Typography variant="h4" gutterBottom>{t('user_settings.title', 'User Settings')}</Typography>
         </Box>
         <Box sx={{ mb: 4 }}>
