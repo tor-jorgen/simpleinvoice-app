@@ -54,7 +54,7 @@ const columns = [
 ];
 
 export default function OpenInvoices() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -136,10 +136,10 @@ export default function OpenInvoices() {
                   <TableRow key={inv.id}>
                     <TableCell>{inv.invoice_number}</TableCell>
                     <TableCell>{inv.household && typeof inv.household.name === 'string' ? inv.household.name : ''}</TableCell>
-                    <TableCell>{inv.generated_date ? new Date(inv.generated_date).toLocaleDateString() : ''}</TableCell>
-                    <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString() : ''}</TableCell>
-                    <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(undefined, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
-                    <TableCell>{typeof inv.status === 'string' ? inv.status : ''}</TableCell>
+                    <TableCell>{inv.generated_date ? new Date(inv.generated_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                    <TableCell>{inv.due_date ? new Date(inv.due_date).toLocaleDateString(i18n.language, { dateStyle: 'medium' }) : ''}</TableCell>
+                    <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
+                    <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
                   </TableRow>
                 ))}
                 {filteredInvoices.length === 0 && (
