@@ -63,7 +63,7 @@ const updateLastInvoiceNumber = () => {
   localStorage.setItem('lastInvoiceNumber', (lastNumber + 1).toString());
 };
 
-const defaultStatus = 'UNPAID';
+const defaultStatus = 'CREATED';
 const initialFormState = {
   id: '',
   invoiceNo: '',
@@ -581,7 +581,8 @@ function Invoices() {
                     label="Status"
                     onChange={handleInputChange}
                   >
-                    <MenuItem value="UNPAID">UNPAID</MenuItem>
+                    <MenuItem value="CREATED">CREATED</MenuItem>
+                    <MenuItem value="DELIVERED">DELIVERED</MenuItem>
                     <MenuItem value="PAID">PAID</MenuItem>
                     <MenuItem value="REPLACED">REPLACED</MenuItem>
                     <MenuItem value="CANCELLED">CANCELLED</MenuItem>
@@ -791,7 +792,8 @@ function Invoices() {
               onChange={e => setFilterStatus(e.target.value)}
             >
               <MenuItem value="">All</MenuItem>
-              <MenuItem value="UNPAID">UNPAID</MenuItem>
+              <MenuItem value="CREATED">CREATED</MenuItem>
+              <MenuItem value="DELIVERED">DELIVERED</MenuItem>
               <MenuItem value="PAID">PAID</MenuItem>
               <MenuItem value="REPLACED">REPLACED</MenuItem>
               <MenuItem value="CANCELLED">CANCELLED</MenuItem>
@@ -852,10 +854,10 @@ function Invoices() {
                   </TableCell>
                   <TableCell align="right">{t('currency.symbol')}{calculateTotal(invoice).toFixed(2)}</TableCell>
                   <TableCell>
-                    <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'UNPAID'}>
+                    <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'CREATED'}>
                       <EditIcon />
                     </IconButton>
-                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error" disabled={invoice.status !== 'UNPAID'}>
+                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error" disabled={invoice.status !== 'CREATED'}>
                       <DeleteIcon />
                     </IconButton>
                   </TableCell>
