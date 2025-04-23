@@ -18,6 +18,12 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
+  FormControl,
+  InputLabel,
+  Select,
+  FormControlLabel,
+  Switch,
+  MenuItem
 } from '@mui/material';
 import { 
   Edit as EditIcon, 
@@ -34,6 +40,7 @@ const initialFormState = {
   code: '',
   name: '',
   price: '',
+  inactive: false,
 };
 
 function Products() {
@@ -47,6 +54,7 @@ function Products() {
   const [productsLoadError, setProductsLoadError] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [filterText, setFilterText] = useState('');
+  const [filterInactive, setFilterInactive] = useState('');
   const navigate = useNavigate();
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
@@ -91,7 +99,7 @@ function Products() {
       })
       .then(data => {
         if (Array.isArray(data.products)) {
-          setProducts(data.products);
+          setProducts(data.products.map(p => ({ ...p, inactive: !!p.inactive })));
           setProductsLoadError(false);
         } else {
           setProducts([]);
@@ -145,9 +153,9 @@ function Products() {
     const payload = {
       code: formData.code,
       name: formData.name,
-      quantity: 0, // or use a field if quantity is user-editable
       price: parseFloat(formData.price),
       currency: 'EUR',
+      inactive: !!formData.inactive,
     };
     try {
       let response, saved;
@@ -165,10 +173,12 @@ function Products() {
         saved = await response.json();
         setProducts(products.map((product) =>
           product.id === formData.id ? {
+            ...product,
             id: saved.id,
             code: saved.code,
             name: saved.name,
             price: saved.price.toString(),
+            inactive: !!saved.inactive,
           } : product
         ));
         setEditingId(null);
@@ -189,17 +199,18 @@ function Products() {
           code: saved.code,
           name: saved.name,
           price: saved.price.toString(),
+          inactive: !!saved.inactive,
         }]);
       }
     } catch (err) {
-      alert(editingId !== null ? 'Failed to update product.' : 'Failed to create product.');
+      setErrorDialog({ open: true, message: editingId !== null ? 'Failed to update product.' : 'Failed to create product.' });
     }
     setFormData(initialFormState);
     setErrors({});
   };
 
   const handleEdit = (product) => {
-    setFormData(product);
+    setFormData({ ...product, price: product.price.toString(), inactive: !!product.inactive });
     setEditingId(product.id);
   };
 
@@ -216,7 +227,7 @@ function Products() {
       if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete product');
       setProducts(products.filter((product) => product.id !== deleteDialog.id));
     } catch (err) {
-      alert('Failed to delete product.');
+      setErrorDialog({ open: true, message: 'Failed to delete product.' });
     }
     setDeleteDialog({ open: false, id: null });
   };
@@ -228,6 +239,9 @@ function Products() {
   const closeDeleteDialog = () => {
     setDeleteDialog({ open: false, id: null });
   };
+
+  // --- ERROR DIALOG STATE ---
+  const [errorDialog, setErrorDialog] = useState({ open: false, message: '' });
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -259,20 +273,34 @@ function Products() {
               error={!!errors.name}
               helperText={!!errors.name ? 'Required' : ''}
             />
-            <TextField
-              name="price"
-              label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
-              value={formData.price}
-              onChange={handleInputChange}
-              type="text"
-              inputProps={{
-                inputMode: 'decimal',
-                pattern: '[0-9]*\\.?[0-9]*'
-              }}
-              fullWidth
-              error={!!errors.price}
-              helperText={!!errors.price ? 'Required' : ''}
-            />
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <TextField
+                name="price"
+                label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
+                value={formData.price}
+                onChange={handleInputChange}
+                type="text"
+                inputProps={{
+                  inputMode: 'decimal',
+                  pattern: '[0-9]*\\.?[0-9]*'
+                }}
+                fullWidth
+                error={!!errors.price}
+                helperText={!!errors.price ? 'Required' : ''}
+                sx={{ flex: 1 }}
+              />
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={!!formData.inactive}
+                    onChange={e => setFormData(prev => ({ ...prev, inactive: e.target.checked }))}
+                    color="primary"
+                  />
+                }
+                label="Inactive"
+                sx={{ ml: 2, flexShrink: 0 }}
+              />
+            </Box>
           </Box>
           <Button
             type="submit"
@@ -305,10 +333,22 @@ function Products() {
           onChange={e => setFilterText(e.target.value)}
           sx={{ minWidth: 380, maxWidth: 500 }}
         />
+        <FormControl size="small" sx={{ minWidth: 120 }}>
+          <InputLabel>Inactive</InputLabel>
+          <Select
+            value={filterInactive}
+            label="Inactive"
+            onChange={e => setFilterInactive(e.target.value)}
+          >
+            <MenuItem value="">All</MenuItem>
+            <MenuItem value="false">Active</MenuItem>
+            <MenuItem value="true">Inactive</MenuItem>
+          </Select>
+        </FormControl>
         <Button
           variant="outlined"
           size="small"
-          onClick={() => setFilterText('')}
+          onClick={() => { setFilterText(''); setFilterInactive(''); }}
           sx={{ ml: 1 }}
         >
           Clear Filter
@@ -329,6 +369,7 @@ function Products() {
                   {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
                 </TableCell>
               ))}
+              <TableCell>Inactive</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
@@ -336,16 +377,19 @@ function Products() {
             {getSortedProducts()
               .filter(product => {
                 const text = filterText.toLowerCase();
-                return (
-                  product.code.toLowerCase().includes(text) ||
-                  product.name.toLowerCase().includes(text)
-                );
+                const matchesText = product.code.toLowerCase().includes(text) || product.name.toLowerCase().includes(text);
+                const matchesInactive =
+                  filterInactive === '' ? true :
+                  filterInactive === 'true' ? !!product.inactive :
+                  !product.inactive;
+                return matchesText && matchesInactive;
               })
               .map((product) => (
                 <TableRow key={product.id}>
                   <TableCell>{product.code}</TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
+                  <TableCell>{product.inactive ? 'Yes' : 'No'}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
                     <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
@@ -368,6 +412,15 @@ function Products() {
           <Button onClick={handleDelete} color="error" variant="contained">
             Delete
           </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* ERROR DIALOG COMPONENT */}
+      <Dialog open={errorDialog.open} onClose={() => setErrorDialog({ open: false, message: '' })}>
+        <DialogTitle>Error</DialogTitle>
+        <DialogContent>{errorDialog.message}</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setErrorDialog({ open: false, message: '' })} color="primary" autoFocus>OK</Button>
         </DialogActions>
       </Dialog>
     </Container>
