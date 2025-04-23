@@ -50,6 +50,38 @@ function Products() {
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
 
+  // Sorting state
+  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+
+  const sortableColumns = [
+    { key: 'code', label: 'Code' },
+    { key: 'name', label: 'Name' },
+    { key: 'price', label: 'Price' }
+  ];
+
+  function handleSort(column) {
+    setSortConfig(prev => {
+      if (prev.key === column) {
+        return { key: column, direction: prev.direction === 'asc' ? 'desc' : 'asc' };
+      }
+      return { key: column, direction: 'asc' };
+    });
+  }
+
+  function getSortedProducts() {
+    const sorted = [...products];
+    sorted.sort((a, b) => {
+      let valA = a[sortConfig.key];
+      let valB = b[sortConfig.key];
+      if (typeof valA === 'string') valA = valA.toLowerCase();
+      if (typeof valB === 'string') valB = valB.toLowerCase();
+      if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
+      if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return sorted;
+  }
+
   useEffect(() => {
     fetch('http://localhost:8080/products')
       .then(res => {
@@ -280,29 +312,32 @@ function Products() {
         </form>
       </Paper>
 
-      <TableContainer component={Paper}>
+      <TableContainer component={Paper} sx={{ mt: 2 }}>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>Product Code</TableCell>
-              <TableCell>Product Name</TableCell>
-              <TableCell>Price</TableCell>
+              {sortableColumns.map(col => (
+                <TableCell
+                  key={col.key}
+                  onClick={() => handleSort(col.key)}
+                  sx={{ cursor: 'pointer', fontWeight: 'bold' }}
+                >
+                  {col.label}
+                  {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
+                </TableCell>
+              ))}
               <TableCell>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            {products.map((product) => (
+            {getSortedProducts().map((product) => (
               <TableRow key={product.id}>
                 <TableCell>{product.code}</TableCell>
                 <TableCell>{product.name}</TableCell>
                 <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                 <TableCell>
-                  <IconButton onClick={() => handleEdit(product)} color="primary">
-                    <EditIcon />
-                  </IconButton>
-                  <IconButton onClick={() => openDeleteDialog(product.id)} color="error">
-                    <DeleteIcon />
-                  </IconButton>
+                  <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
+                  <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
                 </TableCell>
               </TableRow>
             ))}
