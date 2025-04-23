@@ -1,4 +1,7 @@
 {
+  "currency": {
+    "symbol": "£"
+  },
   "open_invoices": {
     "title": "Open Invoices",
     "filter": "Filter by Invoice No, Household, or Status",
