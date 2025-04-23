@@ -325,24 +325,35 @@ function Products() {
               />
             </Box>
           </Box>
-          <Button
-            type="submit"
-            variant="contained"
-            sx={{ mt: 2, backgroundColor: theme.palette.custom.products }}
-          >
-            {editingId !== null ? 'Update Product' : 'Add Product'}
-          </Button>
-          {editingId !== null && (
+          <Box sx={{ height: 24 }} />
+          <Box sx={{ display: 'flex', gap: 2 }}>
             <Button
-              sx={{ mt: 2, ml: 2 }}
-              onClick={() => {
-                setEditingId(null);
-                setFormData(initialFormState);
-              }}
+              variant="contained"
+              color="primary"
+              type="submit"
+              sx={{ mr: 2 }}
             >
-              Cancel
+              {editingId !== null ? 'Update Product' : 'Add Product'}
             </Button>
-          )}
+            <Button
+              variant="outlined"
+              color="secondary"
+              onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); }}
+            >
+              CLEAR
+            </Button>
+            {editingId !== null && (
+              <Button
+                sx={{ mt: 2, ml: 2 }}
+                onClick={() => {
+                  setEditingId(null);
+                  setFormData(initialFormState);
+                }}
+              >
+                Cancel
+              </Button>
+            )}
+          </Box>
         </form>
       </Paper>
 
