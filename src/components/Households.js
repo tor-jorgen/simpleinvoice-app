@@ -310,7 +310,7 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
@@ -431,7 +431,7 @@ function Households() {
       <Box sx={{ height: 40 }} />
 
       {/* FILTER BAR FOR HOUSEHOLDS LIST */}
-      <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
         <TextField
           label="Search by Name, Address, City, or Country"
           variant="outlined"
@@ -451,7 +451,7 @@ function Households() {
       </Box>
       {/* END FILTER BAR */}
       {/* Households List */}
-      <Paper sx={{ p: 3, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+      <Paper sx={{ p: 3, maxWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
         <Typography variant="h6" gutterBottom>Registered Households</Typography>
         <Table>
           <TableHead>

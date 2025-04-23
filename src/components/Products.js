@@ -46,6 +46,7 @@ function Products() {
   const [errors, setErrors] = useState({});
   const [productsLoadError, setProductsLoadError] = useState(false);
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+  const [filterText, setFilterText] = useState('');
   const navigate = useNavigate();
   const theme = useTheme();
   const colorMode = useContext(ColorModeContext);
@@ -293,6 +294,25 @@ function Products() {
         </form>
       </Paper>
 
+      <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+        <TextField
+          label="Search by Code or Name"
+          variant="outlined"
+          size="small"
+          value={filterText}
+          onChange={e => setFilterText(e.target.value)}
+          sx={{ minWidth: 380, maxWidth: 500 }}
+        />
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => setFilterText('')}
+          sx={{ ml: 1 }}
+        >
+          Clear Filter
+        </Button>
+      </Box>
+
       <TableContainer component={Paper} sx={{ mt: 2 }}>
         <Table>
           <TableHead>
@@ -311,17 +331,25 @@ function Products() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {getSortedProducts().map((product) => (
-              <TableRow key={product.id}>
-                <TableCell>{product.code}</TableCell>
-                <TableCell>{product.name}</TableCell>
-                <TableCell>${Number(product.price).toFixed(2)}</TableCell>
-                <TableCell>
-                  <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
-                  <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
+            {getSortedProducts()
+              .filter(product => {
+                const text = filterText.toLowerCase();
+                return (
+                  product.code.toLowerCase().includes(text) ||
+                  product.name.toLowerCase().includes(text)
+                );
+              })
+              .map((product) => (
+                <TableRow key={product.id}>
+                  <TableCell>{product.code}</TableCell>
+                  <TableCell>{product.name}</TableCell>
+                  <TableCell>${Number(product.price).toFixed(2)}</TableCell>
+                  <TableCell>
+                    <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
+                    <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </TableContainer>
