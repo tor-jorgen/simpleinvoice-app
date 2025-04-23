@@ -23,6 +23,7 @@ import Settings from './components/Settings';
 import GenerateInvoice from './components/GenerateInvoice';
 import UserSettings from './components/UserSettings';
 import Login from './components/Login';
+import SidebarMenu from './components/SidebarMenu';
 import { ThemeContextProvider } from './theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
 import './i18n';
@@ -30,7 +31,6 @@ import './App.css';
 import { hasSessionCookie } from './utils/session';
 
 function HomePage() {
-  const navigate = useNavigate();
   const theme = useTheme();
   const { t } = useTranslation();
   
@@ -39,58 +39,7 @@ function HomePage() {
       <Typography variant="h3" gutterBottom>
         {t('appTitle')}
       </Typography>
-      <Box className="button-container" sx={{ display: 'flex', flexDirection: 'column', gap: 3, alignItems: 'stretch', width: '100%', maxWidth: 500, mx: 'auto', my: 5 }}>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/households')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.primary.main }}
-          startIcon={<GroupIcon />}
-        >
-          Register Households
-        </Button>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/products')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.custom.products }}
-          startIcon={<Inventory2Icon />}
-        >
-          {t('buttons.registerProducts')}
-        </Button>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/invoices')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.custom.invoices }}
-          startIcon={<ReceiptIcon />}
-        >
-          {t('buttons.registerInvoices')}
-        </Button>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/generate-invoice')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.custom.invoices }}
-          startIcon={<AddCircleIcon />}
-        >
-          Generate invoices
-        </Button>
-        <Button
-          className="register-button"
-          onClick={() => navigate('/settings')}
-          variant="contained"
-          size="large"
-          sx={{ backgroundColor: theme.palette.primary.main }}
-          startIcon={<SettingsIcon />}
-        >
-          Settings
-        </Button>
-      </Box>
+      {/* Navigation buttons removed, now in SidebarMenu */}
     </Container>
   );
 }
@@ -144,19 +93,24 @@ function AppContent() {
     <Router>
       <CssBaseline />
       <Header isLoggedIn={isLoggedIn} onLogout={() => setIsLoggedIn(false)} />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/households" element={<Households />} />
-        <Route path="/products" element={<Products />} />
-        <Route path="/invoices" element={<Invoices />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/generate-invoice" element={<GenerateInvoice />} />
-        <Route path="/user-settings" element={<UserSettings />} />
-        <Route path="/login" element={<Login onLogin={() => {
-          localStorage.setItem('userLoggedIn', 'true');
-          setIsLoggedIn(true);
-        }} />} />
-      </Routes>
+      <Box sx={{ display: 'flex' }}>
+        <SidebarMenu />
+        <Box sx={{ flex: 1, ml: '220px', minHeight: '100vh', bgcolor: 'background.default' }}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/households" element={<Households />} />
+            <Route path="/products" element={<Products />} />
+            <Route path="/invoices" element={<Invoices />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/generate-invoice" element={<GenerateInvoice />} />
+            <Route path="/user-settings" element={<UserSettings />} />
+            <Route path="/login" element={<Login onLogin={() => {
+              localStorage.setItem('userLoggedIn', 'true');
+              setIsLoggedIn(true);
+            }} />} />
+          </Routes>
+        </Box>
+      </Box>
     </Router>
   );
 }
