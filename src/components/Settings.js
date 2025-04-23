@@ -95,7 +95,7 @@ function Settings() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 600, mx: 'auto', mt: 4 }}>
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
