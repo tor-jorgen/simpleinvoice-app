@@ -21,8 +21,14 @@ import {
 import { Add as AddIcon, Delete as DeleteIcon, ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { addDays, format } from 'date-fns';
+import { red } from '@mui/material/colors';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
+
+// Helper for red dot
+const RedDot = () => (
+  <span style={{ color: red[500], marginLeft: 2, fontWeight: 'bold' }}>*</span>
+);
 
 function GenerateInvoice() {
   const navigate = useNavigate();
@@ -35,68 +41,78 @@ function GenerateInvoice() {
   const [defaultDueDays, setDefaultDueDays] = useState(30);
   const [loading, setLoading] = useState(true);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   // Fetch config, products, households
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
-      // Simulate config fetch from localStorage (as in Settings.js)
-      const lastInv = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
-      const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
-      setLastInvoiceNumber(lastInv);
-      setDefaultDueDays(dueDays);
-      // Fetch products
-      const productRes = await fetch(`${API_BASE_URL}/products`);
-      const productData = await productRes.json();
-      let arr = [];
-      if (productData && Array.isArray(productData.products)) {
-        arr = productData.products;
-      } else if (Array.isArray(productData)) {
-        arr = productData;
+      setLoadError("");
+      try {
+        // Simulate config fetch from localStorage (as in Settings.js)
+        const lastInv = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
+        const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
+        setLastInvoiceNumber(lastInv);
+        setDefaultDueDays(dueDays);
+        // Fetch products
+        const productRes = await fetch(`${API_BASE_URL}/products`);
+        if (!productRes.ok) throw new Error('Failed to fetch products');
+        const productData = await productRes.json();
+        let arr = [];
+        if (productData && Array.isArray(productData.products)) {
+          arr = productData.products;
+        } else if (Array.isArray(productData)) {
+          arr = productData;
+        }
+        setProducts(Array.isArray(arr) ? arr : []);
+        // Fetch households
+        const hhRes = await fetch(`${API_BASE_URL}/households`);
+        if (!hhRes.ok) throw new Error('Failed to fetch households');
+        const hhData = await hhRes.json();
+        let hhArr = [];
+        if (hhData && Array.isArray(hhData.households)) {
+          hhArr = hhData.households.map(hh => ({
+            id: hh.id,
+            name: hh.name,
+            address: hh.address,
+            zipCode: hh.zip_code,
+            city: hh.city,
+            country: hh.country,
+            persons: (hh.persons || []).map(person => ({
+              id: person.id,
+              firstName: person.first_name,
+              lastName: person.last_name,
+              email: person.email_address,
+              phone: person.phone_number,
+            }))
+          }));
+        } else if (Array.isArray(hhData)) {
+          hhArr = hhData.map(hh => ({
+            id: hh.id,
+            name: hh.name,
+            address: hh.address,
+            zipCode: hh.zip_code,
+            city: hh.city,
+            country: hh.country,
+            persons: (hh.persons || []).map(person => ({
+              id: person.id,
+              firstName: person.first_name,
+              lastName: person.last_name,
+              email: person.email_address,
+              phone: person.phone_number,
+            }))
+          }));
+        }
+        setHouseholds(Array.isArray(hhArr) ? hhArr : []);
+        setLoading(false);
+        // Set default due date
+        const today = new Date();
+        setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
+      } catch (err) {
+        setLoading(false);
+        setLoadError('Failed to load data from server. Please check your connection or try again later.');
       }
-      setProducts(Array.isArray(arr) ? arr : []);
-      // Fetch households
-      const hhRes = await fetch(`${API_BASE_URL}/households`);
-      const hhData = await hhRes.json();
-      let hhArr = [];
-      if (hhData && Array.isArray(hhData.households)) {
-        hhArr = hhData.households.map(hh => ({
-          id: hh.id,
-          name: hh.name,
-          address: hh.address,
-          zipCode: hh.zip_code,
-          city: hh.city,
-          country: hh.country,
-          persons: (hh.persons || []).map(person => ({
-            id: person.id,
-            firstName: person.first_name,
-            lastName: person.last_name,
-            email: person.email_address,
-            phone: person.phone_number,
-          }))
-        }));
-      } else if (Array.isArray(hhData)) {
-        hhArr = hhData.map(hh => ({
-          id: hh.id,
-          name: hh.name,
-          address: hh.address,
-          zipCode: hh.zip_code,
-          city: hh.city,
-          country: hh.country,
-          persons: (hh.persons || []).map(person => ({
-            id: person.id,
-            firstName: person.first_name,
-            lastName: person.last_name,
-            email: person.email_address,
-            phone: person.phone_number,
-          }))
-        }));
-      }
-      setHouseholds(Array.isArray(hhArr) ? hhArr : []);
-      setLoading(false);
-      // Set default due date
-      const today = new Date();
-      setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
     }
     fetchData();
   }, []);
@@ -163,6 +179,7 @@ function GenerateInvoice() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setSubmitError("");
     if (!validate()) return;
     // Prepare invoice data for POST
     const invoice = {
@@ -173,27 +190,108 @@ function GenerateInvoice() {
       invoiceLines: invoiceLines.map(({ id, ...rest }) => rest), // hide id, server generates
       households: checkedHouseholds,
     };
-    // POST to backend
-    await fetch(`${API_BASE_URL}/invoices`, {
-      method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-      },
-      body: JSON.stringify(invoice),
-    });
-    // Update lastInvoiceNumber in localStorage
-    localStorage.setItem('lastInvoiceNumber', nextInvoiceNumber.toString());
-    navigate('/invoices');
+    try {
+      // POST to backend
+      const response = await fetch(`${API_BASE_URL}/invoices`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        },
+        body: JSON.stringify(invoice),
+      });
+      if (!response.ok) {
+        let errorText = '';
+        try {
+          errorText = await response.text();
+        } catch (e) {}
+        setSubmitError('Failed to generate invoices. Server unavailable.' + (errorText ? ` (${errorText})` : ''));
+      } else {
+        // Update lastInvoiceNumber in localStorage
+        localStorage.setItem('lastInvoiceNumber', nextInvoiceNumber.toString());
+        navigate('/invoices');
+      }
+    } catch (err) {
+      setSubmitError('Server unavailable. Please try again later.');
+    }
   };
 
   if (loading) return <Typography>Loading...</Typography>;
+
+  // Show all fields but disable them if loading failed, except for the back button
+  if (loadError) return (
+    <Container maxWidth="md" sx={{ mt: 4 }}>
+      <Paper sx={{ p: 4, opacity: 0.5, pointerEvents: 'none' }}>
+        <IconButton onClick={() => window.history.back()} color="inherit" sx={{ pointerEvents: 'auto', opacity: 1 }}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h4" gutterBottom sx={{ pointerEvents: 'auto', opacity: 1 }}>
+          Generate Invoice
+        </Typography>
+        <Typography color="error" sx={{ mb: 2, pointerEvents: 'auto', opacity: 1 }}>
+          Failed to load Generate Invoices. Please try again later.
+        </Typography>
+        <form autoComplete="off">
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Invoice Number" value={nextInvoiceNumber} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Status" value="UNPAID" InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label="Generated Date" value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true, disabled: true }} fullWidth margin="normal" />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField label={<span>Due Date<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} disabled fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} />
+            </Grid>
+          </Grid>
+          <Box mt={3}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+              Invoice Lines
+            </Typography>
+            {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{ id: 'dummy', productId: '', quantity: 1 }]).map((line, idx) => (
+              <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
+                <Grid item sx={{ flex: 2, minWidth: 200 }}>
+                  <FormControl fullWidth disabled>
+                    <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
+                    <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label="Product" inputProps={{ required: false }} disabled>
+                      <MenuItem value=""><em>None</em></MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item sx={{ flex: 1, minWidth: 120 }}>
+                  <TextField label="Quantity" type="number" value={line.quantity} disabled inputProps={{ min: 1, required: false }} fullWidth />
+                </Grid>
+              </Grid>
+            ))}
+          </Box>
+          <Box mt={3}>
+            <Typography variant="h6" sx={{ mb: 2 }}>
+              Households
+            </Typography>
+            <List>
+              <ListItem>
+                <Checkbox disabled />
+                <ListItemText primary="Household" />
+              </ListItem>
+            </List>
+          </Box>
+        </form>
+      </Paper>
+    </Container>
+  );
 
   return (
     <Container maxWidth="md" sx={{ mt: 4 }}>
       <Paper sx={{ p: 4 }}>
         <IconButton onClick={() => navigate('/')}><ArrowBackIcon /></IconButton>
         <Typography variant="h4" gutterBottom>Generate Invoice</Typography>
+        {submitError && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            {submitError}
+          </Typography>
+        )}
         <form onSubmit={e => { e.preventDefault(); handleSubmit(e); }} autoComplete="off">
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6}>
@@ -207,7 +305,7 @@ function GenerateInvoice() {
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
-                label="Due Date"
+                label={<span>Due Date<RedDot /></span>}
                 type="date"
                 value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
                 onChange={e => setDueDate(e.target.value)}
@@ -228,7 +326,7 @@ function GenerateInvoice() {
               <Grid container spacing={2} alignItems="center" key={line.id} sx={{ mb: 2 }}>
                 <Grid item sx={{ flex: 2, minWidth: 200 }}>
                   <FormControl fullWidth error={Boolean(errors[`product-${idx}`])}>
-                    <InputLabel id={`product-label-${line.id}`}>Product</InputLabel>
+                    <InputLabel id={`product-label-${line.id}`}>Product<RedDot /></InputLabel>
                     <Select
                       labelId={`product-label-${line.id}`}
                       value={line.productId || ''}
