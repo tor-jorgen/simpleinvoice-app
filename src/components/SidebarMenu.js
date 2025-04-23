@@ -18,6 +18,7 @@ const menuItems = [
   { text: 'Register Products', icon: <Inventory2Icon />, path: '/products' },
   { text: 'Register Invoices', icon: <ReceiptIcon />, path: '/invoices' },
   { text: 'Generate Invoices', icon: <AddCircleIcon />, path: '/generate-invoice' },
+  { divider: true },
   { text: 'Settings', icon: <SettingsIcon />, path: '/settings' },
   { text: 'Register Users', icon: <SettingsIcon />, path: '/users' },
 ];
@@ -69,12 +70,16 @@ function SidebarMenu() {
       </Box>
       <Divider />
       <List>
-        {menuItems.map((item) => (
-          <ListItem button key={item.text} selected={location.pathname === item.path} onClick={() => navigate(item.path)} sx={{ px: collapsed ? 2 : 3 }}>
-            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>{item.icon}</ListItemIcon>
-            {!collapsed && <ListItemText primary={item.text} />}
-          </ListItem>
-        ))}
+        {menuItems.map((item, idx) =>
+          item.divider ? (
+            <Divider key={idx} sx={{ my: 1 }} />
+          ) : (
+            <ListItem button key={item.text} selected={location.pathname === item.path} onClick={() => navigate(item.path)} sx={{ px: collapsed ? 2 : 3 }}>
+              <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>{item.icon}</ListItemIcon>
+              {!collapsed && <ListItemText primary={item.text} />}
+            </ListItem>
+          )
+        )}
       </List>
     </Drawer>
   );
