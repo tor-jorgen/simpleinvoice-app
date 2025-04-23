@@ -25,13 +25,7 @@ import {
   Switch,
   MenuItem
 } from '@mui/material';
-import { 
-  Edit as EditIcon, 
-  Delete as DeleteIcon, 
-  ArrowBack as ArrowBackIcon,
-  Brightness4,
-  Brightness7 
-} from '@mui/icons-material';
+import { Edit as EditIcon, Delete as DeleteIcon, Brightness4, Brightness7 } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
@@ -260,7 +254,7 @@ function Products() {
       <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
+            {/* Removed ArrowBackIcon */}
           </IconButton>
           <Typography variant="h4" gutterBottom>{editingId !== null ? t('products.edit.title', 'Edit Product') : t('products.register.title', 'Register New Product')}</Typography>
         </Box>

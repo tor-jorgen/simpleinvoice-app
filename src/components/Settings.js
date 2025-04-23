@@ -13,7 +13,6 @@ import {
   InputLabel,
   IconButton,
 } from '@mui/material';
-import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -100,7 +99,6 @@ function Settings() {
       <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
           </IconButton>
           <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
         </Box>

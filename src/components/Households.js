@@ -25,7 +25,7 @@ import {
   Select,
   MenuItem,
 } from '@mui/material';
-import { Add as AddIcon, Remove as RemoveIcon, ArrowBack as ArrowBackIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
+import { Add as AddIcon, Remove as RemoveIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -326,9 +326,6 @@ function Households() {
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
       <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            <ArrowBackIcon />
-          </IconButton>
           <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
         </Box>
         {householdsLoadError && (
