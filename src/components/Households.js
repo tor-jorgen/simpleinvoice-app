@@ -82,6 +82,7 @@ function Households() {
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
   const [householdsLoadError, setHouseholdsLoadError] = useState(false);
   const [registerError, setRegisterError] = useState("");
+  const [filterText, setFilterText] = useState('');
 
   const sortableColumns = [
     { key: 'name', label: 'Name' },
@@ -309,7 +310,7 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
@@ -429,8 +430,28 @@ function Households() {
       {/* Add clear separation between form and households list */}
       <Box sx={{ height: 40 }} />
 
+      {/* FILTER BAR FOR HOUSEHOLDS LIST */}
+      <Box sx={{ mb: 2, mt: 1, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
+        <TextField
+          label="Search by Name, Address, City, or Country"
+          variant="outlined"
+          size="small"
+          value={filterText}
+          onChange={e => setFilterText(e.target.value)}
+          sx={{ minWidth: 380, maxWidth: 500 }}
+        />
+        <Button
+          variant="outlined"
+          size="small"
+          onClick={() => setFilterText('')}
+          sx={{ ml: 1 }}
+        >
+          Clear Filter
+        </Button>
+      </Box>
+      {/* END FILTER BAR */}
       {/* Households List */}
-      <Paper sx={{ p: 3, opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+      <Paper sx={{ p: 3, maxWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
         <Typography variant="h6" gutterBottom>Registered Households</Typography>
         <Table>
           <TableHead>
@@ -452,24 +473,34 @@ function Households() {
             </TableRow>
           </TableHead>
           <TableBody>
-            {getSortedHouseholds().map(hh => (
-              <TableRow key={hh.id} selected={editingId === hh.id}>
-                <TableCell>{hh.name}</TableCell>
-                <TableCell>{hh.address}</TableCell>
-                <TableCell>{hh.zipCode}</TableCell>
-                <TableCell>{hh.city}</TableCell>
-                <TableCell>{hh.country}</TableCell>
-                <TableCell>
-                  {hh.persons.map((p, i) => (
-                    <div key={p.id}>{p.firstName} {p.lastName}</div>
-                  ))}
-                </TableCell>
-                <TableCell align="center">
-                  <IconButton onClick={() => handleEdit(hh)} color="primary"><EditIcon /></IconButton>
-                  <IconButton onClick={() => handleDelete(hh.id)} color="error"><DeleteIcon /></IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
+            {getSortedHouseholds()
+              .filter(hh => {
+                const text = filterText.toLowerCase();
+                return (
+                  hh.name.toLowerCase().includes(text) ||
+                  hh.address.toLowerCase().includes(text) ||
+                  hh.city.toLowerCase().includes(text) ||
+                  hh.country.toLowerCase().includes(text)
+                );
+              })
+              .map(hh => (
+                <TableRow key={hh.id} selected={editingId === hh.id}>
+                  <TableCell>{hh.name}</TableCell>
+                  <TableCell>{hh.address}</TableCell>
+                  <TableCell>{hh.zipCode}</TableCell>
+                  <TableCell>{hh.city}</TableCell>
+                  <TableCell>{hh.country}</TableCell>
+                  <TableCell>
+                    {hh.persons.map((p, i) => (
+                      <div key={p.id}>{p.firstName} {p.lastName}</div>
+                    ))}
+                  </TableCell>
+                  <TableCell align="center">
+                    <IconButton onClick={() => handleEdit(hh)} color="primary"><EditIcon /></IconButton>
+                    <IconButton onClick={() => handleDelete(hh.id)} color="error"><DeleteIcon /></IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
           </TableBody>
         </Table>
       </Paper>

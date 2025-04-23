@@ -477,6 +477,22 @@ function Invoices() {
     return 0;
   });
 
+  // --- FILTER STATE ---
+  const [filterText, setFilterText] = useState('');
+  const [filterStatus, setFilterStatus] = useState('');
+  // Year filter for Due Date
+  const allYears = Array.from(new Set(sortedInvoices.map(inv => new Date(inv.dueDate).getFullYear()))).sort((a, b) => b - a);
+  const [filterYear, setFilterYear] = useState('');
+
+  const filteredInvoices = sortedInvoices.filter(inv => {
+    const invoiceNoMatch = inv.invoiceNo.toLowerCase().includes(filterText.toLowerCase());
+    const householdName = getHouseholdName(inv.householdId);
+    const householdMatch = householdName.toLowerCase().includes(filterText.toLowerCase());
+    const statusMatch = filterStatus ? inv.status === filterStatus : true;
+    const yearMatch = filterYear ? new Date(inv.dueDate).getFullYear().toString() === filterYear : true;
+    return (invoiceNoMatch || householdMatch) && statusMatch && yearMatch;
+  });
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -706,6 +722,57 @@ function Invoices() {
           </form>
         </Paper>
 
+        {/* FILTER BAR */}
+        <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+          <TextField
+            label="Search by Invoice No or Household"
+            variant="outlined"
+            size="small"
+            value={filterText}
+            onChange={e => setFilterText(e.target.value)}
+            sx={{ minWidth: 380, maxWidth: 500 }}
+          />
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Status</InputLabel>
+            <Select
+              value={filterStatus}
+              label="Status"
+              onChange={e => setFilterStatus(e.target.value)}
+            >
+              <MenuItem value="">All</MenuItem>
+              <MenuItem value="UNPAID">UNPAID</MenuItem>
+              <MenuItem value="PAID">PAID</MenuItem>
+              <MenuItem value="REPLACED">REPLACED</MenuItem>
+              <MenuItem value="CANCELLED">CANCELLED</MenuItem>
+            </Select>
+          </FormControl>
+          <FormControl size="small" sx={{ minWidth: 120 }}>
+            <InputLabel>Due Year</InputLabel>
+            <Select
+              value={filterYear}
+              label="Due Year"
+              onChange={e => setFilterYear(e.target.value)}
+            >
+              <MenuItem value="">All</MenuItem>
+              {allYears.map(year => (
+                <MenuItem key={year} value={year.toString()}>{year}</MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <Button
+            variant="outlined"
+            size="small"
+            onClick={() => {
+              setFilterText('');
+              setFilterStatus('');
+              setFilterYear('');
+            }}
+            sx={{ ml: 1 }}
+          >
+            Clear Filters
+          </Button>
+        </Box>
+        {/* END FILTER BAR */}
         <TableContainer component={Paper}>
           <Table>
             <TableHead>
@@ -735,7 +802,7 @@ function Invoices() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {sortedInvoices.map((invoice) => (
+              {filteredInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
                   <TableCell align="right">{invoice.invoiceNo}</TableCell>
                   <TableCell>{getHouseholdName(invoice.householdId)}</TableCell>
