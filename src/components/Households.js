@@ -440,9 +440,26 @@ function Households() {
           >
             ADD PERSON
           </Button>
+          <Button
+            variant="outlined"
+            color="secondary"
+            sx={{ ml: 2, mb: 2 }}
+            onClick={() => setFormData(prev => ({ ...prev, persons: prev.persons.map((p, i) => i === prev.persons.length - 1 ? initialPerson() : p) }))}
+            disabled={formData.persons.length === 0}
+          >
+            CLEAR
+          </Button>
           <Box sx={{ mt: 4 }}>
             <Button type="submit" variant="contained">
               {editingId ? 'Update Household' : 'Register Household'}
+            </Button>
+            <Button
+              variant="outlined"
+              color="secondary"
+              sx={{ ml: 2 }}
+              onClick={() => setFormData(initialHousehold)}
+            >
+              CLEAR
             </Button>
             {editingId && (
               <Button sx={{ ml: 2 }} onClick={() => { setEditingId(null); setFormData(initialHousehold); }}>Cancel</Button>
