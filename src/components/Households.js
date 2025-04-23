@@ -81,6 +81,7 @@ function Households() {
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
   const [householdsLoadError, setHouseholdsLoadError] = useState(false);
+  const [registerError, setRegisterError] = useState("");
 
   const sortableColumns = [
     { key: 'name', label: 'Name' },
@@ -127,9 +128,11 @@ function Households() {
         }
         setHouseholds(arr);
         localStorage.setItem('households', JSON.stringify(arr));
+        setHouseholdsLoadError(false);
       })
       .catch(() => {
         setHouseholds([]);
+        setHouseholdsLoadError(true);
       });
   }, []);
 
@@ -175,6 +178,7 @@ function Households() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setRegisterError("");
     if (!validate()) return;
 
     const payload = {
@@ -221,6 +225,7 @@ function Households() {
       if (!response.ok) {
         const errorText = await response.text();
         console.error('Household API error:', response.status, response.statusText, errorText);
+        setRegisterError(editingId ? 'Failed to update household. Server unavailable.' : 'Failed to register household. Server unavailable.');
         throw new Error(editingId ? 'Failed to update household' : 'Failed to register household');
       }
 
@@ -253,10 +258,9 @@ function Households() {
         setHouseholds([...households, transformedHousehold]);
         setFormData(initialHousehold); // Clear form after registering
       }
-      
       setErrors({});
     } catch (err) {
-      alert(err.message || 'Error processing household');
+      if (!registerError) setRegisterError('Server unavailable. Please try again later.');
     }
   };
 
@@ -319,6 +323,11 @@ function Households() {
           </Typography>
         )}
         <Typography variant="h5" gutterBottom>{editingId ? 'Edit Household' : 'Household Details'}</Typography>
+        {registerError && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            {registerError}
+          </Typography>
+        )}
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
