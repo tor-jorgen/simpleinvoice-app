@@ -40,6 +40,7 @@ const initialFormState = {
   code: '',
   name: '',
   price: '',
+  quantity: 1,
   inactive: false,
 };
 
@@ -99,7 +100,7 @@ function Products() {
       })
       .then(data => {
         if (Array.isArray(data.products)) {
-          setProducts(data.products.map(p => ({ ...p, inactive: !!p.inactive })));
+          setProducts(data.products.map(p => ({ ...p, inactive: !!p.inactive, quantity: p.quantity !== undefined ? p.quantity : 1 })));
           setProductsLoadError(false);
         } else {
           setProducts([]);
@@ -130,6 +131,10 @@ function Products() {
         ...prev,
         [name]: formattedValue
       }));
+    } else if (name === 'quantity') {
+      let val = value.replace(/[^0-9]/g, '');
+      if (val === '' || parseInt(val, 10) < 1) val = '1';
+      setFormData(prev => ({ ...prev, quantity: val }));
     } else {
       setFormData(prev => ({
         ...prev,
@@ -143,6 +148,7 @@ function Products() {
     if (!formData.code) newErrors.code = 'Required';
     if (!formData.name) newErrors.name = 'Required';
     if (!formData.price) newErrors.price = 'Required';
+    if (!formData.quantity) newErrors.quantity = 'Required';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -154,6 +160,7 @@ function Products() {
       code: formData.code,
       name: formData.name,
       price: parseFloat(formData.price),
+      quantity: parseInt(formData.quantity, 10) || 1,
       currency: 'EUR',
       inactive: !!formData.inactive,
     };
@@ -178,6 +185,7 @@ function Products() {
             code: saved.code,
             name: saved.name,
             price: saved.price.toString(),
+            quantity: saved.quantity !== undefined ? saved.quantity : 1,
             inactive: !!saved.inactive,
           } : product
         ));
@@ -199,6 +207,7 @@ function Products() {
           code: saved.code,
           name: saved.name,
           price: saved.price.toString(),
+          quantity: saved.quantity !== undefined ? saved.quantity : 1,
           inactive: !!saved.inactive,
         }]);
       }
@@ -210,7 +219,7 @@ function Products() {
   };
 
   const handleEdit = (product) => {
-    setFormData({ ...product, price: product.price.toString(), inactive: !!product.inactive });
+    setFormData({ ...product, price: product.price.toString(), quantity: product.quantity !== undefined ? product.quantity : 1, inactive: !!product.inactive });
     setEditingId(product.id);
   };
 
@@ -273,21 +282,35 @@ function Products() {
               error={!!errors.name}
               helperText={!!errors.name ? 'Required' : ''}
             />
+            <TextField
+              name="price"
+              label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
+              value={formData.price}
+              onChange={handleInputChange}
+              type="text"
+              inputProps={{
+                inputMode: 'decimal',
+                pattern: '[0-9]*\\.?[0-9]*'
+              }}
+              fullWidth
+              error={!!errors.price}
+              helperText={!!errors.price ? 'Required' : ''}
+              sx={{ flex: 1 }}
+            />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <TextField
-                name="price"
-                label={<span>Price<span style={{ color: '#d32f2f' }}> *</span></span>}
-                value={formData.price}
-                onChange={handleInputChange}
-                type="text"
-                inputProps={{
-                  inputMode: 'decimal',
-                  pattern: '[0-9]*\\.?[0-9]*'
+                name="quantity"
+                label={<span>Quantity<span style={{ color: '#d32f2f' }}> *</span></span>}
+                value={formData.quantity}
+                onChange={e => {
+                  let val = e.target.value.replace(/[^0-9]/g, '');
+                  if (val === '' || parseInt(val, 10) < 1) val = '1';
+                  setFormData(prev => ({ ...prev, quantity: val }));
                 }}
-                fullWidth
-                error={!!errors.price}
-                helperText={!!errors.price ? 'Required' : ''}
-                sx={{ flex: 1 }}
+                type="number"
+                inputProps={{ min: 1, maxLength: 5 }}
+                fullWidth={false}
+                sx={{ width: 160 }}
               />
               <FormControlLabel
                 control={
@@ -369,6 +392,7 @@ function Products() {
                   {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
                 </TableCell>
               ))}
+              <TableCell>Quantity</TableCell>
               <TableCell>Inactive</TableCell>
               <TableCell>Actions</TableCell>
             </TableRow>
@@ -389,6 +413,7 @@ function Products() {
                   <TableCell>{product.code}</TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
+                  <TableCell>{product.quantity}</TableCell>
                   <TableCell>{product.inactive ? 'Yes' : 'No'}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
