@@ -15,6 +15,7 @@ import {
   CircularProgress,
   Alert,
   Button,
+  IconButton,
   FormControl,
   InputLabel,
   Select,
@@ -22,6 +23,7 @@ import {
 } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { Edit as EditIcon } from '@mui/icons-material';
 
 function descendingComparator(a, b, orderBy) {
   if (b[orderBy] < a[orderBy]) {
@@ -56,7 +58,7 @@ const columns = [
   { id: 'due_date', label: 'open_invoices.table.due_date', default: 'Due Date' },
   { id: 'total_price', label: 'open_invoices.table.amount', default: 'Amount' },
   { id: 'status', label: 'open_invoices.table.status', default: 'Status' },
-  { id: 'open_invoice', label: 'open_invoices.table.open_invoice', default: 'Open Invoice' }
+  { id: 'actions', label: 'open_invoices.table.actions', default: 'Actions' }
 ];
 
 export default function OpenInvoices() {
@@ -182,7 +184,9 @@ export default function OpenInvoices() {
                       <TableCell>{typeof inv.total_price === 'number' ? inv.total_price.toLocaleString(i18n.language, { style: 'currency', currency: inv.currency || 'EUR' }) : ''}</TableCell>
                       <TableCell>{typeof inv.status === 'string' ? t(`invoice.status.${inv.status.toLowerCase()}`, inv.status) : ''}</TableCell>
                       <TableCell>
-                        <Button variant="contained" size="small" onClick={() => navigate(`/invoices/${inv.id}`)}>{t('open_invoices.open_invoice', 'Open')}</Button>
+                        <IconButton aria-label={t('open_invoices.edit_invoice', 'Edit')} onClick={() => navigate(`/invoices/${inv.id}`)} size="small">
+                          <EditIcon fontSize="small" />
+                        </IconButton>
                       </TableCell>
                     </TableRow>
                   ))}
