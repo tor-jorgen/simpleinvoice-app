@@ -96,17 +96,23 @@ function Settings() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      <Box sx={{ maxWidth: 800, mx: 'auto', mt: 4, mb: 2 }}>
+        <Paper sx={{ p: 3 }}>
+          <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
+          {!isServerSettings && (
+              <Typography color="error" sx={{ mb: 2 }}>
+                {t('settings.warning', 'Warning: Settings could not be loaded from the server.')}
+              </Typography>
+          )}
+        </Paper>
+      </Box>
+
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
           </IconButton>
           <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
         </Box>
-        {!isServerSettings && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {t('settings.warning', 'Warning: Settings could not be loaded from the server. Using default values.')}
-          </Typography>
-        )}
         {/* Hidden ID field */}
         <input type="hidden" value={settings.id} />
         <Box sx={{ mb: 4 }}>
