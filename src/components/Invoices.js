@@ -548,7 +548,7 @@ function Invoices() {
           </Box>
           {invoicesLoadError && (
             <Typography color="error" sx={{ mb: 2 }}>
-              Failed to load invoices. Please try again later.
+              {t('invoices.load_error', 'Failed to load invoices. Please try again later.')}
             </Typography>
           )}
           <Typography variant="h5" gutterBottom>
@@ -569,7 +569,7 @@ function Invoices() {
                 />
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId}>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId} disabled={invoicesLoadError}>
                   <InputLabel><span>{t('invoices.form.household')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
                   <Select
                     name="householdId"
@@ -588,7 +588,7 @@ function Invoices() {
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
-                <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }} error={!!errors.status}>
+                <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }} error={!!errors.status} disabled={invoicesLoadError}>
                   <InputLabel><span>{t('invoices.form.status')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
                   <Select
                     name="status"
@@ -635,7 +635,8 @@ function Invoices() {
                     fullWidth: true,
                     margin: 'normal',
                     error: !!errors.dueDate,
-                    helperText: !!errors.dueDate ? t('invoices.form.required') : ''
+                    helperText: !!errors.dueDate ? t('invoices.form.required') : '',
+                    disabled: invoicesLoadError
                   }}}
                 />
               </Grid>
@@ -657,6 +658,7 @@ function Invoices() {
                   color="primary"
                   onClick={addProductLine}
                   sx={{ mb: 2 }}
+                  disabled={invoicesLoadError}
                 >
                   {t('invoices.form.add_product')}
                 </Button>
@@ -665,6 +667,7 @@ function Invoices() {
                   color="secondary"
                   sx={{ mb: 2 }}
                   onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                  disabled={invoicesLoadError}
                 >
                   {t('invoices.form.clear')}
                 </Button>
@@ -675,8 +678,8 @@ function Invoices() {
                   const selectedProduct = products.find(p => p.id === product.productId);
                   const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
                   return (
-                    <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center' }}>
-                      <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]}> 
+                    <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
+                      <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]} disabled={invoicesLoadError}>
                         <InputLabel>{t('products.form.name')}<span style={{ color: '#d32f2f' }}> *</span></InputLabel>
                         <Select
                           value={product.productId}
@@ -700,6 +703,7 @@ function Invoices() {
                         sx={{ width: 100 }}
                         error={!!errors[`product-${index}-quantity`]}
                         helperText={!!errors[`product-${index}-quantity`] ? t('invoices.form.required') : ''}
+                        disabled={invoicesLoadError}
                       />
                       <TextField
                         label={t('invoices.form.total_price', 'Total Price')}
@@ -711,6 +715,7 @@ function Invoices() {
                         onClick={() => removeProductLine(index)}
                         color="error"
                         sx={{ ml: 1 }}
+                        disabled={invoicesLoadError}
                       >
                         <DeleteIcon />
                       </IconButton>
@@ -724,6 +729,7 @@ function Invoices() {
                     color="primary"
                     onClick={addProductLine}
                     sx={{ mb: 2 }}
+                    disabled={invoicesLoadError}
                   >
                     {t('invoices.form.add_product')}
                   </Button>
@@ -732,6 +738,7 @@ function Invoices() {
                     color="secondary"
                     sx={{ mb: 2 }}
                     onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                    disabled={invoicesLoadError}
                   >
                     {t('invoices.form.clear')}
                   </Button>
@@ -761,6 +768,7 @@ function Invoices() {
                 type="submit"
                 variant="contained"
                 sx={{ backgroundColor: theme.palette.custom.invoices }}
+                disabled={invoicesLoadError}
               >
                 {editingId !== null ? t('invoices.edit_invoice') : t('invoices.add_invoice')}
               </Button>
@@ -769,6 +777,7 @@ function Invoices() {
                 color="secondary"
                 sx={{ ml: 2 }}
                 onClick={() => { resetForm(); setEditingId(null); setErrors({}); }}
+                disabled={invoicesLoadError}
               >
                 {t('invoices.form.clear')}
               </Button>
@@ -779,6 +788,7 @@ function Invoices() {
                     setEditingId(null);
                     resetForm();
                   }}
+                  disabled={invoicesLoadError}
                 >
                   {t('buttons.cancel')}
                 </Button>
@@ -788,7 +798,7 @@ function Invoices() {
         </Paper>
 
         {/* FILTER BAR */}
-        <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+        <Box sx={{ mb: 2, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
           <TextField
             label={t('invoices.filter.search')}
             variant="outlined"
@@ -796,8 +806,9 @@ function Invoices() {
             value={filterText}
             onChange={e => setFilterText(e.target.value)}
             sx={{ minWidth: 380, maxWidth: 500 }}
+            disabled={invoicesLoadError}
           />
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+          <FormControl size="small" sx={{ minWidth: 120 }} disabled={invoicesLoadError}>
             <InputLabel>{t('invoices.filter.status')}</InputLabel>
             <Select
               value={filterStatus}
@@ -812,7 +823,7 @@ function Invoices() {
               <MenuItem value="CANCELLED">{t('invoice.status.cancelled', 'Cancelled')}</MenuItem>
             </Select>
           </FormControl>
-          <FormControl size="small" sx={{ minWidth: 120 }}>
+          <FormControl size="small" sx={{ minWidth: 120 }} disabled={invoicesLoadError}>
             <InputLabel>{t('invoices.filter.year')}</InputLabel>
             <Select
               value={filterYear}
@@ -834,6 +845,7 @@ function Invoices() {
               setFilterYear('');
             }}
             sx={{ ml: 1 }}
+            disabled={invoicesLoadError}
           >
             {t('invoices.filter.clear')}
           </Button>
