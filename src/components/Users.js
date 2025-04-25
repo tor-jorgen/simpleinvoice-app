@@ -48,12 +48,14 @@ function Users() {
   const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
   const [sortConfig, setSortConfig] = useState({ key: 'principal_id', direction: 'asc' });
   const [filterText, setFilterText] = useState('');
+  const [serverUnavailable, setServerUnavailable] = useState(false);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/users`)
       .then(async res => {
         if (!res.ok) {
           setUsers([]);
+          setServerUnavailable(true);
           return;
         }
         const text = await res.text();
@@ -66,11 +68,16 @@ function Users() {
           } else {
             setUsers([]);
           }
+          setServerUnavailable(false);
         } catch (e) {
           setUsers([]);
+          setServerUnavailable(true);
         }
       })
-      .catch(() => setUsers([]));
+      .catch(() => {
+        setUsers([]);
+        setServerUnavailable(true);
+      });
   }, []);
 
   const handleInputChange = (e) => {
@@ -203,8 +210,17 @@ function Users() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+      {/* Header and error message are always fully enabled */}
       <Paper sx={{ p: 2, mb: 2 }}>
         <Typography variant="h6" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
+        {serverUnavailable && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            {t('users.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
+          </Typography>
+        )}
+      </Paper>
+      {/* The rest of the page is disabled if server is unavailable */}
+      <Paper sx={{ p: 2, mb: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
@@ -214,9 +230,9 @@ function Users() {
               onChange={handleInputChange}
               fullWidth
               margin="normal"
-              disabled={editingId !== null}
+              disabled={editingId !== null || serverUnavailable}
             />
-            <FormControl fullWidth margin="normal">
+            <FormControl fullWidth margin="normal" disabled={serverUnavailable}>
               <InputLabel>{t('users.form.login_provider', 'Login Provider')}</InputLabel>
               <Select
                 name="login_provider"
@@ -237,6 +253,7 @@ function Users() {
               margin="normal"
               error={!!errors.first_name}
               helperText={!!errors.first_name ? t('users.form.required', 'Required') : ''}
+              disabled={serverUnavailable}
             />
             <TextField
               name="last_name"
@@ -247,6 +264,7 @@ function Users() {
               margin="normal"
               error={!!errors.last_name}
               helperText={!!errors.last_name ? t('users.form.required', 'Required') : ''}
+              disabled={serverUnavailable}
             />
             <TextField
               name="email_address"
@@ -257,8 +275,9 @@ function Users() {
               margin="normal"
               error={!!errors.email_address}
               helperText={!!errors.email_address ? t('users.form.required', 'Required') : ''}
+              disabled={serverUnavailable}
             />
-            <FormControl fullWidth margin="normal">
+            <FormControl fullWidth margin="normal" disabled={serverUnavailable}>
               <InputLabel>{t('users.form.scopes', 'Scopes')}</InputLabel>
               <Select
                 multiple
@@ -280,7 +299,7 @@ function Users() {
             </FormControl>
           </Box>
           <Box sx={{ mt: 2 }}>
-            <Button type="submit" variant="contained" sx={{ mr: 2 }}>
+            <Button type="submit" variant="contained" sx={{ mr: 2 }} disabled={serverUnavailable}>
               {editingId !== null ? t('users.form.update', 'Update User') : t('users.form.add', 'Add User')}
             </Button>
             <Button
@@ -288,17 +307,18 @@ function Users() {
               color="secondary"
               sx={{ mr: 2 }}
               onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); setDialogOpen(false); }}
+              disabled={serverUnavailable}
             >
               {t('users.form.clear', 'CLEAR')}
             </Button>
             {editingId !== null && (
-              <Button sx={{ mr: 2 }} onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); setDialogOpen(false); }}>{t('users.form.cancel', 'Cancel')}</Button>
+              <Button sx={{ mr: 2 }} onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); setDialogOpen(false); }} disabled={serverUnavailable}>{t('users.form.cancel', 'Cancel')}</Button>
             )}
           </Box>
         </form>
       </Paper>
       {/* Filter section styled like Register Household, but separate from registration form */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, mt: 2 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, mt: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
         <TextField
           label={t('users.filter.label', 'Filter by: Principal ID, Login Provider, First Name, Last Name, Email Address, Scopes')}
           value={filterText}
@@ -306,17 +326,19 @@ function Users() {
           size="small"
           sx={{ minWidth: 380, maxWidth: 500 }}
           fullWidth={false}
+          disabled={serverUnavailable}
         />
         <Button
           variant="outlined"
           size="small"
           onClick={() => setFilterText('')}
           sx={{ height: 40 }}
+          disabled={serverUnavailable}
         >
           {t('users.filter.clear', 'Clear')}
         </Button>
       </Box>
-      <Paper sx={{ p: 2 }}>
+      <Paper sx={{ p: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
         <Typography variant="h6" gutterBottom>{t('users.list.title', 'User List')}</Typography>
         <TableContainer>
           <Table>
@@ -331,7 +353,7 @@ function Users() {
             </TableHead>
             <TableBody>
               {getFilteredUsers().map(user => (
-                <TableRow key={user.principal_id}>
+                <TableRow key={user.principal_id} style={{ pointerEvents: serverUnavailable ? 'none' : 'auto', opacity: serverUnavailable ? 0.5 : 1 }}>
                   <TableCell>{user.principal_id}</TableCell>
                   <TableCell>{user.login_provider}</TableCell>
                   <TableCell>{user.first_name}</TableCell>
@@ -339,8 +361,8 @@ function Users() {
                   <TableCell>{user.email_address}</TableCell>
                   <TableCell>{Array.isArray(user.scopes) ? user.scopes.join(', ') : ''}</TableCell>
                   <TableCell>
-                    <IconButton onClick={() => handleEdit(user)}><EditIcon /></IconButton>
-                    <IconButton onClick={() => openDeleteDialog(user.principal_id)}><DeleteIcon /></IconButton>
+                    <IconButton onClick={() => handleEdit(user)} disabled={serverUnavailable}><EditIcon /></IconButton>
+                    <IconButton onClick={() => openDeleteDialog(user.principal_id)} disabled={serverUnavailable}><DeleteIcon /></IconButton>
                   </TableCell>
                 </TableRow>
               ))}
