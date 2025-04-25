@@ -258,6 +258,11 @@ function Products() {
           </IconButton>
           <Typography variant="h4" gutterBottom>{editingId !== null ? t('products.edit.title', 'Edit Product') : t('products.register.title', 'Register New Product')}</Typography>
         </Box>
+        {productsLoadError && (
+          <Typography color="error" sx={{ mb: 2 }}>
+            {t('products.load_error', 'Failed to load products. Please try again later.')}
+          </Typography>
+        )}
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
@@ -268,6 +273,7 @@ function Products() {
               fullWidth
               error={!!errors.code}
               helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
+              disabled={productsLoadError}
             />
             <TextField
               name="name"
@@ -277,6 +283,7 @@ function Products() {
               fullWidth
               error={!!errors.name}
               helperText={!!errors.name ? t('products.form.required', 'Required') : ''}
+              disabled={productsLoadError}
             />
             <TextField
               name="price"
@@ -292,6 +299,7 @@ function Products() {
               error={!!errors.price}
               helperText={!!errors.price ? t('products.form.required', 'Required') : ''}
               sx={{ flex: 1 }}
+              disabled={productsLoadError}
             />
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <TextField
@@ -307,6 +315,7 @@ function Products() {
                 inputProps={{ min: 1, maxLength: 5 }}
                 fullWidth={false}
                 sx={{ width: 160 }}
+                disabled={productsLoadError}
               />
               <FormControlLabel
                 control={
@@ -314,6 +323,7 @@ function Products() {
                     checked={!!formData.inactive}
                     onChange={e => setFormData(prev => ({ ...prev, inactive: e.target.checked }))}
                     color="primary"
+                    disabled={productsLoadError}
                   />
                 }
                 label={t('products.form.inactive', 'Inactive')}
@@ -328,6 +338,7 @@ function Products() {
               color="primary"
               type="submit"
               sx={{ mr: 2 }}
+              disabled={productsLoadError}
             >
               {editingId !== null ? t('products.form.update', 'Update Product') : t('products.form.add', 'Add Product')}
             </Button>
@@ -335,6 +346,7 @@ function Products() {
               variant="outlined"
               color="secondary"
               onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); }}
+              disabled={productsLoadError}
             >
               {t('products.form.clear', 'CLEAR')}
             </Button>
@@ -345,6 +357,7 @@ function Products() {
                   setEditingId(null);
                   setFormData(initialFormState);
                 }}
+                disabled={productsLoadError}
               >
                 {t('products.form.cancel', 'Cancel')}
               </Button>
@@ -354,7 +367,7 @@ function Products() {
       </Paper>
 
       {/* FILTER BAR FOR PRODUCTS LIST */}
-      <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto' }}>
+      <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto', opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
         <TextField
           label={t('products.filter.search', 'Search by Code or Name')}
           variant="outlined"
@@ -362,8 +375,9 @@ function Products() {
           value={filterText}
           onChange={e => setFilterText(e.target.value)}
           sx={{ minWidth: 380, maxWidth: 500 }}
+          disabled={productsLoadError}
         />
-        <FormControl size="small" sx={{ minWidth: 120 }}>
+        <FormControl size="small" sx={{ minWidth: 120 }} disabled={productsLoadError}>
           <InputLabel>{t('products.filter.inactive', 'Inactive')}</InputLabel>
           <Select
             value={filterInactive}
@@ -380,12 +394,13 @@ function Products() {
           size="small"
           onClick={() => { setFilterText(''); setFilterInactive(''); }}
           sx={{ ml: 1 }}
+          disabled={productsLoadError}
         >
           {t('products.filter.clear', 'Clear Filter')}
         </Button>
       </Box>
       {/* END FILTER BAR */}
-      <TableContainer component={Paper} sx={{ mt: 2, maxWidth: 1000, mx: 'auto' }}>
+      <TableContainer component={Paper} sx={{ mt: 2, maxWidth: 1000, mx: 'auto', opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
         <Table>
           <TableHead>
             <TableRow>
@@ -393,7 +408,7 @@ function Products() {
                 <TableCell
                   key={col.key}
                   onClick={() => handleSort(col.key)}
-                  sx={{ cursor: 'pointer', fontWeight: 'bold' }}
+                  sx={{ cursor: productsLoadError ? 'not-allowed' : 'pointer', fontWeight: 'bold' }}
                 >
                   {col.label}
                   {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
@@ -416,15 +431,15 @@ function Products() {
                 return matchesText && matchesInactive;
               })
               .map((product) => (
-                <TableRow key={product.id}>
+                <TableRow key={product.id} style={{ pointerEvents: productsLoadError ? 'none' : 'auto', opacity: productsLoadError ? 0.5 : 1 }}>
                   <TableCell>{product.code}</TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                   <TableCell>{product.quantity}</TableCell>
                   <TableCell>{product.inactive ? t('products.table.yes', 'Yes') : t('products.table.no', 'No')}</TableCell>
                   <TableCell>
-                    <IconButton onClick={() => handleEdit(product)}><EditIcon /></IconButton>
-                    <IconButton onClick={() => openDeleteDialog(product.id)}><DeleteIcon /></IconButton>
+                    <IconButton onClick={() => handleEdit(product)} disabled={productsLoadError}><EditIcon /></IconButton>
+                    <IconButton onClick={() => openDeleteDialog(product.id)} disabled={productsLoadError}><DeleteIcon /></IconButton>
                   </TableCell>
                 </TableRow>
               ))}
@@ -436,16 +451,15 @@ function Products() {
         <DialogTitle>{t('products.delete.title', 'Confirm Delete')}</DialogTitle>
         <DialogContent>{t('products.delete.message', 'Are you sure you want to delete this product?')}</DialogContent>
         <DialogActions>
-          <Button onClick={closeDeleteDialog} color="primary">
+          <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
             {t('products.delete.cancel', 'Cancel')}
           </Button>
-          <Button onClick={handleDelete} color="error" variant="contained">
+          <Button onClick={handleDelete} color="error" variant="contained" disabled={productsLoadError}>
             {t('products.delete.delete', 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
 
-      {/* ERROR DIALOG COMPONENT */}
       <Dialog open={errorDialog.open} onClose={() => setErrorDialog({ open: false, message: '' })}>
         <DialogTitle>{t('products.error.title', 'Error')}</DialogTitle>
         <DialogContent>{errorDialog.message}</DialogContent>
