@@ -40,6 +40,7 @@ import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
+import SearchableSelect from './SearchableSelect';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -244,6 +245,10 @@ function Invoices() {
       ...prev,
       products: newProducts
     }));
+  };
+
+  const handleProductChange = (idx, val) => {
+    handleProductLineChange(idx, 'productId', val);
   };
 
   const addProductLine = () => {
@@ -571,20 +576,16 @@ function Invoices() {
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId} disabled={invoicesLoadError}>
                   <InputLabel><span>{t('invoices.form.household')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
-                  <Select
-                    name="householdId"
+                  <SearchableSelect
+                    options={households.map(h => ({ label: h.name, value: h.id }))}
                     value={formData.householdId}
-                    onChange={handleInputChange}
+                    onChange={val => handleInputChange({ target: { name: 'householdId', value: val } })}
                     label={t('invoices.form.household')}
-                    sx={{ '& .MuiSelect-select': { minWidth: '300px', whiteSpace: 'normal' } }}
-                  >
-                    {households.map((household) => (
-                      <MenuItem key={household.id} value={household.id}>
-                        {household.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                  {!!errors.householdId && <Typography variant="caption" sx={{ color: '#d32f2f' }}>{t('invoices.form.required')}</Typography>}
+                    disabled={invoicesLoadError}
+                    error={!!errors.householdId}
+                    helperText={errors.householdId}
+                    name="householdId"
+                  />
                 </FormControl>
               </Grid>
               <Grid item xs={12} md={6}>
@@ -681,18 +682,16 @@ function Invoices() {
                     <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
                       <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]} disabled={invoicesLoadError}>
                         <InputLabel>{t('products.form.name')}<span style={{ color: '#d32f2f' }}> *</span></InputLabel>
-                        <Select
+                        <SearchableSelect
+                          options={products.map(p => ({ label: p.name, value: p.id }))}
                           value={product.productId}
-                          onChange={(e) => handleProductLineChange(index, 'productId', e.target.value)}
+                          onChange={val => handleProductChange(index, val)}
                           label={t('products.form.name')}
-                        >
-                          {products.map((p) => (
-                            <MenuItem key={p.id} value={p.id}>
-                              {p.name} ({t('currency.symbol')}{Number(p.price).toFixed(2)})
-                            </MenuItem>
-                          ))}
-                        </Select>
-                        {!!errors[`product-${index}-productId`] && <Typography variant="caption" sx={{ color: '#d32f2f' }}>{t('invoices.form.required')}</Typography>}
+                          disabled={invoicesLoadError}
+                          error={!!errors[`product-${index}-productId`]}
+                          helperText={errors[`product-${index}-productId`]}
+                          name={`product-${index}-productId`}
+                        />
                       </FormControl>
                       <TextField
                         name="quantity"
