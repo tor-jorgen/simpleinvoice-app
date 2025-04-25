@@ -72,6 +72,7 @@ export default function OpenInvoices() {
   const [dueYear, setDueYear] = useState('');
   const [order, setOrder] = useState('asc');
   const [orderBy, setOrderBy] = useState('invoice_number');
+  const [serverUnavailable, setServerUnavailable] = useState(false);
 
   const fetchInvoices = useCallback(() => {
     setLoading(true);
@@ -83,10 +84,12 @@ export default function OpenInvoices() {
       .then(data => {
         setInvoices(Array.isArray(data.invoices) ? data.invoices : []);
         setError('');
+        setServerUnavailable(false);
       })
       .catch(err => {
         setError(t('open_invoices.error', 'Failed to fetch open invoices'));
         setInvoices([]);
+        setServerUnavailable(true);
       })
       .finally(() => setLoading(false));
   }, [t]);
@@ -128,18 +131,24 @@ export default function OpenInvoices() {
       <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
+          {serverUnavailable && (
+            <Typography color="error" sx={{ mb: 2 }}>
+              {t('open_invoices.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
+            </Typography>
+        )}
         </Paper>
       </Box>
       {/* Search Filter Section */}
-      <Box sx={{ maxWidth: 1200, mx: 'auto', mb: 3, p: 0, bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+      <Box sx={{ maxWidth: 1200, mx: 'auto', mb: 3, p: 0, bgcolor: 'transparent', boxShadow: 'none', borderRadius: 0, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
         <TextField
           label={t('open_invoices.filter', 'Filter by Invoice No, Household, or Status')}
           value={filter}
           onChange={e => setFilter(e.target.value)}
           size="small"
           sx={{ minWidth: 320 }}
+          disabled={serverUnavailable}
         />
-        <FormControl size="small" sx={{ width: 140 }}>
+        <FormControl size="small" sx={{ width: 140 }} disabled={serverUnavailable}>
           <InputLabel>{t('open_invoices.due_year', 'Due Year')}</InputLabel>
           <Select
             value={dueYear || 'all'}
@@ -152,19 +161,19 @@ export default function OpenInvoices() {
             ))}
           </Select>
         </FormControl>
-        <Button onClick={() => setFilter('')} variant="outlined">{t('open_invoices.clear_filter', 'Clear')}</Button>
-        <IconButton aria-label={t('open_invoices.refresh', 'Refresh')} onClick={fetchInvoices} size="small" sx={{ ml: 1 }} disabled={loading}>
+        <Button onClick={() => setFilter('')} variant="outlined" disabled={serverUnavailable}>{t('open_invoices.clear_filter', 'Clear')}</Button>
+        <IconButton aria-label={t('open_invoices.refresh', 'Refresh')} onClick={fetchInvoices} size="small" sx={{ ml: 1 }} disabled={loading || serverUnavailable}>
           <RefreshIcon />
         </IconButton>
       </Box>
       {/* List/Table Section */}
       <Box sx={{ maxWidth: 1200, mx: 'auto' }}>
-        <Paper sx={{ p: 3 }}>
+        <Paper sx={{ p: 3, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
           {loading ? (
             <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}><CircularProgress /></Box>
-          ) : error ? (
+          ) : error && !serverUnavailable ? (
             <Alert severity="error">{error}</Alert>
-          ) : (
+          ) : !serverUnavailable && (
             <TableContainer>
               <Table>
                 <TableHead>
