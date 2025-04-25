@@ -210,13 +210,17 @@ function Users() {
 
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 2, mb: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
+      {/* Header and error message are always fully enabled */}
+      <Paper sx={{ p: 2, mb: 2 }}>
         <Typography variant="h6" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
         {serverUnavailable && (
           <Typography color="error" sx={{ mb: 2 }}>
             {t('users.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
           </Typography>
         )}
+      </Paper>
+      {/* The rest of the page is disabled if server is unavailable */}
+      <Paper sx={{ p: 2, mb: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
