@@ -251,18 +251,17 @@ function Products() {
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       {/* FORM CONTAINER - make as wide as list */}
-      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-            {/* Removed ArrowBackIcon */}
-          </IconButton>
+      <Box sx={{ maxWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
+        <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{editingId !== null ? t('products.edit.title', 'Edit Product') : t('products.register.title', 'Register New Product')}</Typography>
-        </Box>
-        {productsLoadError && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {t('products.load_error', 'Failed to load products. Please try again later.')}
-          </Typography>
-        )}
+          {productsLoadError && (
+              <Typography color="error" sx={{ mb: 2 }}>
+                {t('products.load_error', 'Failed to load products. Please try again later.')}
+              </Typography>
+          )}
+        </Paper>
+      </Box>
+      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 2 }}>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
