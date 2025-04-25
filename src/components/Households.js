@@ -324,15 +324,17 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 4 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+      <Box sx={{ maxWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
+        <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
-        </Box>
-        {householdsLoadError && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {t('households.load_error', 'Failed to load households. Please try again later.')}
-          </Typography>
-        )}
+          {householdsLoadError && (
+              <Typography color="error" sx={{ mb: 2 }}>
+                {t('households.load_error', 'Failed to load households. Please try again later.')}
+              </Typography>
+          )}
+        </Paper>
+      </Box>
+      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 2 }}>
         <Typography variant="h5" gutterBottom>{editingId ? t('households.edit', 'Edit Household') : t('households.details', 'Household Details')}</Typography>
         {registerError && (
           <Typography color="error" sx={{ mb: 2 }}>
