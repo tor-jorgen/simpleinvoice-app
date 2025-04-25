@@ -58,10 +58,13 @@ function UserSettings() {
 
   return (
     <Container maxWidth="lg">
-      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4 }}>
+      {/* Header and error message are always fully enabled */}
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 4, mb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <Typography variant="h4" gutterBottom>{t('user_settings.title', 'User Settings')}</Typography>
         </Box>
+      </Paper>
+      <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 2, mb: 2 }}>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h6" gutterBottom>
             {t('user_settings.theme', 'Theme')}
