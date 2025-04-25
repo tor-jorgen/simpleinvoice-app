@@ -212,7 +212,7 @@ function Users() {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       {/* Header and error message are always fully enabled */}
       <Paper sx={{ p: 2, mb: 2 }}>
-        <Typography variant="h6" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
+        <Typography variant="h4" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
         {serverUnavailable && (
           <Typography color="error" sx={{ mb: 2 }}>
             {t('users.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
