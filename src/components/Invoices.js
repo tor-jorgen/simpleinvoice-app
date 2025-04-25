@@ -540,17 +540,17 @@ function Invoices() {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
+        <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
+          <Paper sx={{ p: 3 }}>
+            <Typography variant="h4" sx={{ ml: 0, mb: 2 }}>{t('invoices.title')}</Typography>
+            {invoicesLoadError && (
+                <Typography color="error" sx={{ mb: 0 }}>
+                  {t('invoices.load_error', 'Failed to load invoices. Please try again later.')}
+                </Typography>
+            )}
+          </Paper>
+        </Box>
         <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
-          {/* Back button should always be enabled */}
-          <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-            {/* Removed IconButton with ArrowBackIcon */}
-            <Typography variant="h4" sx={{ ml: 0 }}>{t('invoices.title')}</Typography>
-          </Box>
-          {invoicesLoadError && (
-            <Typography color="error" sx={{ mb: 2 }}>
-              {t('invoices.load_error', 'Failed to load invoices. Please try again later.')}
-            </Typography>
-          )}
           <Typography variant="h5" gutterBottom>
             {editingId !== null ? t('invoices.edit_invoice') : t('invoices.new_invoice')}
           </Typography>
