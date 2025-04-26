@@ -42,6 +42,30 @@ const initialFormState = {
 function Products() {
   const { t } = useTranslation();
   const codeInputRef = useRef(null);
+
+  // Callback ref for Code field
+  const codeInputCallbackRef = node => {
+    codeInputRef.current = node;
+    if (node && shouldFocusCode) {
+      // Double requestAnimationFrame to ensure browser paint
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          node.focus();
+          try {
+            // If empty, set caret to start
+            if (node.value.length === 0) {
+              node.setSelectionRange(0, 0);
+            } else {
+              // Otherwise, select end
+              node.setSelectionRange(node.value.length, node.value.length);
+            }
+          } catch {}
+          setShouldFocusCode(false);
+        });
+      });
+    }
+  };
+
   const [products, setProducts] = useState(() => {
     const savedProducts = localStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -116,11 +140,16 @@ function Products() {
     localStorage.setItem('products', JSON.stringify(products));
   }, [products]);
 
-  useEffect(() => {
-    if (codeInputRef.current) {
-      codeInputRef.current.focus();
-    }
-  }, []);
+  // --- FOCUS MANAGEMENT (BULLETPROOF, DOUBLE RAF, CARET FIX) ---
+  const [shouldFocusCode, setShouldFocusCode] = useState(true);
+
+  // Set flag after add/clear
+  const handleAddOrClear = (...args) => {
+    setFormData(initialFormState);
+    setEditingId(null);
+    setErrors({});
+    setShouldFocusCode(true);
+  };
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -214,16 +243,19 @@ function Products() {
           inactive: !!saved.inactive,
         }]);
       }
+      setFormData(initialFormState);
+      setErrors({});
+      setEditingId(null);
+      setShouldFocusCode(true);
     } catch (err) {
       setErrorDialog({ open: true, message: editingId !== null ? 'Failed to update product.' : 'Failed to create product.' });
     }
-    setFormData(initialFormState);
-    setErrors({});
   };
 
   const handleEdit = (product) => {
     setFormData({ ...product, price: product.price.toString(), quantity: product.quantity !== undefined ? product.quantity : 1, inactive: !!product.inactive });
     setEditingId(product.id);
+    setShouldFocusCode(true);
   };
 
   const handleDelete = async () => {
@@ -235,9 +267,11 @@ function Products() {
           'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
         },
       });
-      // Accept 200, 201, 204 as success (empty body is fine)
       if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete product');
       setProducts(products.filter((product) => product.id !== deleteDialog.id));
+      setFormData(initialFormState);
+      setEditingId(null);
+      setShouldFocusCode(true);
     } catch (err) {
       setErrorDialog({ open: true, message: 'Failed to delete product.' });
     }
@@ -281,7 +315,7 @@ function Products() {
               error={!!errors.code}
               helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
               disabled={productsLoadError}
-              inputRef={codeInputRef}
+              inputRef={codeInputCallbackRef}
             />
             <TextField
               name="name"
@@ -353,7 +387,7 @@ function Products() {
             <Button
               variant="outlined"
               color="secondary"
-              onClick={() => { setFormData(initialFormState); setEditingId(null); setErrors({}); }}
+              onClick={handleAddOrClear}
               disabled={productsLoadError}
             >
               {t('products.form.clear', 'CLEAR')}
