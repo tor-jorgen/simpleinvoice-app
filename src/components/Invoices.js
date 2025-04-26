@@ -41,7 +41,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
-
+import DemoAutocomplete from './DemoAutocomplete';
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
 const initialProductLine = {
@@ -564,7 +564,7 @@ function Invoices() {
               <Grid item xs={12} md={6}>
                 <TextField
                   name="invoiceNo"
-                  label={<span>{t('invoices.form.invoice_no')}<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={t('invoices.form.invoice_no')}
                   value={formData.invoiceNo}
                   onChange={handleInputChange}
                   fullWidth
@@ -575,7 +575,6 @@ function Invoices() {
               </Grid>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth margin="normal" sx={{ minWidth: 300 }} error={!!errors.householdId} disabled={invoicesLoadError}>
-                  <InputLabel><span>{t('invoices.form.household')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
                   <SearchableSelect
                     options={households.map(h => ({ label: h.name, value: h.id }))}
                     value={formData.householdId}
@@ -590,7 +589,7 @@ function Invoices() {
               </Grid>
               <Grid item xs={12} md={6}>
                 <FormControl fullWidth margin="normal" sx={{ minWidth: 240, maxWidth: 400 }} error={!!errors.status} disabled={invoicesLoadError}>
-                  <InputLabel><span>{t('invoices.form.status')}<span style={{ color: '#d32f2f' }}> *</span></span></InputLabel>
+                  <InputLabel required>{t('invoices.form.status')}</InputLabel>
                   <Select
                     name="status"
                     value={formData.status}
@@ -629,7 +628,7 @@ function Invoices() {
               </Grid>
               <Grid item xs={12} md={6}>
                 <DatePicker
-                  label={<span>{t('invoices.form.due_date')}<span style={{ color: '#d32f2f' }}> *</span></span>}
+                  label={t('invoices.form.due_date')}
                   value={formData.dueDate}
                   onChange={(newValue) => handleDateChange('dueDate', newValue)}
                   slotProps={{ textField: {
@@ -681,7 +680,6 @@ function Invoices() {
                   return (
                     <Box key={index} sx={{ display: 'flex', gap: 2, mb: 2, alignItems: 'center', opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
                       <FormControl sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]} disabled={invoicesLoadError}>
-                        <InputLabel>{t('products.form.name')}<span style={{ color: '#d32f2f' }}> *</span></InputLabel>
                         <SearchableSelect
                           options={products.map(p => ({ label: p.name, value: p.id }))}
                           value={product.productId}

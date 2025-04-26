@@ -29,15 +29,26 @@ const SearchableSelect = ({
   return (
     <Autocomplete
       options={options}
-      getOptionLabel={option => option.label || ''}
+      getOptionLabel={option => (option && option.label ? option.label : '')}
       isOptionEqualToValue={(option, val) => option.value === val.value}
       value={selectedOption}
       onChange={(_, newValue) => onChange(newValue ? newValue.value : '')}
       disabled={disabled}
+      renderOption={(props, option) => {
+        const { key, ...rest } = props;
+        return <li key={key} {...rest}>{option.label}</li>;
+      }}
+      noOptionsText=""
       renderInput={params => (
         <TextField
           {...params}
           label={label}
+          variant="outlined"
+          InputLabelProps={{
+            shrink: true,
+            disableAnimation: true,
+          }}
+          hiddenLabel
           error={error}
           helperText={helperText}
           id={id}
@@ -47,6 +58,7 @@ const SearchableSelect = ({
       fullWidth
       autoHighlight
       clearOnEscape
+      clearOnBlur
     />
   );
 };
