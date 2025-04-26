@@ -100,23 +100,18 @@ function Settings() {
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
           {!isServerSettings && (
-              <Typography color="error" sx={{ mb: 2 }}>
-                {t('settings.warning', 'Warning: Settings could not be loaded from the server.')}
+              <Typography color="error" sx={{ mb: 0 }}>
+                {t('server_unavailable', 'Server unavailable. Please try again later.')}
               </Typography>
           )}
         </Paper>
       </Box>
 
       <Paper sx={{ p: 4, maxWidth: 800, mx: 'auto', mt: 2 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-          <IconButton onClick={() => navigate('/')} color="inherit" sx={{ mr: 1 }}>
-          </IconButton>
-          <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
-        </Box>
         {/* Hidden ID field */}
         <input type="hidden" value={settings.id} />
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h6" gutterBottom>
+          <Typography variant="h5" gutterBottom sx={{ mb: 4 }}>
             {t('settings.invoice_settings', 'Invoice Settings')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>

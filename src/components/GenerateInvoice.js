@@ -216,7 +216,7 @@ function GenerateInvoice() {
                 navigate('/invoices');
             }
         } catch (err) {
-            setSubmitError(t('generate_invoice.server_unavailable', 'Server unavailable. Please try again later.'));
+            setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         }
     };
 
@@ -225,12 +225,12 @@ function GenerateInvoice() {
 
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
-            <Box sx={{maxWidth: 800, mx: 'auto', mt: 4, mb: 2}}>
+            <Box sx={{maxWidth: 800, mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('generate_invoice.title', 'Generate Invoice')}</Typography>
                     {loadError && (
-                        <Typography color="error" sx={{mb: 2}}>
-                            {t('generate_invoice.load_error', 'Failed to load data from server. Please check your connection or try again later.')}
+                        <Typography color="error" sx={{mb: 0}}>
+                            {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
                         </Typography>
                     )}
                 </Paper>
@@ -241,6 +241,9 @@ function GenerateInvoice() {
                         {submitError}
                     </Typography>
                 )}
+                <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>
+                    {t('generate_invoice.details', 'Invoice Details')}
+                </Typography>
                 <form autoComplete="off" onSubmit={handleSubmit}>
                     <Grid container spacing={2}>
                         <Grid item xs={12} sm={6}>

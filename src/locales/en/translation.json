@@ -1,4 +1,7 @@
 {
+  "common": {
+    "server_unavailable": "Server unavailable. Please try again later."
+  },
   "open_invoices": {
     "title": "Open Invoices",
     "filter": "Filter by Invoice No, Household, or Status",
@@ -11,8 +14,7 @@
       "amount": "Amount",
       "status": "Status"
     },
-    "no_results": "No open invoices found.",
-    "error": "Failed to fetch open invoices"
+    "no_results": "No open invoices found."
   },
   "sidebar": {
     "open_invoices": "Open Invoices",
@@ -26,7 +28,7 @@
   },
   "households": {
     "title": "Register Households",
-    "add_household": "Add Household",
+    "register_household": "Register New Household",
     "edit_household": "Edit Household",
     "delete_household": "Delete Household",
     "confirm_delete": "Are you sure you want to delete this household?",
@@ -50,14 +52,11 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
-    },
-    "error": {
-      "server_unavailable": "Server unavailable. Please try again later."
     }
   },
   "products": {
     "title": "Register Products",
-    "add_product": "Add Product",
+    "register_product": "Register New Product",
     "edit_product": "Edit Product",
     "delete_product": "Delete Product",
     "confirm_delete": "Are you sure you want to delete this product?",
@@ -72,17 +71,13 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
-    },
-    "error": {
-      "server_unavailable": "Server unavailable. Please try again later."
     }
   },
   "invoices": {
     "title": "Register Invoices",
-    "new_invoice": "New Invoicea",
-    "edit_invoice": "Updated Invoice",
+    "new_invoice": "Register New Invoice",
+    "edit_invoice": "Edit invoice",
     "add_invoice": "Add Invoice",
-    "edit_invoice": "Edit Invoice",
     "delete_invoice": "Delete Invoice",
     "delete": {
       "title": "Confirm Delete",
@@ -110,9 +105,6 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
-    },
-    "error": {
-      "server_unavailable": "Server unavailable. Please try again later."
     }
   },
   "settings": {
@@ -124,6 +116,7 @@
   },
   "generate_invoice": {
     "title": "Generate Invoice",
+    "details": "Invoice Details",
     "due_date": "Due Date",
     "select_households": "Select Households",
     "select_products": "Select Products",
@@ -133,8 +126,7 @@
     "product_required": "Product is required.",
     "quantity_required": "Quantity is required.",
     "at_least_one_household_required": "At least one household is required.",
-    "generate_invoice_error": "Failed to generate invoices. Server unavailable.",
-    "server_unavailable": "Server unavailable. Please try again later."
+    "generate_invoice_error": "Failed to generate invoices. Server unavailable."
   },
   "user_settings": {
     "title": "User Settings",
@@ -147,7 +139,7 @@
   },
   "users": {
     "title": "Users",
-    "add_user": "Add User",
+    "register_user": "Register New User",
     "edit_user": "Edit User",
     "delete_user": "Delete User",
     "confirm_delete": "Are you sure you want to delete this user?",
@@ -163,9 +155,6 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
-    },
-    "error": {
-      "server_unavailable": "Server unavailable. Please try again later."
     }
   },
   "login": {

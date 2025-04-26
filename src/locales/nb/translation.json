@@ -1,4 +1,7 @@
 {
+  "common": {
+    "server_unavailable": "Server unavailable. Please try again later."
+  },
   "open_invoices": {
     "title": "Åpne fakturaer",
     "filter": "Filtrer på fakturanummer, husstand eller status",
@@ -11,8 +14,7 @@
       "amount": "Beløp",
       "status": "Status"
     },
-    "no_results": "Ingen åpne fakturaer funnet.",
-    "error": "Kunne ikke hente åpne fakturaer"
+    "no_results": "Ingen åpne fakturaer funnet."
   },
   "sidebar": {
     "open_invoices": "Åpne fakturaer",
@@ -26,9 +28,9 @@
   },
   "households": {
     "title": "Registrer husstander",
-    "add_household": "Legg til husstand",
-    "edit_household": "Rediger husstand",
-    "delete_household": "Slett husstand",
+    "register_household": "Register Ny Husstand",
+    "edit_household": "Rediger Husstand",
+    "delete_household": "Slett Husstand",
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "form": {
       "name": "Navn",
@@ -57,9 +59,9 @@
   },
   "products": {
     "title": "Registrer produkter",
-    "add_product": "Legg til produkt",
-    "edit_product": "Rediger produkt",
-    "delete_product": "Slett produkt",
+    "register_product": "Rediger Nytt Produkt",
+    "edit_product": "Rediger Produkt",
+    "delete_product": "Slett Produkt",
     "confirm_delete": "Er du sikker på at du vil slette dette produktet?",
     "form": {
       "code": "Kode",
@@ -79,11 +81,10 @@
   },
   "invoices": {
     "title": "Registrer fakturaer",
-    "new_invoice": "Ny faktura",
-    "edit_invoice": "Oppdatert faktura",
-    "add_invoice": "Legg til faktura",
-    "edit_invoice": "Rediger faktura",
-    "delete_invoice": "Slett faktura",
+    "new_invoice": "Registrer Ny Faktura",
+    "edit_invoice": "Rediger Faktura",
+    "add_invoice": "Legg til Faktura",
+    "delete_invoice": "Slett Faktura",
     "delete": {
       "title": "Bekreft sletting",
       "confirm": "Er du sikker på at du vil slette denne fakturaen?"
@@ -105,7 +106,7 @@
       "status": "Status",
       "year": "Forfallsår",
       "all": "Alle",
-      "clear": "Tøm filter"
+      "clear": "Tøm filtere"
     },
     "actions": {
       "edit": "Rediger",
@@ -133,8 +134,7 @@
     "product_required": "Produkt er påkrevd.",
     "quantity_required": "Antall er påkrevd.",
     "at_least_one_household_required": "Minst én husstand er påkrevd.",
-    "generate_invoice_error": "Kunne ikke generere fakturaer. Server utilgjengelig.",
-    "server_unavailable": "Server utilgjengelig. Prøv igjen senere."
+    "generate_invoice_error": "Kunne ikke generere fakturaer. Server utilgjengelig."
   },
   "user_settings": {
     "title": "Brukerinnstillinger",
@@ -147,9 +147,9 @@
   },
   "users": {
     "title": "Brukere",
-    "add_user": "Legg til bruker",
-    "edit_user": "Rediger bruker",
-    "delete_user": "Slett bruker",
+    "register_user": "Registrer Ny Buker",
+    "edit_user": "Rediger Bruker",
+    "delete_user": "Slett Bruker",
     "confirm_delete": "Er du sikker på at du vil slette denne brukeren?",
     "form": {
       "principal_id": "Bruker-ID",

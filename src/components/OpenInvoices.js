@@ -87,7 +87,7 @@ export default function OpenInvoices() {
         setServerUnavailable(false);
       })
       .catch(err => {
-        setError(t('open_invoices.error', 'Failed to fetch open invoices'));
+        setError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         setInvoices([]);
         setServerUnavailable(true);
       })
@@ -132,8 +132,8 @@ export default function OpenInvoices() {
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('open_invoices.title', 'Open Invoices')}</Typography>
           {serverUnavailable && (
-            <Typography color="error" sx={{ mb: 2 }}>
-              {t('open_invoices.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
+            <Typography color="error" sx={{ mb: 0 }}>
+              {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
             </Typography>
         )}
         </Paper>
