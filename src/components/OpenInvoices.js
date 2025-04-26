@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -125,6 +125,25 @@ export default function OpenInvoices() {
     );
   });
 
+  // --- FOCUS MANAGEMENT FOR FILTER FIELD ---
+  const filterRef = useRef(null);
+  useEffect(() => {
+    if (filterRef.current) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          filterRef.current.focus();
+          try {
+            if (filterRef.current.value.length === 0) {
+              filterRef.current.setSelectionRange(0, 0);
+            } else {
+              filterRef.current.setSelectionRange(filterRef.current.value.length, filterRef.current.value.length);
+            }
+          } catch {}
+        });
+      });
+    }
+  }, []); // Focus on initial mount
+
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       {/* Header Section */}
@@ -147,6 +166,7 @@ export default function OpenInvoices() {
           size="small"
           sx={{ minWidth: 320 }}
           disabled={serverUnavailable}
+          inputRef={filterRef}
         />
         <FormControl size="small" sx={{ width: 140 }} disabled={serverUnavailable}>
           <InputLabel>{t('open_invoices.due_year', 'Due Year')}</InputLabel>
