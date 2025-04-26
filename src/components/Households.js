@@ -81,7 +81,6 @@ function mapApiHousehold(hh) {
 function Households() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const nameInputRef = useRef(null);
   const personFirstNameRefs = useRef([]);
   const [households, setHouseholds] = useState(() => {
     const saved = localStorage.getItem('households');
@@ -96,6 +95,8 @@ function Households() {
   const [registerError, setRegisterError] = useState("");
   const [filterText, setFilterText] = useState('');
   const [filterInactive, setFilterInactive] = useState('');
+  const [shouldFocusName, setShouldFocusName] = useState(true); // true so initial mount focuses
+  const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState(false);
 
   const sortableColumns = [
     { key: 'name', label: t('households.table.name', 'Name') },
@@ -132,12 +133,6 @@ function Households() {
   }, [households]);
 
   useEffect(() => {
-    if (nameInputRef.current) {
-      nameInputRef.current.focus();
-    }
-  }, []);
-
-  useEffect(() => {
     if (formData.persons.length > 0) {
       const lastIdx = formData.persons.length - 1;
       if (personFirstNameRefs.current[lastIdx]) {
@@ -165,6 +160,43 @@ function Households() {
         setHouseholdsLoadError(true);
       });
   }, []);
+
+  const nameInputCallbackRef = node => {
+    if (node && shouldFocusName) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          node.focus();
+          try {
+            if (node.value.length === 0) {
+              node.setSelectionRange(0, 0);
+            } else {
+              node.setSelectionRange(node.value.length, node.value.length);
+            }
+          } catch {}
+          setShouldFocusName(false);
+        });
+      });
+    }
+  };
+
+  const personFirstNameCallbackRef = (idx) => (el) => {
+    personFirstNameRefs.current[idx] = el;
+    if (el && idx === 0 && shouldFocusPersonFirstName) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.focus();
+          try {
+            if (el.value.length === 0) {
+              el.setSelectionRange(0, 0);
+            } else {
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          } catch {}
+          setShouldFocusPersonFirstName(false);
+        });
+      });
+    }
+  };
 
   const handleHouseholdChange = (e) => {
     const { name, value } = e.target;
@@ -286,9 +318,11 @@ function Households() {
         setHouseholds(households.map(h => h.id === editingId ? transformedHousehold : h));
         setEditingId(null);
         setFormData(initialHousehold);
+        setShouldFocusName(true); // Focus Name after update
       } else {
         setHouseholds([...households, transformedHousehold]);
         setFormData(initialHousehold); // Clear form after registering
+        setShouldFocusName(true); // Focus Name after register
       }
       setErrors({});
     } catch (err) {
@@ -302,6 +336,7 @@ function Households() {
       persons: household.persons.map(person => ({ ...person })), // Preserve all fields including id
     });
     setEditingId(household.id);
+    setShouldFocusName(true);
   };
 
   const handleDelete = async (id) => {
@@ -329,6 +364,7 @@ function Households() {
       if (editingId === deleteDialog.id) {
         setEditingId(null);
         setFormData(initialHousehold);
+        setShouldFocusName(true);
       }
     } catch (err) {
       // Optionally handle error
@@ -337,6 +373,40 @@ function Households() {
 
   const cancelDelete = () => {
     setDeleteDialog({ open: false, id: null });
+  };
+
+  const handleClear = () => {
+    setFormData(initialHousehold);
+    setEditingId(null);
+    setShouldFocusName(true);
+  };
+
+  const handleClearPersons = () => {
+    setFormData(prev => {
+      const lastIdx = prev.persons.length - 1;
+      return {
+        ...prev,
+        persons: prev.persons.map((p, i) => i === lastIdx ? initialPerson() : p)
+      };
+    });
+    setTimeout(() => {
+      const lastIdx = personFirstNameRefs.current.length - 1;
+      const el = personFirstNameRefs.current[lastIdx];
+      if (el) {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.focus();
+            try {
+              if (el.value.length === 0) {
+                el.setSelectionRange(0, 0);
+              } else {
+                el.setSelectionRange(el.value.length, el.value.length);
+              }
+            } catch {}
+          });
+        });
+      }
+    }, 0);
   };
 
   return (
@@ -361,7 +431,7 @@ function Households() {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
-              <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} inputRef={nameInputRef} />
+              <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} inputRef={nameInputCallbackRef} />
             </Grid>
             <Grid item xs={12} md={6}>
               <TextField label={t('households.form.country', 'Country')} name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} />
@@ -436,7 +506,7 @@ function Households() {
                   helperText={!!errors[`person-${idx}-firstName`] ? t('households.form.required', 'Required') : ''}
                   sx={{ flex: 1 }}
                   disabled={householdsLoadError}
-                  inputRef={el => personFirstNameRefs.current[idx] = el}
+                  inputRef={personFirstNameCallbackRef(idx)}
                 />
                 <TextField
                   label={<span>{t('households.persons.last_name', 'Last Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
@@ -470,7 +540,7 @@ function Households() {
             variant="outlined"
             color="secondary"
             sx={{ ml: 2, mb: 2 }}
-            onClick={() => setFormData(prev => ({ ...prev, persons: prev.persons.map((p, i) => i === prev.persons.length - 1 ? initialPerson() : p) }))}
+            onClick={handleClearPersons}
             disabled={formData.persons.length === 0 || householdsLoadError}
           >
             {t('households.persons.clear', 'CLEAR')}
@@ -483,7 +553,7 @@ function Households() {
               variant="outlined"
               color="secondary"
               sx={{ ml: 2 }}
-              onClick={() => setFormData(initialHousehold)}
+              onClick={handleClear}
               disabled={householdsLoadError}
             >
               {t('households.form.clear', 'CLEAR')}
