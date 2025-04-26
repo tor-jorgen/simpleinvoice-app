@@ -214,13 +214,14 @@ function Users() {
       <Paper sx={{ p: 2, mb: 2 }}>
         <Typography variant="h4" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
         {serverUnavailable && (
-          <Typography color="error" sx={{ mb: 2 }}>
-            {t('users.server_unavailable', 'Server unavailable. This page is disabled until connection is restored.')}
+          <Typography color="error" sx={{ mb: 0 }}>
+            {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
           </Typography>
         )}
       </Paper>
       {/* The rest of the page is disabled if server is unavailable */}
       <Paper sx={{ p: 2, mb: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto' }}>
+        <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>{editingId ? t('users.edit_user', 'Edit Users') : t('users.register_user', 'Register New User')}</Typography>
         <form onSubmit={handleSubmit}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField

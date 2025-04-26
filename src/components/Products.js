@@ -253,16 +253,17 @@ function Products() {
       {/* FORM CONTAINER - make as wide as list */}
       <Box sx={{ maxWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
         <Paper sx={{ p: 3 }}>
-          <Typography variant="h4" gutterBottom>{editingId !== null ? t('products.edit.title', 'Edit Product') : t('products.register.title', 'Register New Product')}</Typography>
+          <Typography variant="h4" gutterBottom>{t('products.title', 'Register Products')}</Typography>
           {productsLoadError && (
-              <Typography color="error" sx={{ mb: 2 }}>
-                {t('products.load_error', 'Failed to load products. Please try again later.')}
+              <Typography color="error" sx={{ mb: 0 }}>
+                {t('server_unavailable', 'Server unavailable. Please try again later.')}
               </Typography>
           )}
         </Paper>
       </Box>
       <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 2 }}>
         <form onSubmit={handleSubmit}>
+          <Typography variant="h5" sx={{ mb: 4 }} gutterBottom>{editingId !== null ? t('products.edit_product', 'Edit Product') : t('products.register_product', 'Register New Product')}</Typography>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
             <TextField
               name="code"

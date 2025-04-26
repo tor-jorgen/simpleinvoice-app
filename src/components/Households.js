@@ -275,7 +275,7 @@ function Households() {
       }
       setErrors({});
     } catch (err) {
-      if (!registerError) setRegisterError(t('households.error.server_unavailable', 'Server unavailable. Please try again later.'));
+      if (!registerError) setRegisterError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
     }
   };
 
@@ -328,14 +328,14 @@ function Households() {
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
           {householdsLoadError && (
-              <Typography color="error" sx={{ mb: 2 }}>
-                {t('households.load_error', 'Failed to load households. Please try again later.')}
+              <Typography color="error" sx={{ mb: 0 }}>
+                {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
               </Typography>
           )}
         </Paper>
       </Box>
       <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 2 }}>
-        <Typography variant="h5" gutterBottom>{editingId ? t('households.edit', 'Edit Household') : t('households.details', 'Household Details')}</Typography>
+        <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>{editingId ? t('households.edit', 'Edit Household') : t('households.register_household', 'Register New Household')}</Typography>
         {registerError && (
           <Typography color="error" sx={{ mb: 2 }}>
             {registerError}

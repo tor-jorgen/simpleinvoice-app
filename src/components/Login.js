@@ -21,7 +21,7 @@ export default function Login({ onLogin }) {
       // Always open the login window (the fetch won't error on no-cors, but server down will throw)
       window.location.href = provider.url;
     } catch (err) {
-      setError('Unable to connect to authentication server. Please try again later.');
+      setError(t('login.error', 'Unable to connect to authentication server. Please try again later.'));
     }
   };
 

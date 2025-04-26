@@ -550,13 +550,13 @@ function Invoices() {
             <Typography variant="h4" sx={{ ml: 0, mb: 2 }}>{t('invoices.title')}</Typography>
             {invoicesLoadError && (
                 <Typography color="error" sx={{ mb: 0 }}>
-                  {t('invoices.load_error', 'Failed to load invoices. Please try again later.')}
+                  {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
                 </Typography>
             )}
           </Paper>
         </Box>
         <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
-          <Typography variant="h5" gutterBottom>
+          <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>
             {editingId !== null ? t('invoices.edit_invoice') : t('invoices.new_invoice')}
           </Typography>
           <form onSubmit={handleSubmit}>
