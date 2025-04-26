@@ -22,6 +22,7 @@ import {useNavigate} from 'react-router-dom';
 import {addDays, format} from 'date-fns';
 import {red} from '@mui/material/colors';
 import {useTranslation} from 'react-i18next';
+import SearchableSelect from './SearchableSelect'; // Import the SearchableSelect component
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -262,15 +263,16 @@ function GenerateInvoice() {
                         {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{ id: 'dummy', productId: '', quantity: 1 }]).map((line, idx) => (
                             <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
                                 <Grid item sx={{ flex: 2, minWidth: 200 }}>
-                                    <FormControl fullWidth disabled={serverUnavailable}>
-                                        <InputLabel id={`product-label-${line.id}`}>{t('generate_invoice.product', 'Product')}<RedDot /></InputLabel>
-                                        <Select labelId={`product-label-${line.id}`} value={line.productId || ''} label={t('generate_invoice.product', 'Product')} onChange={e => handleLineChange(line.id, 'productId', e.target.value)} inputProps={{ required: false }} disabled={serverUnavailable}>
-                                            <MenuItem value=""><em>{t('generate_invoice.none', 'None')}</em></MenuItem>
-                                            {products.map(product => (
-                                                <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
-                                            ))}
-                                        </Select>
-                                    </FormControl>
+                                    <SearchableSelect
+                                        options={products.map(product => ({ label: product.name, value: product.id }))}
+                                        value={line.productId}
+                                        onChange={val => handleLineChange(line.id, 'productId', val)}
+                                        label={t('generate_invoice.product', 'Product')}
+                                        disabled={serverUnavailable}
+                                        error={!!errors[`product-${idx}`]}
+                                        helperText={errors[`product-${idx}`]}
+                                        name={`product-${idx}`}
+                                    />
                                 </Grid>
                                 <Grid item sx={{ flex: 1, minWidth: 120 }}>
                                     <TextField label={t('generate_invoice.quantity', 'Quantity')} type="number" value={line.quantity} onChange={e => handleLineChange(line.id, 'quantity', e.target.value)} inputProps={{ min: 1, required: false }} fullWidth disabled={serverUnavailable} />
