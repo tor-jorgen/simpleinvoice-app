@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -41,6 +41,7 @@ const initialFormState = {
 
 function Products() {
   const { t } = useTranslation();
+  const codeInputRef = useRef(null);
   const [products, setProducts] = useState(() => {
     const savedProducts = localStorage.getItem('products');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -114,6 +115,12 @@ function Products() {
   useEffect(() => {
     localStorage.setItem('products', JSON.stringify(products));
   }, [products]);
+
+  useEffect(() => {
+    if (codeInputRef.current) {
+      codeInputRef.current.focus();
+    }
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -274,6 +281,7 @@ function Products() {
               error={!!errors.code}
               helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
               disabled={productsLoadError}
+              inputRef={codeInputRef}
             />
             <TextField
               name="name"

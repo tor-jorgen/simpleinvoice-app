@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -81,6 +81,8 @@ function mapApiHousehold(hh) {
 function Households() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const nameInputRef = useRef(null);
+  const personFirstNameRefs = useRef([]);
   const [households, setHouseholds] = useState(() => {
     const saved = localStorage.getItem('households');
     return saved ? JSON.parse(saved) : [];
@@ -128,6 +130,21 @@ function Households() {
   useEffect(() => {
     localStorage.setItem('households', JSON.stringify(households));
   }, [households]);
+
+  useEffect(() => {
+    if (nameInputRef.current) {
+      nameInputRef.current.focus();
+    }
+  }, []);
+
+  useEffect(() => {
+    if (formData.persons.length > 0) {
+      const lastIdx = formData.persons.length - 1;
+      if (personFirstNameRefs.current[lastIdx]) {
+        personFirstNameRefs.current[lastIdx].focus();
+      }
+    }
+  }, [formData.persons.length]);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/households`)
@@ -344,7 +361,7 @@ function Households() {
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
             <Grid item xs={12} md={6}>
-              <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} />
+              <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} inputRef={nameInputRef} />
             </Grid>
             <Grid item xs={12} md={6}>
               <TextField label={t('households.form.country', 'Country')} name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} />
@@ -419,6 +436,7 @@ function Households() {
                   helperText={!!errors[`person-${idx}-firstName`] ? t('households.form.required', 'Required') : ''}
                   sx={{ flex: 1 }}
                   disabled={householdsLoadError}
+                  inputRef={el => personFirstNameRefs.current[idx] = el}
                 />
                 <TextField
                   label={<span>{t('households.persons.last_name', 'Last Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
