@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -29,6 +29,26 @@ function Settings() {
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // --- FOCUS MANAGEMENT FOR DEFAULT DUE DAYS ---
+  const dueDaysRef = useRef(null);
+  useEffect(() => {
+    // Wait for loading to complete and dueDaysRef to be set
+    if (!loading && dueDaysRef.current) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          dueDaysRef.current.focus();
+          try {
+            if (dueDaysRef.current.value.length === 0) {
+              dueDaysRef.current.setSelectionRange(0, 0);
+            } else {
+              dueDaysRef.current.setSelectionRange(dueDaysRef.current.value.length, dueDaysRef.current.value.length);
+            }
+          } catch {}
+        });
+      });
+    }
+  }, [loading]); // Focus after loading completes
 
   useEffect(() => {
     async function fetchSettings() {
@@ -124,6 +144,7 @@ function Settings() {
               helperText={t('settings.default_due_days_help', 'Number of days until invoice is due')}
               sx={{ width: 200 }}
               disabled={!isServerSettings}
+              inputRef={dueDaysRef}
             />
             <TextField
               label={t('settings.last_invoice_number', 'Last Invoice Number')}
