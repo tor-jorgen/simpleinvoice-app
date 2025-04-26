@@ -409,7 +409,7 @@ function Invoices() {
       resetForm();
     } catch (error) {
       console.error('Error saving invoice:', error);
-      // You might want to show an error message to the user here
+      setErrorDialog({ open: true, message: t('invoices.form.save_error', 'Failed to save invoice. Please try again.') });
     }
   };
 
@@ -541,6 +541,9 @@ function Invoices() {
     { key: 'total', label: t('invoices.table.total', 'Total') },
     { key: 'actions', label: t('invoices.table.actions', 'Actions') },
   ];
+
+  // --- ERROR DIALOG STATE ---
+  const [errorDialog, setErrorDialog] = useState({ open: false, message: '' });
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -897,6 +900,16 @@ function Invoices() {
         <DialogActions>
           <Button onClick={closeDeleteDialog} color="primary">{t('buttons.cancel')}</Button>
           <Button onClick={handleDelete} color="error" autoFocus>{t('buttons.delete')}</Button>
+        </DialogActions>
+      </Dialog>
+      {/* ERROR DIALOG */}
+      <Dialog open={errorDialog.open} onClose={() => setErrorDialog({ open: false, message: '' })}>
+        <DialogTitle>{t('invoices.form.error_title', 'Error')}</DialogTitle>
+        <DialogContent>
+          <Typography>{errorDialog.message}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setErrorDialog({ open: false, message: '' })}>{t('common.close', 'Close')}</Button>
         </DialogActions>
       </Dialog>
     </LocalizationProvider>
