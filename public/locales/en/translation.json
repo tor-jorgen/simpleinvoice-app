@@ -93,7 +93,8 @@
       "due_date": "Due Date",
       "status": "Status",
       "products": "Products",
-      "required": "Required"
+      "required": "Required",
+      "total_price": "Total Price"
     },
     "actions": {
       "edit": "Edit",

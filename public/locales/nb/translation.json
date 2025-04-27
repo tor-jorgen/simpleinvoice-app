@@ -93,7 +93,8 @@
       "due_date": "Forfallsdato",
       "status": "Status",
       "products": "Produkter",
-      "required": "Påkrevd"
+      "required": "Påkrevd",
+      "total_price": "Totalpris"
     },
     "actions": {
       "edit": "Rediger",
