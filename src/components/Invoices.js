@@ -42,6 +42,7 @@ import { addDays } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
 import DemoAutocomplete from './DemoAutocomplete';
+import TableSortLabel from '@mui/material/TableSortLabel';
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
 const initialProductLine = {
@@ -489,7 +490,36 @@ function Invoices() {
     return product ? product.name : 'Unknown';
   };
 
-  // Add sorting state and handler
+  // --- Column ordering state and logic ---
+  const [columnOrder, setColumnOrder] = useState([
+    'invoice_number',
+    'householdId',
+    'status',
+    'generatedTime',
+    'dueDate',
+    'products',
+    'quantity',
+    'inactive',
+    'total',
+    'actions',
+  ]);
+
+  const sortableColumns = [
+    { key: 'invoice_number', label: t('invoices.table.invoice_no', 'Invoice #') },
+    { key: 'householdId', label: t('invoices.table.household', 'Household') },
+    { key: 'status', label: t('invoices.table.status', 'Status') },
+    { key: 'generatedTime', label: t('invoices.table.generated', 'Generated') },
+    { key: 'dueDate', label: t('invoices.table.due', 'Due Date') },
+    { key: 'products', label: t('invoices.table.products', 'Products') },
+    { key: 'quantity', label: t('invoices.table.quantity', 'Quantity') },
+    { key: 'inactive', label: t('invoices.table.inactive', 'Inactive') },
+    { key: 'total', label: t('invoices.table.total', 'Total') },
+    { key: 'actions', label: t('invoices.table.actions', 'Actions') },
+  ];
+
+  const orderedColumns = columnOrder.map(key => sortableColumns.find(col => col.key === key)).filter(Boolean);
+
+  // --- Default ordering by invoice_number ---
   const [orderBy, setOrderBy] = useState('invoice_number');
   const [order, setOrder] = useState('asc');
 
@@ -529,6 +559,9 @@ function Invoices() {
         if (aNames > bNames) return order === 'asc' ? 1 : -1;
         return 0;
       }
+    } else if (orderBy === 'quantity') {
+      aValue = a.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0);
+      bValue = b.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0);
     }
     if (aValue < bValue) return order === 'asc' ? -1 : 1;
     if (aValue > bValue) return order === 'asc' ? 1 : -1;
@@ -550,17 +583,6 @@ function Invoices() {
     const yearMatch = filterYear ? new Date(inv.dueDate).getFullYear().toString() === filterYear : true;
     return (invoiceNoMatch || householdMatch) && statusMatch && yearMatch;
   });
-
-  const sortableColumns = [
-    { key: 'invoice_number', label: t('invoices.table.invoice_no', 'Invoice #') },
-    { key: 'householdId', label: t('invoices.table.household', 'Household') },
-    { key: 'status', label: t('invoices.table.status', 'Status') },
-    { key: 'generatedTime', label: t('invoices.table.generated', 'Generated') },
-    { key: 'dueDate', label: t('invoices.table.due', 'Due Date') },
-    { key: 'products', label: t('invoices.table.products', 'Products') },
-    { key: 'total', label: t('invoices.table.total', 'Total') },
-    { key: 'actions', label: t('invoices.table.actions', 'Actions') },
-  ];
 
   // --- ERROR DIALOG STATE ---
   const [errorDialog, setErrorDialog] = useState({ open: false, message: '' });
@@ -921,40 +943,54 @@ function Invoices() {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.no', 'No')}</TableCell>
-                <TableCell sx={{ minWidth: 120, width: 180 }}>{t('invoices.table.household', 'Household')}</TableCell>
-                <TableCell sx={{ minWidth: 100, width: 120 }}>{t('invoices.table.status', 'Status')}</TableCell>
-                <TableCell sx={{ minWidth: 140, width: 180 }}>{t('invoices.table.generated', 'Generated')}</TableCell>
-                <TableCell sx={{ minWidth: 120, width: 150 }}>{t('invoices.table.due', 'Due Date')}</TableCell>
-                <TableCell sx={{ minWidth: 140, width: 200 }}>{t('invoices.table.products', 'Products')}</TableCell>
-                <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.total', 'Total')}</TableCell>
-                <TableCell align="center" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.actions', 'Actions')}</TableCell>
+                {orderedColumns.map((col, idx) => (
+                  <TableCell key={col.key} align={col.key === 'total' || col.key === 'invoice_number' ? 'right' : 'left'}>
+                    <TableSortLabel
+                      active={orderBy === col.key}
+                      direction={orderBy === col.key ? order : 'asc'}
+                      onClick={() => handleSort(col.key)}
+                    >
+                      {col.label}
+                    </TableSortLabel>
+                  </TableCell>
+                ))}
               </TableRow>
             </TableHead>
             <TableBody>
               {filteredInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
-                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{invoice.invoice_number}</TableCell>
-                  <TableCell sx={{ minWidth: 120, width: 180 }}>{getHouseholdName(invoice.householdId)}</TableCell>
-                  <TableCell sx={{ minWidth: 100, width: 120 }}>{invoice.status}</TableCell>
-                  <TableCell sx={{ minWidth: 140, width: 180 }}>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
-                  <TableCell sx={{ minWidth: 120, width: 150 }}>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
-                  <TableCell sx={{ minWidth: 140, width: 200 }}>
-                    {invoice.products.map((product, index) => (
-                      <div key={index}>
-                        {getname(product.productId)} x {product.quantity}
-                      </div>
-                    ))}
-                  </TableCell>
-                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{calculateTotal(invoice).toFixed(2)}</TableCell>
-                  <TableCell align="center" sx={{ minWidth: 80, width: 100 }}>
-                    <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'CREATED'}>
-                      <EditIcon />
-                    </IconButton>
-                    <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error" disabled={invoice.status !== 'CREATED'}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </TableCell>
+                  {orderedColumns.map(col => (
+                    <TableCell key={col.key} align={col.key === 'total' || col.key === 'invoice_number' ? 'right' : 'left'}>
+                      {/* Render value based on col.key */}
+                      {col.key === 'invoice_number' && invoice.invoice_number}
+                      {col.key === 'householdId' && getHouseholdName(invoice.householdId)}
+                      {col.key === 'status' && invoice.status}
+                      {col.key === 'generatedTime' && new Date(invoice.generatedTime).toLocaleString()}
+                      {col.key === 'dueDate' && new Date(invoice.dueDate).toLocaleDateString()}
+                      {col.key === 'products' && (
+                        invoice.products.map((product, index) => (
+                          <div key={index}>{getname(product.productId)} x {product.quantity}</div>
+                        ))
+                      )}
+                      {col.key === 'quantity' && (
+                        invoice.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0)
+                      )}
+                      {col.key === 'inactive' && (
+                        invoice.inactive ? t('invoices.table.yes', 'Yes') : t('invoices.table.no', 'No')
+                      )}
+                      {col.key === 'total' && calculateTotal(invoice).toFixed(2)}
+                      {col.key === 'actions' && (
+                        <>
+                          <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'CREATED'}>
+                            <EditIcon />
+                          </IconButton>
+                          <IconButton onClick={() => openDeleteDialog(invoice.id)} color="error" disabled={invoice.status !== 'CREATED'}>
+                            <DeleteIcon />
+                          </IconButton>
+                        </>
+                      )}
+                    </TableCell>
+                  ))}
                 </TableRow>
               ))}
             </TableBody>
