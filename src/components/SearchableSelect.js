@@ -36,6 +36,22 @@ const SearchableSelect = ({
       value={selectedOption}
       onChange={(_, newValue) => onChange(newValue ? newValue.value : '')}
       disabled={disabled}
+      onKeyDown={(event) => {
+        if (
+          event.key === 'Tab' &&
+          document.activeElement &&
+          event.currentTarget.contains(document.activeElement)
+        ) {
+          // If an option is highlighted, select it before tabbing away
+          const listbox = event.currentTarget.querySelector('ul[role="listbox"]');
+          if (listbox) {
+            const selected = listbox.querySelector('[aria-selected="true"]');
+            if (selected) {
+              selected.click();
+            }
+          }
+        }
+      }}
       renderOption={(props, option) => {
         const { key, ...rest } = props;
         return <li key={key} {...rest}>{option.label}</li>;
@@ -62,6 +78,7 @@ const SearchableSelect = ({
       autoHighlight
       clearOnEscape
       clearOnBlur
+      autoSelect
     />
   );
 };
