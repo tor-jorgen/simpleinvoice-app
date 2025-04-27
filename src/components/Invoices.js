@@ -562,6 +562,11 @@ function Invoices() {
     } else if (orderBy === 'quantity') {
       aValue = a.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0);
       bValue = b.products.reduce((sum, p) => sum + (Number(p.quantity) || 0), 0);
+    } else if (orderBy === 'invoice_number') {
+      aValue = parseInt(a.invoice_number, 10);
+      bValue = parseInt(b.invoice_number, 10);
+      if (isNaN(aValue)) aValue = -Infinity;
+      if (isNaN(bValue)) bValue = -Infinity;
     }
     if (aValue < bValue) return order === 'asc' ? -1 : 1;
     if (aValue > bValue) return order === 'asc' ? 1 : -1;
