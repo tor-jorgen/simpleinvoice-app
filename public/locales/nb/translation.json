@@ -84,6 +84,7 @@
     "title": "Registrer fakturaer",
     "add_invoice": "Legg til faktura",
     "edit_invoice": "Rediger faktura",
+    "edit_invoice_button": "Oppdater Faktura",
     "delete_invoice": "Slett faktura",
     "confirm_delete": "Er du sikker på at du vil slette denne fakturaen?",
     "form": {
