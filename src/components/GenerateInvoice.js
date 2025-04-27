@@ -45,6 +45,7 @@ function GenerateInvoice() {
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
+    const [status, setStatus] = useState('CREATED');
 
     // --- Product Input Refs for Focus Management ---
     const productInputRefs = useRef([]);
@@ -187,6 +188,10 @@ function GenerateInvoice() {
         setDueDate(e.target.value);
     };
 
+    const handleStatusChange = (e) => {
+        setStatus(e.target.value);
+    };
+
     const validate = () => {
         const newErrors = {};
         if (!dueDate) newErrors.dueDate = t('generate_invoice.due_date_required', 'Due date is required.');
@@ -206,16 +211,16 @@ function GenerateInvoice() {
         if (!validate()) return;
         // Prepare invoice data for POST
         const invoice = {
-            invoiceNo: nextInvoiceNumber,
-            status: 'CREATED',
-            generatedTime: today,
-            dueDate,
-            invoiceLines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
+            invoice_no: nextInvoiceNumber,
+            status: status,
+            generated_date: today,
+            due_date: dueDate,
+            invoice_lines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
             households: checkedHouseholds,
         };
         try {
             // POST to backend
-            const response = await fetch(`${API_BASE_URL}/invoices`, {
+            const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -245,6 +250,7 @@ function GenerateInvoice() {
         setInvoiceLines([{id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}]);
         setCheckedHouseholds([]);
         setDueDate(format(addDays(new Date(), defaultDueDays), 'yyyy-MM-dd'));
+        setStatus('CREATED');
         setErrors({});
         setSubmitError("");
         setShouldFocusProduct(true);
@@ -280,7 +286,19 @@ function GenerateInvoice() {
                             <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true }} fullWidth margin="normal" />
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <TextField label={t('generate_invoice.status', 'Status')} value="CREATED" InputProps={{ readOnly: true }} fullWidth margin="normal" />
+                            <FormControl fullWidth margin="normal">
+                                <InputLabel>{t('generate_invoice.status', 'Status')}</InputLabel>
+                                <Select
+                                    value={status}
+                                    label={t('generate_invoice.status', 'Status')}
+                                    onChange={handleStatusChange}
+                                >
+                                    <MenuItem value="CREATED">{t('invoices.status.created', 'Created')}</MenuItem>
+                                    <MenuItem value="SENT">{t('invoices.status.sent', 'Sent')}</MenuItem>
+                                    <MenuItem value="PAID">{t('invoices.status.paid', 'Paid')}</MenuItem>
+                                    <MenuItem value="CANCELLED">{t('invoices.status.cancelled', 'Cancelled')}</MenuItem>
+                                </Select>
+                            </FormControl>
                         </Grid>
                         <Grid item xs={12} sm={6}>
                             <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true }} fullWidth margin="normal" />
