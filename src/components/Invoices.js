@@ -726,7 +726,7 @@ function Invoices() {
                     }));
                     setShouldFocusProduct(true);
                   }}
-                  disabled={invoicesLoadError}
+                  disabled={true}
                 >
                   {t('invoices.form.clear')}
                 </Button>
@@ -804,7 +804,7 @@ function Invoices() {
                       }));
                       setShouldFocusProduct(true);
                     }}
-                    disabled={invoicesLoadError}
+                    disabled={invoicesLoadError || formData.products.length === 0}
                   >
                     {t('invoices.form.clear')}
                   </Button>
