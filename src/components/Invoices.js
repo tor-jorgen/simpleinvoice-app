@@ -819,7 +819,7 @@ function Invoices() {
               {/* Total Price field, aligned with invoice line */}
               <TextField
                 label={t('invoices.form.total_price', 'Total Price')}
-                value={t('currency.symbol') + (formData.products.reduce((sum, line) => {
+                value={(formData.products.reduce((sum, line) => {
                   const product = products.find(p => p.id === line.productId);
                   return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
                 }, 0)).toFixed(2)}
@@ -936,7 +936,7 @@ function Invoices() {
                       </div>
                     ))}
                   </TableCell>
-                  <TableCell align="right">{t('currency.symbol')}{calculateTotal(invoice).toFixed(2)}</TableCell>
+                  <TableCell align="right">{calculateTotal(invoice).toFixed(2)}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'CREATED'}>
                       <EditIcon />
