@@ -949,14 +949,13 @@ function Invoices() {
             <TableHead>
               <TableRow>
                 {orderedColumns.map((col, idx) => (
-                  <TableCell key={col.key} align={col.key === 'total' || col.key === 'invoice_number' ? 'right' : 'left'}>
-                    <TableSortLabel
-                      active={orderBy === col.key}
-                      direction={orderBy === col.key ? order : 'asc'}
-                      onClick={() => handleSort(col.key)}
-                    >
-                      {col.label}
-                    </TableSortLabel>
+                  <TableCell
+                    key={col.key}
+                    onClick={() => handleSort(col.key)}
+                    sx={{ cursor: 'pointer', fontWeight: 'bold' }}
+                  >
+                    {col.label}
+                    {orderBy === col.key ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
                   </TableCell>
                 ))}
               </TableRow>
