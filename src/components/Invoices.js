@@ -914,30 +914,33 @@ function Invoices() {
           <Table>
             <TableHead>
               <TableRow>
-                {sortableColumns.map((column) => (
-                  <TableCell key={column.key} align="right" sx={{ minWidth: 100, cursor: 'pointer' }} onClick={() => handleSort(column.key)}>
-                    {column.label}{orderBy === column.key ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
-                  </TableCell>
-                ))}
+                <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.no', 'No')}</TableCell>
+                <TableCell sx={{ minWidth: 120, width: 180 }}>{t('invoices.table.household', 'Household')}</TableCell>
+                <TableCell sx={{ minWidth: 100, width: 120 }}>{t('invoices.table.status', 'Status')}</TableCell>
+                <TableCell sx={{ minWidth: 140, width: 180 }}>{t('invoices.table.generated', 'Generated')}</TableCell>
+                <TableCell sx={{ minWidth: 120, width: 150 }}>{t('invoices.table.due', 'Due Date')}</TableCell>
+                <TableCell sx={{ minWidth: 140, width: 200 }}>{t('invoices.table.products', 'Products')}</TableCell>
+                <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.total', 'Total')}</TableCell>
+                <TableCell align="center" sx={{ minWidth: 80, width: 100 }}>{t('invoices.table.actions', 'Actions')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {filteredInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
-                  <TableCell align="right">{invoice.invoiceNo}</TableCell>
-                  <TableCell>{getHouseholdName(invoice.householdId)}</TableCell>
-                  <TableCell>{invoice.status}</TableCell>
-                  <TableCell>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
-                  <TableCell>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
-                  <TableCell>
+                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{invoice.invoiceNo}</TableCell>
+                  <TableCell sx={{ minWidth: 120, width: 180 }}>{getHouseholdName(invoice.householdId)}</TableCell>
+                  <TableCell sx={{ minWidth: 100, width: 120 }}>{invoice.status}</TableCell>
+                  <TableCell sx={{ minWidth: 140, width: 180 }}>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
+                  <TableCell sx={{ minWidth: 120, width: 150 }}>{new Date(invoice.dueDate).toLocaleDateString()}</TableCell>
+                  <TableCell sx={{ minWidth: 140, width: 200 }}>
                     {invoice.products.map((product, index) => (
                       <div key={index}>
                         {getname(product.productId)} x {product.quantity}
                       </div>
                     ))}
                   </TableCell>
-                  <TableCell align="right">{calculateTotal(invoice).toFixed(2)}</TableCell>
-                  <TableCell>
+                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{calculateTotal(invoice).toFixed(2)}</TableCell>
+                  <TableCell align="center" sx={{ minWidth: 80, width: 100 }}>
                     <IconButton onClick={() => handleEdit(invoice)} color="primary" disabled={invoice.status !== 'CREATED'}>
                       <EditIcon />
                     </IconButton>
