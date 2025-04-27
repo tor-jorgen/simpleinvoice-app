@@ -852,18 +852,6 @@ function Invoices() {
               >
                 {t('invoices.form.clear')}
               </Button>
-              {editingId !== null && (
-                <Button
-                  sx={{ ml: 2 }}
-                  onClick={() => {
-                    setEditingId(null);
-                    resetForm();
-                  }}
-                  disabled={invoicesLoadError}
-                >
-                  {t('buttons.cancel')}
-                </Button>
-              )}
             </Box>
           </form>
         </Paper>
