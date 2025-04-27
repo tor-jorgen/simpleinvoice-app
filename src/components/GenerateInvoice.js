@@ -286,13 +286,19 @@ function GenerateInvoice() {
                             <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true }} fullWidth margin="normal" />
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <TextField
-                                label={t('generate_invoice.status', 'Status')}
-                                value={status}
-                                onChange={handleStatusChange}
-                                fullWidth
-                                margin="normal"
-                            />
+                            <FormControl fullWidth margin="normal">
+                                <InputLabel>{t('generate_invoice.status', 'Status')}</InputLabel>
+                                <Select
+                                    value={status}
+                                    label={t('generate_invoice.status', 'Status')}
+                                    onChange={handleStatusChange}
+                                >
+                                    <MenuItem value="CREATED">{t('invoices.status.created', 'Created')}</MenuItem>
+                                    <MenuItem value="SENT">{t('invoices.status.sent', 'Sent')}</MenuItem>
+                                    <MenuItem value="PAID">{t('invoices.status.paid', 'Paid')}</MenuItem>
+                                    <MenuItem value="CANCELLED">{t('invoices.status.cancelled', 'Cancelled')}</MenuItem>
+                                </Select>
+                            </FormControl>
                         </Grid>
                         <Grid item xs={12} sm={6}>
                             <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true }} fullWidth margin="normal" />
