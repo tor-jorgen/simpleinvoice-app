@@ -206,16 +206,16 @@ function GenerateInvoice() {
         if (!validate()) return;
         // Prepare invoice data for POST
         const invoice = {
-            invoiceNo: nextInvoiceNumber,
+            invoice_no: nextInvoiceNumber,
             status: 'CREATED',
-            generatedTime: today,
-            dueDate,
-            invoiceLines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
+            generated_date: today,
+            due_date: dueDate,
+            invoice_lines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
             households: checkedHouseholds,
         };
         try {
             // POST to backend
-            const response = await fetch(`${API_BASE_URL}/invoices`, {
+            const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
