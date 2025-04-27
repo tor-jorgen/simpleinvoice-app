@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -203,6 +203,41 @@ function Invoices() {
     }
   }, [id, invoices]);
 
+  // --- FOCUS MANAGEMENT FOR HOUSEHOLD FIELD ---
+  const householdInputRef = useRef(null);
+  const [shouldFocusHousehold, setShouldFocusHousehold] = useState(false);
+
+  const focusHousehold = () => {
+    if (householdInputRef.current) {
+      householdInputRef.current.focus();
+    }
+  };
+
+  // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoiceNo change)
+  useEffect(() => {
+    if (shouldFocusHousehold && householdInputRef.current) {
+      focusHousehold();
+      setShouldFocusHousehold(false);
+    }
+  }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoiceNo]);
+
+  // --- FOCUS MANAGEMENT FOR PRODUCT FIELD ---
+  const productInputRefs = useRef([]); // Array of refs for each product line
+  const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+
+  const focusProduct = (idx) => {
+    const ref = productInputRefs.current[idx];
+    if (ref) ref.focus();
+  };
+
+  useEffect(() => {
+    if (shouldFocusProduct && productInputRefs.current.length > 0) {
+      // Focus the last product line's input
+      focusProduct(productInputRefs.current.length - 1);
+      setShouldFocusProduct(false);
+    }
+  }, [shouldFocusProduct, formData.products.length]);
+
   const resetForm = () => {
     setFormData({
       ...initialFormState,
@@ -210,7 +245,51 @@ function Invoices() {
       generatedTime: new Date(),
       dueDate: getInitialDueDate(new Date())
     });
+    setShouldFocusHousehold(true);
   };
+
+  const handleEdit = (invoice) => {
+    // Transform the invoice data for editing
+    const editData = {
+      ...invoice,
+      status: invoice.status || defaultStatus,
+      generatedTime: new Date(invoice.generatedTime),
+      dueDate: new Date(invoice.dueDate),
+      products: invoice.products.map(product => ({
+        id: product.id, // Preserve the server-generated line ID
+        productId: product.productId,
+        quantity: product.quantity
+      }))
+    };
+    setFormData(editData);
+    setEditingId(invoice.id);
+    setShouldFocusHousehold(true);
+  };
+
+  // Focus after delete
+  const handleDelete = async () => {
+    if (!deleteDialog.id) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        }
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
+    } catch (error) {
+      console.error('Error deleting invoice:', error);
+    }
+    closeDeleteDialog();
+    resetForm(); // Clear the form after delete
+    setShouldFocusHousehold(true);
+  };
+
+  useEffect(() => {
+    setShouldFocusHousehold(true);
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -256,6 +335,7 @@ function Invoices() {
       ...prev,
       products: [...prev.products, { ...initialProductLine }]
     }));
+    setShouldFocusProduct(true);
   };
 
   const removeProductLine = (index) => {
@@ -413,52 +493,6 @@ function Invoices() {
     }
   };
 
-  const handleEdit = (invoice) => {
-    // Transform the invoice data for editing
-    const editData = {
-      ...invoice,
-      status: invoice.status || defaultStatus,
-      generatedTime: new Date(invoice.generatedTime),
-      dueDate: new Date(invoice.dueDate),
-      products: invoice.products.map(product => ({
-        id: product.id, // Preserve the server-generated line ID
-        productId: product.productId,
-        quantity: product.quantity
-      }))
-    };
-    setFormData(editData);
-    setEditingId(invoice.id);
-  };
-
-  // --- Invoice Delete Dialog State ---
-  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
-
-  const openDeleteDialog = (id) => {
-    setDeleteDialog({ open: true, id });
-  };
-
-  const closeDeleteDialog = () => {
-    setDeleteDialog({ open: false, id: null });
-  };
-
-  const handleDelete = async () => {
-    if (!deleteDialog.id) return;
-    try {
-      const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-        }
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
-    } catch (error) {
-      console.error('Error deleting invoice:', error);
-    }
-    closeDeleteDialog();
-  };
-
   const getHouseholdName = (householdId) => {
     const household = households.find(h => h.id === householdId);
     return household ? household.name : 'Unknown';
@@ -545,6 +579,17 @@ function Invoices() {
   // --- ERROR DIALOG STATE ---
   const [errorDialog, setErrorDialog] = useState({ open: false, message: '' });
 
+  // --- Invoice Delete Dialog State ---
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+
+  const openDeleteDialog = (id) => {
+    setDeleteDialog({ open: true, id });
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteDialog({ open: false, id: null });
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -587,6 +632,11 @@ function Invoices() {
                     error={!!errors.householdId}
                     helperText={errors.householdId}
                     name="householdId"
+                    // Attach input ref via prop expected by SearchableSelect
+                    inputRef={node => {
+                      // node is the input element from TextField inside Autocomplete
+                      householdInputRef.current = node;
+                    }}
                   />
                 </FormControl>
               </Grid>
@@ -669,8 +719,14 @@ function Invoices() {
                   variant="outlined"
                   color="secondary"
                   sx={{ mb: 2 }}
-                  onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
-                  disabled={invoicesLoadError}
+                  onClick={() => {
+                    setFormData(prev => ({
+                      ...prev,
+                      products: [{ ...initialProductLine }]
+                    }));
+                    setShouldFocusProduct(true);
+                  }}
+                  disabled={true}
                 >
                   {t('invoices.form.clear')}
                 </Button>
@@ -692,6 +748,7 @@ function Invoices() {
                           error={!!errors[`product-${index}-productId`]}
                           helperText={errors[`product-${index}-productId`]}
                           name={`product-${index}-productId`}
+                          inputRef={node => { productInputRefs.current[index] = node; }}
                         />
                       </FormControl>
                       <TextField
@@ -737,8 +794,17 @@ function Invoices() {
                     variant="outlined"
                     color="secondary"
                     sx={{ mb: 2 }}
-                    onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
-                    disabled={invoicesLoadError}
+                    onClick={() => {
+                      setFormData(prev => ({
+                        ...prev,
+                        products: prev.products.length === 0 ? [] : [
+                          ...prev.products.slice(0, -1),
+                          { ...initialProductLine }
+                        ]
+                      }));
+                      setShouldFocusProduct(true);
+                    }}
+                    disabled={invoicesLoadError || formData.products.length === 0}
                   >
                     {t('invoices.form.clear')}
                   </Button>
@@ -776,7 +842,12 @@ function Invoices() {
                 variant="outlined"
                 color="secondary"
                 sx={{ ml: 2 }}
-                onClick={() => { resetForm(); setEditingId(null); setErrors({}); }}
+                onClick={() => {
+                  resetForm();
+                  setEditingId(null);
+                  setErrors({});
+                  setShouldFocusHousehold(true);
+                }}
                 disabled={invoicesLoadError}
               >
                 {t('invoices.form.clear')}

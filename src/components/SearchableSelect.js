@@ -12,6 +12,7 @@ import { TextField, Autocomplete } from '@mui/material';
  * @param {boolean} [error] - If true, marks as error.
  * @param {string} [id] - Optional id for the field.
  * @param {string} [name] - Optional name for the field.
+ * @param {React.Ref} [inputRef] - Optional ref for the input field.
  */
 const SearchableSelect = ({
   options,
@@ -23,6 +24,7 @@ const SearchableSelect = ({
   error = false,
   id,
   name,
+  inputRef,
 }) => {
   // Find the option object for the current value
   const selectedOption = options.find(opt => opt.value === value) || null;
@@ -53,6 +55,7 @@ const SearchableSelect = ({
           helperText={helperText}
           id={id}
           name={name}
+          inputRef={inputRef}
         />
       )}
       fullWidth
