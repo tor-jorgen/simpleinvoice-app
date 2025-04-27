@@ -213,12 +213,13 @@ function Invoices() {
     }
   };
 
+  // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoiceNo change)
   useEffect(() => {
     if (shouldFocusHousehold && householdInputRef.current) {
       focusHousehold();
       setShouldFocusHousehold(false);
     }
-  }, [shouldFocusHousehold, householdInputRef.current]);
+  }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoiceNo]);
 
   const resetForm = () => {
     setFormData({
