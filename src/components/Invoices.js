@@ -68,7 +68,7 @@ const updateLastInvoiceNumber = () => {
 const defaultStatus = 'CREATED';
 const initialFormState = {
   id: '',
-  invoiceNo: '',
+  invoice_number: '',
   generatedTime: new Date(),
   dueDate: getInitialDueDate(new Date()),
   householdId: '',
@@ -122,7 +122,6 @@ function Invoices() {
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormState,
-    // invoiceNo: getNextInvoiceNumber()
   }));
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
@@ -139,7 +138,6 @@ function Invoices() {
     if (!editingId) {
       setFormData(prev => ({
         ...prev,
-        // invoiceNo: getNextInvoiceNumber()
       }));
     }
   }, [editingId]);
@@ -148,15 +146,15 @@ function Invoices() {
     localStorage.setItem('invoices', JSON.stringify(invoices));
   }, [invoices]);
 
-  // Add fetch for invoices from backend on mount
-  useEffect(() => {
-    fetch('http://localhost:8080/invoices')
+  // Add a reusable fetchInvoicesFromBackend function
+  const fetchInvoicesFromBackend = () => {
+    fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices`)
       .then(res => res.json())
       .then(data => {
         if (data && Array.isArray(data.invoices)) {
           setInvoices(data.invoices.map(inv => ({
             id: inv.id,
-            invoiceNo: typeof inv.invoice_number !== 'undefined' && inv.invoice_number !== null ? String(inv.invoice_number) : '',
+            invoice_number: inv.invoice_number !== undefined && inv.invoice_number !== null ? String(inv.invoice_number) : '',
             status: inv.status,
             generatedTime: inv.generated_date && !isNaN(Date.parse(inv.generated_date)) ? new Date(inv.generated_date) : '',
             dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
@@ -184,6 +182,11 @@ function Invoices() {
         setInvoicesLoadError(true);
         console.error('Failed to fetch invoices from backend:', err);
       });
+  };
+
+  // Replace the useEffect for fetching invoices on mount to use this function
+  useEffect(() => {
+    fetchInvoicesFromBackend();
   }, []);
 
   useEffect(() => {
@@ -194,7 +197,6 @@ function Invoices() {
         setFormData({
           ...formData,
           ...invoiceToEdit,
-          invoiceNo: invoiceToEdit.invoice_number || invoiceToEdit.invoiceNo || '',
           householdId: invoiceToEdit.household?.id || invoiceToEdit.householdId || '',
           products: Array.isArray(invoiceToEdit.products) ? invoiceToEdit.products : [],
           dueDate: invoiceToEdit.due_date || invoiceToEdit.dueDate || new Date(),
@@ -203,6 +205,11 @@ function Invoices() {
       }
     }
   }, [id, invoices]);
+
+  // Automatically clear old invoices from localStorage on component mount
+  useEffect(() => {
+    localStorage.removeItem('invoices');
+  }, []);
 
   // --- FOCUS MANAGEMENT FOR HOUSEHOLD FIELD ---
   const householdInputRef = useRef(null);
@@ -214,13 +221,13 @@ function Invoices() {
     }
   };
 
-  // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoiceNo change)
+  // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoice_number change)
   useEffect(() => {
     if (shouldFocusHousehold && householdInputRef.current) {
       focusHousehold();
       setShouldFocusHousehold(false);
     }
-  }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoiceNo]);
+  }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoice_number]);
 
   // --- FOCUS MANAGEMENT FOR PRODUCT FIELD ---
   const productInputRefs = useRef([]); // Array of refs for each product line
@@ -242,7 +249,6 @@ function Invoices() {
   const resetForm = () => {
     setFormData({
       ...initialFormState,
-      // invoiceNo: getNextInvoiceNumber(),
       generatedTime: new Date(),
       dueDate: getInitialDueDate(new Date())
     });
@@ -279,7 +285,7 @@ function Invoices() {
         }
       });
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
+      await fetchInvoicesFromBackend();
     } catch (error) {
       console.error('Error deleting invoice:', error);
     }
@@ -402,7 +408,7 @@ function Invoices() {
     const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
 
     const invoiceData = {
-      // invoice_number: parseInt(formData.invoiceNo),
+      invoice_number: formData.invoice_number,
       status: formData.status,
       generated_date: formData.generatedTime instanceof Date ? formData.generatedTime.toISOString() : formData.generatedTime,
       due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
@@ -426,6 +432,9 @@ function Invoices() {
       invoice_lines: invoiceLines
     };
 
+    // Prepare invoiceData for PUT/POST (do NOT include invoice_number)
+    const { invoice_number, ...invoiceDataWithoutNumber } = invoiceData;
+
     try {
       let response;
       if (editingId !== null) {
@@ -436,7 +445,7 @@ function Invoices() {
             'Content-Type': 'application/json',
             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
-          body: JSON.stringify(invoiceData)
+          body: JSON.stringify(invoiceDataWithoutNumber)
         });
       } else {
         // Create new invoice
@@ -446,7 +455,7 @@ function Invoices() {
             'Content-Type': 'application/json',
             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
           },
-          body: JSON.stringify(invoiceData)
+          body: JSON.stringify(invoiceDataWithoutNumber)
         });
       }
 
@@ -456,37 +465,13 @@ function Invoices() {
 
       const savedInvoice = await response.json();
       
-      // Transform the server response to match our local data structure
-      const transformedInvoice = {
-        id: savedInvoice.id,
-        invoiceNo: typeof savedInvoice.invoice_number !== 'undefined' && savedInvoice.invoice_number !== null ? String(savedInvoice.invoice_number) : '',
-        status: savedInvoice.status,
-        generatedTime: savedInvoice.generated_date && !isNaN(Date.parse(savedInvoice.generated_date)) ? new Date(savedInvoice.generated_date) : '',
-        dueDate: savedInvoice.due_date && !isNaN(Date.parse(savedInvoice.due_date)) ? new Date(savedInvoice.due_date) : '',
-        householdId: savedInvoice.household?.id ?? '',
-        products: Array.isArray(savedInvoice.invoice_lines)
-          ? savedInvoice.invoice_lines.map(line => ({
-              id: line.id,
-              productId: line.product?.id ?? '',
-              quantity: line.quantity,
-              code: line.product?.code ?? '',
-              name: line.product?.name ?? '',
-              price: line.product?.price ?? 0,
-              currency: line.product?.currency ?? '',
-            }))
-          : []
-      };
-
-      // Update local state with the transformed invoice data
-      if (editingId !== null) {
-        setInvoices(invoices.map((inv) =>
-          inv.id === editingId ? transformedInvoice : inv
-        ));
-        setEditingId(null);
-      } else {
-        setInvoices([...invoices, transformedInvoice]);
-        updateLastInvoiceNumber();
+      // Update last_invoice_number in localStorage if present in response
+      if (savedInvoice && savedInvoice.invoice_number) {
+        localStorage.setItem('last_invoice_number', savedInvoice.invoice_number.toString());
       }
+      
+      // Fetch invoices from backend to update local state
+      await fetchInvoicesFromBackend();
       resetForm();
     } catch (error) {
       console.error('Error saving invoice:', error);
@@ -505,7 +490,7 @@ function Invoices() {
   };
 
   // Add sorting state and handler
-  const [orderBy, setOrderBy] = useState('invoiceNo');
+  const [orderBy, setOrderBy] = useState('invoice_number');
   const [order, setOrder] = useState('asc');
 
   const handleSort = (column) => {
@@ -558,7 +543,7 @@ function Invoices() {
   const [filterYear, setFilterYear] = useState('');
 
   const filteredInvoices = sortedInvoices.filter(inv => {
-    const invoiceNoMatch = inv.invoiceNo.toLowerCase().includes(filterText.toLowerCase());
+    const invoiceNoMatch = (inv.invoice_number || '').toString().toLowerCase().includes(filterText.toLowerCase());
     const householdName = getHouseholdName(inv.householdId);
     const householdMatch = householdName.toLowerCase().includes(filterText.toLowerCase());
     const statusMatch = filterStatus ? inv.status === filterStatus : true;
@@ -567,7 +552,7 @@ function Invoices() {
   });
 
   const sortableColumns = [
-    { key: 'invoiceNo', label: t('invoices.table.invoice_no', 'Invoice #') },
+    { key: 'invoice_number', label: t('invoices.table.invoice_no', 'Invoice #') },
     { key: 'householdId', label: t('invoices.table.household', 'Household') },
     { key: 'status', label: t('invoices.table.status', 'Status') },
     { key: 'generatedTime', label: t('invoices.table.generated', 'Generated') },
@@ -633,9 +618,9 @@ function Invoices() {
             <Grid container spacing={2}>
               <Grid item xs={12} md={6}>
                 <TextField
-                  name="invoiceNo"
+                  name="invoice_number"
                   label={t('invoices.form.invoice_no')}
-                  value={formData.invoiceNo}
+                  value={formData.invoice_number}
                   onChange={handleInputChange}
                   fullWidth
                   margin="normal"
@@ -949,7 +934,7 @@ function Invoices() {
             <TableBody>
               {filteredInvoices.map((invoice) => (
                 <TableRow key={invoice.id}>
-                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{invoice.invoiceNo}</TableCell>
+                  <TableCell align="right" sx={{ minWidth: 80, width: 100 }}>{invoice.invoice_number}</TableCell>
                   <TableCell sx={{ minWidth: 120, width: 180 }}>{getHouseholdName(invoice.householdId)}</TableCell>
                   <TableCell sx={{ minWidth: 100, width: 120 }}>{invoice.status}</TableCell>
                   <TableCell sx={{ minWidth: 140, width: 180 }}>{new Date(invoice.generatedTime).toLocaleString()}</TableCell>
