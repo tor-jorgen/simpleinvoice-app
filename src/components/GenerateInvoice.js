@@ -240,6 +240,16 @@ function GenerateInvoice() {
         }
     };
 
+    // --- CLEAR FORM FUNCTION ---
+    const handleClearForm = () => {
+        setInvoiceLines([{id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}]);
+        setCheckedHouseholds([]);
+        setDueDate(format(addDays(new Date(), defaultDueDays), 'yyyy-MM-dd'));
+        setErrors({});
+        setSubmitError("");
+        setShouldFocusProduct(true);
+    };
+
     // Add a derived state to track if the server is unavailable
     const serverUnavailable = !!loadError;
 
@@ -325,9 +335,24 @@ function GenerateInvoice() {
                             ))}
                         </List>
                     </Box>
-                    <Button type="submit" variant="contained" color="primary" sx={{ mt: 3 }} disabled={serverUnavailable}>
-                        {t('generate_invoice.generate', 'Generate Invoice')}
-                    </Button>
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
+                        <Button
+                            type="submit"
+                            variant="contained"
+                            color="primary"
+                            disabled={serverUnavailable}
+                        >
+                            {t('generate_invoice.generate', 'Generate')}
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            color="secondary"
+                            onClick={handleClearForm}
+                            disabled={serverUnavailable}
+                        >
+                            {t('generate_invoice.clear', 'Clear')}
+                        </Button>
+                    </Box>
                 </form>
             </Paper>
         </Container>
