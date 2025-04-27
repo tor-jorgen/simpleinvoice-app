@@ -266,6 +266,7 @@ function Invoices() {
       console.error('Error deleting invoice:', error);
     }
     closeDeleteDialog();
+    resetForm(); // Clear the form after delete
     setShouldFocusHousehold(true);
   };
 
