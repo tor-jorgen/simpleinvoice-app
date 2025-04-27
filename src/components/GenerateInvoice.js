@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useRef} from 'react';
 import {
     Box,
     Button,
@@ -45,6 +45,10 @@ function GenerateInvoice() {
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
+
+    // --- Product Input Refs for Focus Management ---
+    const productInputRefs = useRef([]);
+    const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
 
     // Fetch config, products, households
     useEffect(() => {
@@ -128,6 +132,21 @@ function GenerateInvoice() {
         }
     }, []);
 
+    useEffect(() => {
+        setShouldFocusProduct(true);
+    }, []);
+
+    useEffect(() => {
+        if (shouldFocusProduct && productInputRefs.current[0]) {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    productInputRefs.current[0]?.focus();
+                    setShouldFocusProduct(false);
+                });
+            });
+        }
+    }, [shouldFocusProduct, invoiceLines.length]);
+
     const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
     const nextInvoiceNumber = lastInvoiceNumber + 1;
 
@@ -136,6 +155,7 @@ function GenerateInvoice() {
             ...invoiceLines,
             {id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0},
         ]);
+        setShouldFocusProduct(true);
     };
 
     const handleDeleteLine = (id) => {
@@ -275,6 +295,7 @@ function GenerateInvoice() {
                                         error={!!errors[`product-${idx}`]}
                                         helperText={errors[`product-${idx}`]}
                                         name={`product-${idx}`}
+                                        inputRef={el => productInputRefs.current[idx] = el}
                                     />
                                 </Grid>
                                 <Grid item sx={{ flex: 1, minWidth: 120 }}>
