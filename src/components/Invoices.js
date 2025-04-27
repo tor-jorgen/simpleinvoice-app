@@ -55,13 +55,14 @@ const getInitialDueDate = (generatedTime) => {
 };
 
 const getNextInvoiceNumber = () => {
-  const lastNumber = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
+  // Try to get from Settings (localStorage), fallback to 0
+  const lastNumber = parseInt(localStorage.getItem('last_invoice_number'), 10) || 0;
   return (lastNumber + 1).toString();
 };
 
 const updateLastInvoiceNumber = () => {
-  const lastNumber = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
-  localStorage.setItem('lastInvoiceNumber', (lastNumber + 1).toString());
+  const lastNumber = parseInt(localStorage.getItem('last_invoice_number'), 10) || 0;
+  localStorage.setItem('last_invoice_number', (lastNumber + 1).toString());
 };
 
 const defaultStatus = 'CREATED';
@@ -121,7 +122,7 @@ function Invoices() {
 
   const [formData, setFormData] = useState(() => ({
     ...initialFormState,
-    invoiceNo: getNextInvoiceNumber()
+    // invoiceNo: getNextInvoiceNumber()
   }));
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState({});
@@ -138,7 +139,7 @@ function Invoices() {
     if (!editingId) {
       setFormData(prev => ({
         ...prev,
-        invoiceNo: getNextInvoiceNumber()
+        // invoiceNo: getNextInvoiceNumber()
       }));
     }
   }, [editingId]);
@@ -241,7 +242,7 @@ function Invoices() {
   const resetForm = () => {
     setFormData({
       ...initialFormState,
-      invoiceNo: getNextInvoiceNumber(),
+      // invoiceNo: getNextInvoiceNumber(),
       generatedTime: new Date(),
       dueDate: getInitialDueDate(new Date())
     });
@@ -401,7 +402,7 @@ function Invoices() {
     const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
 
     const invoiceData = {
-      invoice_number: parseInt(formData.invoiceNo),
+      // invoice_number: parseInt(formData.invoiceNo),
       status: formData.status,
       generated_date: formData.generatedTime instanceof Date ? formData.generatedTime.toISOString() : formData.generatedTime,
       due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
@@ -589,6 +590,27 @@ function Invoices() {
   const closeDeleteDialog = () => {
     setDeleteDialog({ open: false, id: null });
   };
+
+  // --- SETTINGS FETCH ON PAGE OPEN ---
+  useEffect(() => {
+    async function fetchSettings() {
+      try {
+        const res = await fetch(`${API_BASE_URL || 'http://localhost:8080'}/settings`);
+        const data = await res.json();
+        if (data && (data.last_invoice_number || (data.settings && data.settings.last_invoice_number))) {
+          const last = data.last_invoice_number || (data.settings && data.settings.last_invoice_number) || 0;
+          localStorage.setItem('last_invoice_number', last.toString());
+        }
+        if (data && (data.default_due_days || (data.settings && data.settings.default_due_days))) {
+          const due = data.default_due_days || (data.settings && data.settings.default_due_days) || 30;
+          localStorage.setItem('defaultDueDays', due.toString());
+        }
+      } catch (err) {
+        // Optionally handle error
+      }
+    }
+    fetchSettings();
+  }, []);
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
