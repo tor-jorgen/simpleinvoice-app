@@ -719,7 +719,13 @@ function Invoices() {
                   variant="outlined"
                   color="secondary"
                   sx={{ mb: 2 }}
-                  onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                  onClick={() => {
+                    setFormData(prev => ({
+                      ...prev,
+                      products: [{ ...initialProductLine }]
+                    }));
+                    setShouldFocusProduct(true);
+                  }}
                   disabled={invoicesLoadError}
                 >
                   {t('invoices.form.clear')}
@@ -788,7 +794,16 @@ function Invoices() {
                     variant="outlined"
                     color="secondary"
                     sx={{ mb: 2 }}
-                    onClick={() => setFormData(prev => ({ ...prev, products: [{ ...initialProductLine }] }))}
+                    onClick={() => {
+                      setFormData(prev => ({
+                        ...prev,
+                        products: prev.products.length === 0 ? [] : [
+                          ...prev.products.slice(0, -1),
+                          { ...initialProductLine }
+                        ]
+                      }));
+                      setShouldFocusProduct(true);
+                    }}
                     disabled={invoicesLoadError}
                   >
                     {t('invoices.form.clear')}
