@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import {
   Container,
   Paper,
@@ -203,6 +203,23 @@ function Invoices() {
     }
   }, [id, invoices]);
 
+  // --- FOCUS MANAGEMENT FOR HOUSEHOLD FIELD ---
+  const householdInputRef = useRef(null);
+  const [shouldFocusHousehold, setShouldFocusHousehold] = useState(false);
+
+  const focusHousehold = () => {
+    if (householdInputRef.current) {
+      householdInputRef.current.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (shouldFocusHousehold && householdInputRef.current) {
+      focusHousehold();
+      setShouldFocusHousehold(false);
+    }
+  }, [shouldFocusHousehold, householdInputRef.current]);
+
   const resetForm = () => {
     setFormData({
       ...initialFormState,
@@ -210,7 +227,50 @@ function Invoices() {
       generatedTime: new Date(),
       dueDate: getInitialDueDate(new Date())
     });
+    setShouldFocusHousehold(true);
   };
+
+  const handleEdit = (invoice) => {
+    // Transform the invoice data for editing
+    const editData = {
+      ...invoice,
+      status: invoice.status || defaultStatus,
+      generatedTime: new Date(invoice.generatedTime),
+      dueDate: new Date(invoice.dueDate),
+      products: invoice.products.map(product => ({
+        id: product.id, // Preserve the server-generated line ID
+        productId: product.productId,
+        quantity: product.quantity
+      }))
+    };
+    setFormData(editData);
+    setEditingId(invoice.id);
+    setShouldFocusHousehold(true);
+  };
+
+  // Focus after delete
+  const handleDelete = async () => {
+    if (!deleteDialog.id) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        }
+      });
+      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
+    } catch (error) {
+      console.error('Error deleting invoice:', error);
+    }
+    closeDeleteDialog();
+    setShouldFocusHousehold(true);
+  };
+
+  useEffect(() => {
+    setShouldFocusHousehold(true);
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -256,6 +316,7 @@ function Invoices() {
       ...prev,
       products: [...prev.products, { ...initialProductLine }]
     }));
+    setShouldFocusHousehold(true);
   };
 
   const removeProductLine = (index) => {
@@ -413,52 +474,6 @@ function Invoices() {
     }
   };
 
-  const handleEdit = (invoice) => {
-    // Transform the invoice data for editing
-    const editData = {
-      ...invoice,
-      status: invoice.status || defaultStatus,
-      generatedTime: new Date(invoice.generatedTime),
-      dueDate: new Date(invoice.dueDate),
-      products: invoice.products.map(product => ({
-        id: product.id, // Preserve the server-generated line ID
-        productId: product.productId,
-        quantity: product.quantity
-      }))
-    };
-    setFormData(editData);
-    setEditingId(invoice.id);
-  };
-
-  // --- Invoice Delete Dialog State ---
-  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
-
-  const openDeleteDialog = (id) => {
-    setDeleteDialog({ open: true, id });
-  };
-
-  const closeDeleteDialog = () => {
-    setDeleteDialog({ open: false, id: null });
-  };
-
-  const handleDelete = async () => {
-    if (!deleteDialog.id) return;
-    try {
-      const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
-        method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-        }
-      });
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-      setInvoices(invoices.filter((invoice) => invoice.id !== deleteDialog.id));
-    } catch (error) {
-      console.error('Error deleting invoice:', error);
-    }
-    closeDeleteDialog();
-  };
-
   const getHouseholdName = (householdId) => {
     const household = households.find(h => h.id === householdId);
     return household ? household.name : 'Unknown';
@@ -545,6 +560,17 @@ function Invoices() {
   // --- ERROR DIALOG STATE ---
   const [errorDialog, setErrorDialog] = useState({ open: false, message: '' });
 
+  // --- Invoice Delete Dialog State ---
+  const [deleteDialog, setDeleteDialog] = useState({ open: false, id: null });
+
+  const openDeleteDialog = (id) => {
+    setDeleteDialog({ open: true, id });
+  };
+
+  const closeDeleteDialog = () => {
+    setDeleteDialog({ open: false, id: null });
+  };
+
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
@@ -587,6 +613,11 @@ function Invoices() {
                     error={!!errors.householdId}
                     helperText={errors.householdId}
                     name="householdId"
+                    // Attach input ref via prop expected by SearchableSelect
+                    inputRef={node => {
+                      // node is the input element from TextField inside Autocomplete
+                      householdInputRef.current = node;
+                    }}
                   />
                 </FormControl>
               </Grid>
@@ -776,7 +807,12 @@ function Invoices() {
                 variant="outlined"
                 color="secondary"
                 sx={{ ml: 2 }}
-                onClick={() => { resetForm(); setEditingId(null); setErrors({}); }}
+                onClick={() => {
+                  resetForm();
+                  setEditingId(null);
+                  setErrors({});
+                  setShouldFocusHousehold(true);
+                }}
                 disabled={invoicesLoadError}
               >
                 {t('invoices.form.clear')}
