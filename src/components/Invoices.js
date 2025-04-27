@@ -221,6 +221,23 @@ function Invoices() {
     }
   }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoiceNo]);
 
+  // --- FOCUS MANAGEMENT FOR PRODUCT FIELD ---
+  const productInputRefs = useRef([]); // Array of refs for each product line
+  const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+
+  const focusProduct = (idx) => {
+    const ref = productInputRefs.current[idx];
+    if (ref) ref.focus();
+  };
+
+  useEffect(() => {
+    if (shouldFocusProduct && productInputRefs.current.length > 0) {
+      // Focus the last product line's input
+      focusProduct(productInputRefs.current.length - 1);
+      setShouldFocusProduct(false);
+    }
+  }, [shouldFocusProduct, formData.products.length]);
+
   const resetForm = () => {
     setFormData({
       ...initialFormState,
@@ -318,7 +335,7 @@ function Invoices() {
       ...prev,
       products: [...prev.products, { ...initialProductLine }]
     }));
-    setShouldFocusHousehold(true);
+    setShouldFocusProduct(true);
   };
 
   const removeProductLine = (index) => {
@@ -725,6 +742,7 @@ function Invoices() {
                           error={!!errors[`product-${index}-productId`]}
                           helperText={errors[`product-${index}-productId`]}
                           name={`product-${index}-productId`}
+                          inputRef={node => { productInputRefs.current[index] = node; }}
                         />
                       </FormControl>
                       <TextField
