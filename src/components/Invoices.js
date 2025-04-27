@@ -836,7 +836,7 @@ function Invoices() {
                 sx={{ backgroundColor: theme.palette.custom.invoices }}
                 disabled={invoicesLoadError}
               >
-                {editingId !== null ? t('invoices.edit_invoice') : t('invoices.add_invoice')}
+                {editingId !== null ? t('invoices.edit_invoice_button') : t('invoices.add_invoice')}
               </Button>
               <Button
                 variant="outlined"
