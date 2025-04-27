@@ -329,13 +329,13 @@ function Invoices() {
       household: {
         id: selectedHousehold.id,
         address: selectedHousehold.address,
-        zip_code: selectedHousehold.zipCode,
+        zip_code: selectedHousehold.zip_code,
         city: selectedHousehold.city,
         country: selectedHousehold.country,
         persons: selectedHousehold.persons.map(person => ({
           id: person.id,
-          first_name: person.firstName,
-          last_name: person.lastName,
+          first_name: person.first_name,
+          last_name: person.last_name,
           email_address: person.email,
           phone_number: person.phone
         }))
