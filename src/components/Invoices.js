@@ -627,7 +627,7 @@ function Invoices() {
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-        <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
+        <Box sx={{ minWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h4" sx={{ ml: 0, mb: 2 }}>{t('invoices.title')}</Typography>
             {invoicesLoadError && (
@@ -637,7 +637,7 @@ function Invoices() {
             )}
           </Paper>
         </Box>
-        <Paper sx={{ p: 3, mb: 4, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
+        <Paper sx={{ p: 3, mb: 4, minWidth: 1200, opacity: invoicesLoadError ? 0.5 : 1, pointerEvents: invoicesLoadError ? 'none' : 'auto' }}>
           <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>
             {editingId !== null ? t('invoices.edit_invoice') : t('invoices.new_invoice')}
           </Typography>
@@ -944,7 +944,7 @@ function Invoices() {
           </Button>
         </Box>
         {/* END FILTER BAR */}
-        <TableContainer component={Paper}>
+        <TableContainer component={Paper} sx={{ mt: 4, minWidth: 1200 }}>
           <Table>
             <TableHead>
               <TableRow>
