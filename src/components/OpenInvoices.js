@@ -11,7 +11,6 @@ import {
   TableHead,
   TableRow,
   TextField,
-  TableSortLabel,
   CircularProgress,
   Alert,
   Button,
@@ -199,14 +198,13 @@ export default function OpenInvoices() {
                 <TableHead>
                   <TableRow>
                     {columns.map((col) => (
-                      <TableCell key={col.id} sortDirection={orderBy === col.id ? order : false}>
-                        <TableSortLabel
-                          active={orderBy === col.id}
-                          direction={orderBy === col.id ? order : 'asc'}
-                          onClick={() => handleRequestSort(col.id)}
-                        >
-                          {t(col.label, col.default)}
-                        </TableSortLabel>
+                      <TableCell
+                        key={col.id}
+                        onClick={col.id !== 'actions' ? () => handleRequestSort(col.id) : undefined}
+                        sx={{ cursor: col.id !== 'actions' ? 'pointer' : 'default', fontWeight: 'bold' }}
+                      >
+                        {t(col.label, col.default)}
+                        {orderBy === col.id && col.id !== 'actions' ? (order === 'asc' ? ' ▲' : ' ▼') : ''}
                       </TableCell>
                     ))}
                   </TableRow>
