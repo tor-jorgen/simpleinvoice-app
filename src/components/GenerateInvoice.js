@@ -39,7 +39,6 @@ function GenerateInvoice() {
     const [checkedHouseholds, setCheckedHouseholds] = useState([]);
     const [invoiceLines, setInvoiceLines] = useState([]);
     const [dueDate, setDueDate] = useState('');
-    const [lastInvoiceNumber, setLastInvoiceNumber] = useState(0);
     const [defaultDueDays, setDefaultDueDays] = useState(30);
     const [loading, setLoading] = useState(true);
     const [errors, setErrors] = useState({});
@@ -58,9 +57,7 @@ function GenerateInvoice() {
             setLoadError("");
             try {
                 // Simulate config fetch from localStorage (as in Settings.js)
-                const lastInv = parseInt(localStorage.getItem('lastInvoiceNumber'), 10) || 0;
                 const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
-                setLastInvoiceNumber(lastInv);
                 setDefaultDueDays(dueDays);
                 // Fetch products (active only)
                 const productRes = await fetch(`${API_BASE_URL}/products?active_only=true`);
@@ -149,7 +146,6 @@ function GenerateInvoice() {
     }, [shouldFocusProduct, invoiceLines.length]);
 
     const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
-    const nextInvoiceNumber = lastInvoiceNumber + 1;
 
     const handleAddLine = () => {
         setInvoiceLines([
@@ -211,7 +207,6 @@ function GenerateInvoice() {
         if (!validate()) return;
         // Prepare invoice data for POST
         const invoice = {
-            invoice_no: nextInvoiceNumber,
             status: status,
             generated_date: today,
             due_date: dueDate,
@@ -236,8 +231,6 @@ function GenerateInvoice() {
                 }
                 setSubmitError(t('generate_invoice.generate_invoice_error', 'Failed to generate invoices. Server unavailable.') + (errorText ? ` (${errorText})` : ''));
             } else {
-                // Update lastInvoiceNumber in localStorage
-                localStorage.setItem('lastInvoiceNumber', nextInvoiceNumber.toString());
                 navigate('/invoices');
             }
         } catch (err) {
@@ -282,9 +275,6 @@ function GenerateInvoice() {
                 </Typography>
                 <form autoComplete="off" onSubmit={handleSubmit}>
                     <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6}>
-                            <TextField label={t('generate_invoice.invoice_no', 'Invoice Number')} value={nextInvoiceNumber} InputProps={{ readOnly: true }} fullWidth margin="normal" />
-                        </Grid>
                         <Grid item xs={12} sm={6}>
                             <FormControl fullWidth margin="normal">
                                 <InputLabel>{t('generate_invoice.status', 'Status')}</InputLabel>
