@@ -239,6 +239,16 @@ function GenerateInvoice() {
                 }
                 setSubmitError(t('generate_invoice.generate_invoice_error', 'Failed to generate invoices. Server unavailable.') + (errorText ? ` (${errorText})` : ''));
             } else {
+                // After successful submission, focus product on the first line
+                setTimeout(() => {
+                    const input = productInputRefs.current[0];
+                    if (input) {
+                        input.focus();
+                        if (input.setSelectionRange) {
+                            input.setSelectionRange(0, 0);
+                        }
+                    }
+                }, 0);
                 navigate('/invoices');
             }
         } catch (err) {
@@ -254,7 +264,15 @@ function GenerateInvoice() {
         setStatus('CREATED');
         setErrors({});
         setSubmitError("");
-        setShouldFocusProduct(true);
+        setTimeout(() => {
+            const input = productInputRefs.current[0];
+            if (input) {
+                input.focus();
+                if (input.setSelectionRange) {
+                    input.setSelectionRange(0, 0);
+                }
+            }
+        }, 0);
     };
 
     const handleClearLastLine = () => {
