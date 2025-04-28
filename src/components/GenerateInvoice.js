@@ -208,7 +208,6 @@ function GenerateInvoice() {
         // Prepare invoice data for POST
         const invoice = {
             status: status,
-            generated_date: today,
             due_date: dueDate,
             invoice_lines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
             households: checkedHouseholds,
@@ -247,6 +246,23 @@ function GenerateInvoice() {
         setErrors({});
         setSubmitError("");
         setShouldFocusProduct(true);
+    };
+
+    const handleClearLastLine = () => {
+        if (invoiceLines.length > 0) {
+            const lastIdx = invoiceLines.length - 1;
+            const lastLine = invoiceLines[lastIdx];
+            setInvoiceLines(invoiceLines.map((line, idx) => idx === lastIdx ? {id: line.id, productId: '', quantity: 1, totalPrice: 0} : line));
+            setTimeout(() => {
+                const input = productInputRefs.current[lastIdx];
+                if (input) {
+                    input.focus();
+                    if (input.setSelectionRange) {
+                        input.setSelectionRange(0, 0);
+                    }
+                }
+            }, 0);
+        }
     };
 
     // Add a derived state to track if the server is unavailable
@@ -291,9 +307,6 @@ function GenerateInvoice() {
                             </FormControl>
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <TextField label={t('generate_invoice.generated', 'Generated Date')} value={format(new Date(), 'yyyy-MM-dd HH:mm:ss')} InputProps={{ readOnly: true }} fullWidth margin="normal" />
-                        </Grid>
-                        <Grid item xs={12} sm={6}>
                             <TextField label={<span>{t('generate_invoice.due', 'Due Date')}<RedDot /></span>} type="date" value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''} onChange={handleDueDateChange} fullWidth margin="normal" InputLabelProps={{ shrink: true }} inputProps={{ required: false }} disabled={serverUnavailable} />
                         </Grid>
                     </Grid>
@@ -326,8 +339,17 @@ function GenerateInvoice() {
                                 </Grid>
                             </Grid>
                         ))}
-                        <Button variant="outlined" onClick={handleAddLine} sx={{ mt: 1 }} disabled={serverUnavailable}>
+                        <Button variant="outlined" onClick={handleAddLine} sx={{ mt: 1, mr: 1 }} disabled={serverUnavailable}>
                             <AddIcon /> {t('generate_invoice.add_line', 'Add Line')}
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            color="secondary"
+                            onClick={handleClearLastLine}
+                            sx={{ mt: 1 }}
+                            disabled={serverUnavailable || invoiceLines.length === 0}
+                        >
+                            {t('generate_invoice.clear_last_line', 'Clear Last Line')}
                         </Button>
                     </Box>
                     <Box mt={3}>
