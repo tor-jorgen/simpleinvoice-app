@@ -205,7 +205,9 @@ function GenerateInvoice() {
             if (!line.productId) newErrors[`product-${idx}`] = t('generate_invoice.product_required', 'Product is required.');
             if (!line.quantity || Number(line.quantity) < 1) newErrors[`quantity-${idx}`] = t('generate_invoice.quantity_required', 'Quantity is required.');
         });
-        if (!checkedHouseholds || checkedHouseholds.length === 0) newErrors.households = t('generate_invoice.at_least_one_household_required', 'At least one household is required.');
+        if (!checkedHouseholds || checkedHouseholds.length === 0) {
+            newErrors.households = t('generate_invoice.at_least_one_household_required', 'At least one household must be selected.');
+        }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -391,6 +393,11 @@ function GenerateInvoice() {
                                 </ListItem>
                             ))}
                         </List>
+                        {errors.households && (
+                            <Typography color="error" sx={{ mt: 1 }}>
+                                {errors.households}
+                            </Typography>
+                        )}
                     </Box>
                     <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
                         <Button
