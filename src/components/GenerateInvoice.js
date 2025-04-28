@@ -152,7 +152,16 @@ function GenerateInvoice() {
             ...invoiceLines,
             {id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0},
         ]);
-        setShouldFocusProduct(true);
+        setTimeout(() => {
+            const lastIdx = invoiceLines.length;
+            const input = productInputRefs.current[lastIdx];
+            if (input) {
+                input.focus();
+                if (input.setSelectionRange) {
+                    input.setSelectionRange(0, 0);
+                }
+            }
+        }, 0);
     };
 
     const handleDeleteLine = (id) => {
