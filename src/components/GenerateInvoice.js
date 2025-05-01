@@ -220,8 +220,16 @@ function GenerateInvoice() {
         const invoice = {
             status: status,
             due_date: dueDate,
-            invoice_lines: invoiceLines.map(({id, ...rest}) => rest), // hide id, server generates
-            households: checkedHouseholds,
+            total_price: invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
+            currency: 'EUR',
+            invoice_lines: invoiceLines.map((line, index) => ({
+                line_number: index + 1,
+                product_id: line.productId,
+                quantity: line.quantity,
+                total_price: line.totalPrice,
+                currency: 'EUR'
+            })),
+            household_ids: checkedHouseholds,
         };
         try {
             // POST to backend
