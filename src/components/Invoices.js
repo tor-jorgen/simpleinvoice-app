@@ -1,4 +1,4 @@
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
     Box,
     Button,
@@ -25,8 +25,7 @@ import {
     useTheme,
 } from '@mui/material';
 import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
-import {useLocation, useNavigate, useParams} from 'react-router-dom';
-import {ColorModeContext} from '../theme/ThemeContext';
+import {useLocation, useParams} from 'react-router-dom';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {DateTimePicker} from '@mui/x-date-pickers/DateTimePicker';
@@ -118,10 +117,9 @@ function Invoices() {
     }));
     const [editingId, setEditingId] = useState(null);
     const [errors, setErrors] = useState({});
-    const navigate = useNavigate();
     const theme = useTheme();
     const {t} = useTranslation();
-    const colorMode = useContext(ColorModeContext);
+    const [selectedItems, setSelectedItems] = useState([]);
 
     // Add state to track if loading invoices failed
     const [invoicesLoadError, setInvoicesLoadError] = useState(false);
@@ -141,14 +139,19 @@ function Invoices() {
 
     const location = useLocation();
     const invoiceIds = location.state?.ids || [];
-    console.log("Invoice IDS: ", invoiceIds);
-    let queryParam = '';
     if (invoiceIds.length > 0) {
-        queryParam = `?ids=${invoiceIds.join(', ')}`;
+        if (!selectedItems || selectedItems.length === 0) {
+            setSelectedItems(invoiceIds)
+        }
     }
 
     // Add a reusable fetchInvoicesFromBackend function
     const fetchInvoicesFromBackend = () => {
+        let queryParam = '';
+        if (selectedItems.length > 0) {
+            queryParam = `?ids=${selectedItems.join(', ')}`;
+        }
+
         fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices${queryParam}`)
             .then(res => res.json())
             .then(data => {
@@ -471,6 +474,11 @@ function Invoices() {
                 localStorage.setItem('last_invoice_number', savedInvoice.invoice_number.toString());
             }
 
+            if (invoiceIds.length > 0 && savedInvoice) {
+                // The invoices to show were restricted initially
+                selectedItems.push(savedInvoice.id)
+            }
+
             // Fetch invoices from backend to update local state
             await fetchInvoicesFromBackend();
             resetForm();
@@ -633,7 +641,10 @@ function Invoices() {
             <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
                 <Box sx={{minWidth: 1200, mx: 'auto', mt: 4, mb: 2}}>
                     <Paper sx={{p: 3}}>
-                        <Typography variant="h4" sx={{ml: 0, mb: 2}}>{t('invoices.title')}</Typography>
+                        <Typography variant="h4"
+                                    sx={{ml: 0, mb: 2}}>
+                            {invoiceIds ? t('manage_generated', 'Manage Generated Invoices') : t('invoices.title', 'Register Invoices')}
+                        </Typography>
                         {invoicesLoadError && (
                             <Typography color="error" sx={{mb: 0}}>
                                 {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
