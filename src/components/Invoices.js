@@ -24,14 +24,7 @@ import {
     Typography,
     useTheme,
 } from '@mui/material';
-import {
-    Add as AddIcon,
-    Delete as DeleteIcon,
-    DockRounded,
-    DockSharp,
-    Edit as EditIcon,
-    EditDocument, EditNote
-} from '@mui/icons-material';
+import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useLocation, useParams} from 'react-router-dom';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -40,6 +33,7 @@ import {DatePicker} from '@mui/x-date-pickers/DatePicker';
 import {addDays} from 'date-fns';
 import {useTranslation} from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
+import {getAllStatusMenuItems, getStatusMenuItems, INVOICE_STATUS_CREATED} from './Status';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -64,7 +58,7 @@ const updateLastInvoiceNumber = () => {
     localStorage.setItem('last_invoice_number', (lastNumber + 1).toString());
 };
 
-const defaultStatus = 'CREATED';
+const defaultStatus = INVOICE_STATUS_CREATED;
 const initialFormState = {
     id: '',
     invoice_number: '',
@@ -741,6 +735,7 @@ function Invoices() {
                                     />
                                 </FormControl>
                             </Grid>
+
                             <Grid item xs={12} md={6}>
                                 <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
                                              error={!!errors.status} disabled={invoicesLoadError}>
@@ -751,18 +746,15 @@ function Invoices() {
                                         label={t('invoices.form.status')}
                                         onChange={handleInputChange}
                                     >
-                                        <MenuItem value="CREATED">{t('invoice.status.unpaid', 'Created')}</MenuItem>
-                                        <MenuItem
-                                            value="DELIVERED">{t('invoice.status.delivered', 'Delivered')}</MenuItem>
-                                        <MenuItem value="PAID">{t('invoice.status.paid', 'Paid')}</MenuItem>
-                                        <MenuItem value="REPLACED">{t('invoice.status.replaced', 'Replaced')}</MenuItem>
-                                        <MenuItem
-                                            value="CANCELLED">{t('invoice.status.cancelled', 'Cancelled')}</MenuItem>
+                                        {getStatusMenuItems(formData.status, formData.id).map((item) =>
+                                            <MenuItem value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>
+                                        )}
                                     </Select>
                                     {!!errors.status && <Typography variant="caption"
                                                                     sx={{color: '#d32f2f'}}>{t('invoices.form.required')}</Typography>}
                                 </FormControl>
                             </Grid>
+
                             <Grid item xs={12} md={6}>
                                 <DateTimePicker
                                     label={t('invoices.form.date')}
@@ -1001,11 +993,9 @@ function Invoices() {
                             onChange={e => setFilterStatus(e.target.value)}
                         >
                             <MenuItem value="">{t('invoices.filter.all')}</MenuItem>
-                            <MenuItem value="CREATED">{t('invoice.status.unpaid', 'Created')}</MenuItem>
-                            <MenuItem value="DELIVERED">{t('invoice.status.delivered', 'Delivered')}</MenuItem>
-                            <MenuItem value="PAID">{t('invoice.status.paid', 'Paid')}</MenuItem>
-                            <MenuItem value="REPLACED">{t('invoice.status.replaced', 'Replaced')}</MenuItem>
-                            <MenuItem value="CANCELLED">{t('invoice.status.cancelled', 'Cancelled')}</MenuItem>
+                            {getAllStatusMenuItems().map((item) =>
+                                <MenuItem value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>
+                            )}
                         </Select>
                     </FormControl>
                     <FormControl size="small" sx={{minWidth: 120}} disabled={invoicesLoadError}>
@@ -1080,11 +1070,11 @@ function Invoices() {
                                             {col.key === 'actions' && (
                                                 <>
                                                     <IconButton onClick={() => handleEdit(invoice)} color="primary"
-                                                                disabled={invoice.status !== 'CREATED'}>
+                                                                disabled={invoice.status !== INVOICE_STATUS_CREATED}>
                                                         <EditIcon/>
                                                     </IconButton>
                                                     <IconButton onClick={() => openDeleteDialog(invoice.id)}
-                                                                color="error" disabled={invoice.status !== 'CREATED'}>
+                                                                color="error" disabled={invoice.status !== INVOICE_STATUS_CREATED}>
                                                         <DeleteIcon/>
                                                     </IconButton>
                                                     <IconButton onClick={() => fetchInvoiceDocument(invoice.id)}
@@ -1101,6 +1091,7 @@ function Invoices() {
                     </Table>
                 </TableContainer>
             </Container>
+
             <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
                 <DialogTitle>{t('invoices.delete.title')}</DialogTitle>
                 <DialogContent>
@@ -1111,6 +1102,7 @@ function Invoices() {
                     <Button onClick={handleDelete} color="error" autoFocus>{t('buttons.delete')}</Button>
                 </DialogActions>
             </Dialog>
+
             {/* ERROR DIALOG */}
             <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
                 <DialogTitle>{t('invoices.form.error_title', 'Error')}</DialogTitle>
@@ -1122,6 +1114,7 @@ function Invoices() {
                         onClick={() => setErrorDialog({open: false, message: ''})}>{t('common.close', 'Close')}</Button>
                 </DialogActions>
             </Dialog>
+
             <Dialog open={pdfDialog.open} onClose={closeDocumentDialog} fullWidth maxWidth="lg"
                     slotProps={{
                         paper: {
