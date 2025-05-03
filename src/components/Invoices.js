@@ -623,6 +623,42 @@ function Invoices() {
         setDeleteDialog({open: false, id: null});
     };
 
+    // Document dialog
+    const [pdfDocument, setPdfDocument] = useState(null);
+    const [pdfDialog, setPdfDialog] = useState({open: false});
+    const fetchInvoiceDocument = async (id) => {
+        if (!id) return;
+
+        try {
+            const response = await fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices/${id}/document`, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/pdf'
+                }
+            });
+
+            if (!response.ok) {
+                setErrorDialog({open: true, message: "Failed to fetch document"});
+            }
+
+            const blob = await response.blob();
+            const pdfUrl = URL.createObjectURL(blob);
+            setPdfDocument(pdfUrl);
+            setPdfDialog({open: true});
+        } catch (error) {
+            setErrorDialog({open: true, message: "Failed to fetch document"});
+            console.error('Error fetching invoice document:', error);
+        }
+    };
+
+    const closeDocumentDialog = () => {
+        if (pdfDocument) {
+            URL.revokeObjectURL(pdfDocument);
+        }
+        setPdfDocument(null);
+        setPdfDialog({open: true});
+    };
+
     // --- SETTINGS FETCH ON PAGE OPEN ---
     useEffect(() => {
         async function fetchSettings() {
@@ -638,7 +674,7 @@ function Invoices() {
                     localStorage.setItem('defaultDueDays', due.toString());
                 }
             } catch (err) {
-                // Optionally handle error
+                console.error('Error fetching settings:', err);
             }
         }
 
@@ -1051,8 +1087,8 @@ function Invoices() {
                                                                 color="error" disabled={invoice.status !== 'CREATED'}>
                                                         <DeleteIcon/>
                                                     </IconButton>
-                                                    <IconButton
-                                                                color="primary" disabled={invoice.status !== 'CREATED'}>
+                                                    <IconButton onClick={() => fetchInvoiceDocument(invoice.id)}
+                                                                color="primary" disabled={!invoice.invoice_file_path}>
                                                         <EditDocument/>
                                                     </IconButton>
                                                 </>
@@ -1084,6 +1120,31 @@ function Invoices() {
                 <DialogActions>
                     <Button
                         onClick={() => setErrorDialog({open: false, message: ''})}>{t('common.close', 'Close')}</Button>
+                </DialogActions>
+            </Dialog>
+            <Dialog open={pdfDialog.open} onClose={closeDocumentDialog} fullWidth maxWidth="lg"
+                    slotProps={{
+                        paper: {
+                            sx: {
+                                resize: 'both',
+                                overflow: 'auto',
+                                minWidth: '300px',
+                                minHeight: '1000px',
+                            },
+                        },
+                    }}>
+                <DialogTitle>{t('invoices.form.document_title', 'Document')}</DialogTitle>
+                <DialogContent>
+                    <iframe
+                        src={pdfDocument}
+                        width="100%"
+                        height="100%"
+                        title="Invoice Document"
+                    />
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={() => setPdfDialog({open: false})}>{t('common.close', 'Close')}</Button>
                 </DialogActions>
             </Dialog>
         </LocalizationProvider>
