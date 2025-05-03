@@ -24,7 +24,14 @@ import {
     Typography,
     useTheme,
 } from '@mui/material';
-import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
+import {
+    Add as AddIcon,
+    Delete as DeleteIcon,
+    DockRounded,
+    DockSharp,
+    Edit as EditIcon,
+    EditDocument, EditNote
+} from '@mui/icons-material';
 import {useLocation, useParams} from 'react-router-dom';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -65,6 +72,7 @@ const initialFormState = {
     dueDate: getInitialDueDate(new Date()),
     householdId: '',
     status: defaultStatus,
+    invoice_file_path: '',
     products: [],
 };
 
@@ -163,6 +171,7 @@ function Invoices() {
                         generatedTime: inv.generated_date && !isNaN(Date.parse(inv.generated_date)) ? new Date(inv.generated_date) : '',
                         dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
                         householdId: inv.household?.id ?? '',
+                        invoice_file_path: inv.invoice_file_path,
                         products: Array.isArray(inv.invoice_lines)
                             ? inv.invoice_lines.map(line => ({
                                 id: line.id,
@@ -1041,6 +1050,10 @@ function Invoices() {
                                                     <IconButton onClick={() => openDeleteDialog(invoice.id)}
                                                                 color="error" disabled={invoice.status !== 'CREATED'}>
                                                         <DeleteIcon/>
+                                                    </IconButton>
+                                                    <IconButton
+                                                                color="primary" disabled={invoice.status !== 'CREATED'}>
+                                                        <EditDocument/>
                                                     </IconButton>
                                                 </>
                                             )}
