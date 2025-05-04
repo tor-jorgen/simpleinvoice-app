@@ -411,7 +411,7 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ maxWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
+      <Box sx={{ minWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
           {householdsLoadError && (
@@ -421,7 +421,12 @@ function Households() {
           )}
         </Paper>
       </Box>
-      <Paper sx={{ p: 4, maxWidth: 1000, mx: 'auto', mt: 2 }}>
+
+      <Paper sx={{
+        p: 4, minWidth: 1000, mx: 'auto', mt: 2,
+        opacity: householdsLoadError ? 0.5 : 1,
+        pointerEvents: householdsLoadError ? 'none' : 'auto'
+      }}>
         <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>{editingId ? t('households.edit', 'Edit Household') : t('households.register_household', 'Register New Household')}</Typography>
         {registerError && (
           <Typography color="error" sx={{ mb: 2 }}>
@@ -563,11 +568,23 @@ function Households() {
             )}
           </Box>
         </form>
+      </Paper>
         {/* Add clear separation between form and households list */}
-        <Box sx={{ height: 20 }} />
+        {/*<Box sx={{ height: 20 }} />*/}
 
         {/* FILTER BAR FOR HOUSEHOLDS LIST */}
-        <Box sx={{ mb: 2, mt: 1, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+        <Box sx={{
+          mb: 2,
+          mt: 2,
+          display: 'flex',
+          gap: 2,
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          minWidth: 1000,
+          // mx: 'auto',
+          opacity: householdsLoadError ? 0.5 : 1,
+          pointerEvents: householdsLoadError ? 'none' : 'auto'
+        }}>
           <TextField
             label={t('households.filter.search', 'Search by Name, Address, City, or Country')}
             variant="outlined"
@@ -602,8 +619,9 @@ function Households() {
           </Button>
         </Box>
         {/* END FILTER BAR */}
+
         {/* Households List */}
-        <Paper sx={{ p: 3, maxWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+        <Paper sx={{ p: 3, minWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
           <Typography variant="h6" gutterBottom>{t('households.list.title', 'Registered Households')}</Typography>
           <Table>
             <TableHead>
@@ -670,7 +688,7 @@ function Households() {
             <Button onClick={confirmDelete} color="error" disabled={householdsLoadError}>{t('households.delete.confirm_button', 'Delete')}</Button>
           </DialogActions>
         </Dialog>
-      </Paper>
+      {/*</Paper>*/}
     </Container>
   );
 }
