@@ -39,14 +39,15 @@ const initialPerson = () => ({
   id: null, // Always null when registering new person
   firstName: '',
   lastName: '',
-  email: '',
-  phone: '',
+  email: null,
+  phone: null,
 });
 
 const initialHousehold = {
   id: null, // Always null when registering new household
   name: '',
   address: '',
+  address2: null,
   zipCode: '',
   city: '',
   country: '',
@@ -64,6 +65,7 @@ function mapApiHousehold(hh) {
     id: hh.id,
     name: hh.name,
     address: hh.address,
+    address2: hh.address2,
     zipCode: hh.zip_code,
     city: hh.city,
     country: hh.country,
@@ -101,6 +103,7 @@ function Households() {
   const sortableColumns = [
     { key: 'name', label: t('households.table.name', 'Name') },
     { key: 'address', label: t('households.table.address', 'Address') },
+    { key: 'address2', label: t('households.table.address2', 'Address 2') },
     { key: 'zipCode', label: t('households.table.zip', 'Zip') },
     { key: 'city', label: t('households.table.city', 'City') },
     { key: 'country', label: t('households.table.country', 'Country') },
@@ -411,7 +414,7 @@ function Households() {
 
   return (
     <Container maxWidth="md" sx={{ mt: 4, mb: 4 }}>
-      <Box sx={{ minWidth: 1000, mx: 'auto', mt: 4, mb: 2 }}>
+      <Box sx={{ minWidth: 1200, mx: 'auto', mt: 4, mb: 2 }}>
         <Paper sx={{ p: 3 }}>
           <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
           {householdsLoadError && (
@@ -423,7 +426,7 @@ function Households() {
       </Box>
 
       <Paper sx={{
-        p: 4, minWidth: 1000, mx: 'auto', mt: 2,
+        p: 4, minWidth: 1200, mx: 'auto', mt: 2,
         opacity: householdsLoadError ? 0.5 : 1,
         pointerEvents: householdsLoadError ? 'none' : 'auto'
       }}>
@@ -439,9 +442,6 @@ function Households() {
               <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} inputRef={nameInputCallbackRef} />
             </Grid>
             <Grid item xs={12} md={6}>
-              <TextField label={t('households.form.country', 'Country')} name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} />
-            </Grid>
-            <Grid item xs={12} md={6}>
               <TextField
                 label={<span>{t('households.form.address', 'Address')}<span style={{ color: '#d32f2f' }}> *</span></span>}
                 name="address"
@@ -451,6 +451,17 @@ function Households() {
                 margin="normal"
                 error={!!errors.address}
                 helperText={!!errors.address ? t('households.form.required', 'Required') : ''}
+                disabled={householdsLoadError}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <TextField
+                label={<span>{t('households.form.address2', 'Address 2')}</span>}
+                name="address2"
+                value={formData.address2}
+                onChange={handleHouseholdChange}
+                fullWidth
+                margin="normal"
                 disabled={householdsLoadError}
               />
             </Grid>
@@ -479,6 +490,9 @@ function Households() {
                 helperText={!!errors.city ? t('households.form.required', 'Required') : ''}
                 disabled={householdsLoadError}
               />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <TextField label={t('households.form.country', 'Country')} name="country" value={formData.country} onChange={handleHouseholdChange} fullWidth margin="normal" disabled={householdsLoadError} />
             </Grid>
             <Grid item xs={12} md={3} sx={{ display: 'flex', alignItems: 'center' }}>
               <FormControlLabel
@@ -580,7 +594,7 @@ function Households() {
           gap: 2,
           alignItems: 'center',
           flexWrap: 'wrap',
-          minWidth: 1000,
+          minWidth: 1200,
           // mx: 'auto',
           opacity: householdsLoadError ? 0.5 : 1,
           pointerEvents: householdsLoadError ? 'none' : 'auto'
@@ -621,7 +635,7 @@ function Households() {
         {/* END FILTER BAR */}
 
         {/* Households List */}
-        <Paper sx={{ p: 3, minWidth: 1000, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
+        <Paper sx={{ p: 3, minWidth: 1200, mx: 'auto', opacity: householdsLoadError ? 0.5 : 1, pointerEvents: householdsLoadError ? 'none' : 'auto' }}>
           <Typography variant="h6" gutterBottom>{t('households.list.title', 'Registered Households')}</Typography>
           <Table>
             <TableHead>
@@ -649,6 +663,7 @@ function Households() {
                   const matchesText =
                     hh.name.toLowerCase().includes(text) ||
                     hh.address.toLowerCase().includes(text) ||
+                    hh.address2.toLowerCase().includes(text) ||
                     hh.city.toLowerCase().includes(text) ||
                     hh.country.toLowerCase().includes(text);
                   const matchesInactive =
@@ -661,6 +676,7 @@ function Households() {
                   <TableRow key={hh.id} selected={editingId === hh.id} style={{ pointerEvents: householdsLoadError ? 'none' : 'auto', opacity: householdsLoadError ? 0.5 : 1 }}>
                     <TableCell>{hh.name}</TableCell>
                     <TableCell>{hh.address}</TableCell>
+                    <TableCell>{hh.address2}</TableCell>
                     <TableCell>{hh.zipCode}</TableCell>
                     <TableCell>{hh.city}</TableCell>
                     <TableCell>{hh.country}</TableCell>

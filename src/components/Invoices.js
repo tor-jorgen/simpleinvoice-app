@@ -430,8 +430,8 @@ function Invoices() {
                     id: person.id,
                     first_name: person.first_name,
                     last_name: person.last_name,
-                    email_address: person.email,
-                    phone_number: person.phone
+                    email_address: person.email_address,
+                    phone_number: person.phone_number
                 }))
             },
             total_price: totalPrice,
@@ -1026,6 +1026,7 @@ function Invoices() {
                     </Button>
                 </Box>
                 {/* END FILTER BAR */}
+
                 <TableContainer component={Paper} sx={{mt: 4, minWidth: 1200}}>
                     <Table>
                         <TableHead>
