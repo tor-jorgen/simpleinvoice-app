@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from './i18n';
 import './App.css';
 import { hasSessionCookie } from './utils/session';
+import Maintenance from "./components/Maintenance";
 
 function HomePage() {
   const theme = useTheme();
@@ -112,6 +113,7 @@ function AppContent() {
             <Route path="/generate-invoice" element={<GenerateInvoice />} />
             <Route path="/user-settings" element={<UserSettings />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/maintenance" element={<Maintenance />} />
             <Route path="/login" element={<Login onLogin={() => {
               localStorage.setItem('userLoggedIn', 'true');
               setIsLoggedIn(true);

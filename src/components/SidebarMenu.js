@@ -31,6 +31,7 @@ function SidebarMenu() {
     { divider: true },
     { text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon />, path: '/settings' },
     { text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon />, path: '/users' },
+    { text: t('sidebar.maintenance', 'Maintenance'), icon: <PersonAddIcon />, path: '/maintenance' },
   ];
 
   return (
