@@ -25,7 +25,8 @@
     "settings": "Innstillinger",
     "generate_invoice": "Generer faktura",
     "user_settings": "Brukerinnstillinger",
-    "users": "Brukere"
+    "users": "Brukere",
+    "maintenance": "Vedlikehold"
   },
   "households": {
     "title": "Registrer husstander",
@@ -112,6 +113,12 @@
     "last_invoice_number": "Siste fakturanummer",
     "default_currency": "Standard valuta",
     "save": "Lagre"
+  },
+  "maintenance": {
+    "title": "Vedlikehold",
+    "import_users": "Importer brukere",
+    "import_users_help": "Importer brukere, fra CSV-fil. CSV-filen må inneholde følgende kolonner: Fornavn, Etternavn, E-post, Telefon, Adresse, Postnummer, By, Land. Hver rad representerer en bruker."
+    "import_users_button": "Importer brukere",
   },
   "generate_invoice": {
     "title": "Generer faktura",

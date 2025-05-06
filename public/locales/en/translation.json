@@ -25,7 +25,8 @@
     "settings": "Settings",
     "generate_invoice": "Generate Invoice",
     "user_settings": "User Settings",
-    "users": "Users"
+    "users": "Users",
+    "maintenance": "Maintenance"
   },
   "households": {
     "title": "Register Households",
@@ -112,6 +113,12 @@
     "last_invoice_number": "Last Invoice Number",
     "default_currency": "Default Currency",
     "save": "Save"
+  },
+  "maintenance": {
+    "title": "Maintenance",
+    "import_users": "Import Users",
+    "import_users_help": "Upload a CSV file to import users. The file should contain the following columns: First Name, Last Name, Email, Phone.",
+    "import_users_button": "Import"
   },
   "generate_invoice": {
     "title": "Generate Invoice",
