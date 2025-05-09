@@ -290,6 +290,7 @@ function GenerateInvoice() {
         setStatus('CREATED');
         setErrors({});
         setSubmitError("");
+        setAllSelected(false)
         setTimeout(() => {
             const input = productInputRefs.current[0];
             if (input) {
