@@ -1,4 +1,7 @@
 {
+  "common": {
+    "ok": "OK"
+  },
   "currency": {
     "symbol": "NOK"
   },
@@ -119,6 +122,10 @@
     "import_users": "Importer brukere",
     "import_users_help": "Importer brukere, fra CSV-fil. CSV-filen må inneholde følgende kolonner: Fornavn, Etternavn, E-post, Telefon, Adresse, Postnummer, By, Land. Hver rad representerer en bruker."
     "import_users_button": "Importer brukere",
+    "import_error": "Importer brukere feilet!",
+    "error": {
+      "title": "Feilmelding"
+    }
   },
   "generate_invoice": {
     "title": "Generer faktura",

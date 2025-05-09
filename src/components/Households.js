@@ -26,7 +26,7 @@ import {
   MenuItem,
 } from '@mui/material';
 import { Add as AddIcon, Remove as RemoveIcon, Edit as EditIcon, Delete as DeleteIcon } from '@mui/icons-material';
-import { useNavigate } from 'react-router-dom';
+import {useLocation, useNavigate} from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
@@ -99,6 +99,7 @@ function Households() {
   const [filterInactive, setFilterInactive] = useState('');
   const [shouldFocusName, setShouldFocusName] = useState(true); // true so initial mount focuses
   const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState(false);
+  const [selectedItems, setSelectedItems] = useState([]);
 
   const sortableColumns = [
     { key: 'name', label: t('households.table.name', 'Name') },
@@ -144,25 +145,42 @@ function Households() {
     }
   }, [formData.persons.length]);
 
+  function fetchHouseholds() {
+    let queryParam = '';
+    if (selectedItems.length > 0) {
+      queryParam = `?ids=${selectedItems.join(',')}`;
+    }
+
+    fetch(`${API_BASE_URL}/households${queryParam}`)
+        .then(res => res.json())
+        .then(data => {
+          let arr = [];
+          if (data && Array.isArray(data.households)) {
+            arr = data.households.map(mapApiHousehold);
+          } else if (Array.isArray(data)) {
+            arr = data.map(mapApiHousehold);
+          }
+          setHouseholds(arr);
+          localStorage.setItem('households', JSON.stringify(arr));
+          setHouseholdsLoadError(false);
+        })
+        .catch(() => {
+          setHouseholds([]);
+          setHouseholdsLoadError(true);
+        });
+  }
+
   useEffect(() => {
-    fetch(`${API_BASE_URL}/households`)
-      .then(res => res.json())
-      .then(data => {
-        let arr = [];
-        if (data && Array.isArray(data.households)) {
-          arr = data.households.map(mapApiHousehold);
-        } else if (Array.isArray(data)) {
-          arr = data.map(mapApiHousehold);
-        }
-        setHouseholds(arr);
-        localStorage.setItem('households', JSON.stringify(arr));
-        setHouseholdsLoadError(false);
-      })
-      .catch(() => {
-        setHouseholds([]);
-        setHouseholdsLoadError(true);
-      });
+    fetchHouseholds();
   }, []);
+
+  const location = useLocation();
+  const householdsIds = location.state?.ids || [];
+  if (householdsIds.length > 0) {
+    if (!selectedItems || selectedItems.length === 0) {
+      setSelectedItems(householdsIds)
+    }
+  }
 
   const nameInputCallbackRef = node => {
     if (node && shouldFocusName) {
@@ -293,6 +311,13 @@ function Households() {
         console.error('Household API error:', response.status, response.statusText, errorText);
         setRegisterError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
         throw new Error(editingId ? 'Failed to update household' : 'Failed to register household');
+      }
+
+      const savedHousehold = await response.json();
+
+      if (householdsIds.length > 0 && savedHousehold) {
+        // A new household was saved and the households to show were restricted initially, so add to the restricted list
+        selectedItems.push(householdsIds.id)
       }
 
       const data = await response.json();

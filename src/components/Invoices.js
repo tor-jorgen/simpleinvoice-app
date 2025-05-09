@@ -151,7 +151,7 @@ function Invoices() {
     const fetchInvoicesFromBackend = () => {
         let queryParam = '';
         if (selectedItems.length > 0) {
-            queryParam = `?ids=${selectedItems.join(', ')}`;
+            queryParam = `?ids=${selectedItems.join(',')}`;
         }
 
         fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices${queryParam}`)
@@ -478,7 +478,7 @@ function Invoices() {
             }
 
             if (invoiceIds.length > 0 && savedInvoice) {
-                // The invoices to show were restricted initially
+                // A new invoice was saved and the invoices to show were restricted initially, so add to the restricted list
                 selectedItems.push(savedInvoice.id)
             }
 

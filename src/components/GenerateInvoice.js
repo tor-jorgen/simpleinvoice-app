@@ -262,6 +262,7 @@ function GenerateInvoice() {
                 }, 0);
                 let ids = generatedInvoices.invoice_ids
                 console.log('Response: ', ids)
+                // Display the generated invoices
                 navigate('/invoices', {state: {ids}});
             }
         } catch (err) {
