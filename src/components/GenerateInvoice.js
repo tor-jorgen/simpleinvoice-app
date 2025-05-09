@@ -439,7 +439,7 @@ function GenerateInvoice() {
                         <Checkbox checked={allSelected}
                                   onChange={() => handleAllHouseholdChecked()}
                                   disabled={serverUnavailable}/>
-                        <span>{allSelected ? t('generate_invoice.deselectAllHouseholds', 'Deselect All') : t('generate_invoice.selectAllHouseholds', 'Select All')}</span>
+                        <span>{allSelected ? t('generate_invoice.deselect_all_households', 'Deselect All') : t('generate_invoice.select_all_households', 'Select All')}</span>
                         <List>
                             {households.map(hh => (
                                 <ListItem key={hh.id} dense>
