@@ -2,6 +2,9 @@
   "common": {
     "server_unavailable": "Server unavailable. Please try again later."
   },
+  "currency": {
+    "symbol": "NOK"
+  },
   "open_invoices": {
     "title": "Åpne fakturaer",
     "filter": "Filtrer på fakturanummer, husstand eller status",
@@ -24,7 +27,8 @@
     "settings": "Innstillinger",
     "generate_invoice": "Generer faktura",
     "user_settings": "Brukerinnstillinger",
-    "users": "Brukere"
+    "users": "Brukere",
+    "maintenance": "Vedlikehold"
   },
   "households": {
     "title": "Registrer husstander",
@@ -123,6 +127,19 @@
     "default_currency": "Standard valuta",
     "save": "Lagre"
   },
+  "maintenance": {
+    "title": "Vedlikehold",
+    "import_users": "Importer brukere",
+    "import_users_help": "Importer brukere, fra CSV-fil. CSV-filen må inneholde følgende kolonner: Fornavn, Etternavn, E-post, Telefon, Adresse, Postnummer, By, Land. Hver rad representerer en bruker.",
+    "import_users_button": "Importer brukere",
+    "import_error": "Importer brukere feilet!",
+    "import_households": "Import Households",
+    "import_households_help": "Upload a CSV file to import households. The file should contain the following columns: Name, Address, Zip Code, City, Country.",
+    "lines_to_skip": "Lines to skip",
+    "error": {
+      "title": "Feilmelding"
+    }
+  },
   "generate_invoice": {
     "title": "Generer faktura",
     "due_date": "Forfallsdato",
@@ -185,6 +202,7 @@
     }
   },
   "buttons": {
+    "ok": "Avbryt",
     "cancel": "Avbryt",
     "delete": "Slett"
   }
