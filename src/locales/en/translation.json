@@ -145,6 +145,8 @@
     "product_required": "Product is required.",
     "quantity_required": "Quantity is required.",
     "at_least_one_household_required": "At least one household is required.",
+    "deselect_all_households": "Deselect All",
+    "select_all_households": "Select All",
     "generate_invoice_error": "Failed to generate invoices. Server unavailable."
   },
   "user_settings": {

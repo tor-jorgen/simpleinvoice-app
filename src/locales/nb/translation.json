@@ -154,6 +154,8 @@
     "product_required": "Produkt er påkrevd.",
     "quantity_required": "Antall er påkrevd.",
     "at_least_one_household_required": "Minst én husstand er påkrevd.",
+    "deselect_all_households": "Fjern alle",
+    "select_all_households": "Velg alle",
     "generate_invoice_error": "Kunne ikke generere fakturaer. Server utilgjengelig."
   },
   "user_settings": {
