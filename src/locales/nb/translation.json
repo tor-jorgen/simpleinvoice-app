@@ -5,6 +5,17 @@
   "currency": {
     "symbol": "NOK"
   },
+  "sidebar": {
+    "open_invoices": "Åpne fakturaer",
+    "register_households": "Registrer husstander",
+    "register_products": "Registrer produkter",
+    "register_invoices": "Registrer fakturaer",
+    "settings": "Innstillinger",
+    "generate_invoice": "Generer faktura",
+    "user_settings": "Brukerinnstillinger",
+    "users": "Brukere",
+    "maintenance": "Vedlikehold"
+  },
   "open_invoices": {
     "title": "Åpne fakturaer",
     "filter": "Filtrer på fakturanummer, husstand eller status",
@@ -18,17 +29,6 @@
       "status": "Status"
     },
     "no_results": "Ingen åpne fakturaer funnet."
-  },
-  "sidebar": {
-    "open_invoices": "Åpne fakturaer",
-    "register_households": "Registrer husstander",
-    "register_products": "Registrer produkter",
-    "register_invoices": "Registrer fakturaer",
-    "settings": "Innstillinger",
-    "generate_invoice": "Generer faktura",
-    "user_settings": "Brukerinnstillinger",
-    "users": "Brukere",
-    "maintenance": "Vedlikehold"
   },
   "households": {
     "title": "Registrer husstander",
@@ -129,13 +129,16 @@
   },
   "maintenance": {
     "title": "Vedlikehold",
-    "import_users": "Importer brukere",
-    "import_users_help": "Importer brukere, fra CSV-fil. CSV-filen må inneholde følgende kolonner: Fornavn, Etternavn, E-post, Telefon, Adresse, Postnummer, By, Land. Hver rad representerer en bruker.",
-    "import_users_button": "Importer brukere",
-    "import_error": "Importer brukere feilet!",
-    "import_households": "Import Households",
-    "import_households_help": "Upload a CSV file to import households. The file should contain the following columns: Name, Address, Zip Code, City, Country.",
-    "lines_to_skip": "Lines to skip",
+    "import_households": "Importer husholdninger",
+    "import_households_help": "Last opp en CSV fil for å importere husholdninger. The file should contain the following columns (columns with a * are mandatory, others can ble left empty):\n- Navn på husholdning (vil settes til etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer",
+    "lines_to_skip": "Linjer å hoppe over",
+    "lines_to_skip_help": "Antall linjer å hoppe over på toppen av filen. Dette kan være nyttig hvis filen inneholder overskrifter eller annen informasjon som ikke er relevant for importen.",
+    "select_household_button": "Velg fil",
+    "no_file_selected": "Ingen fil er valgt",
+    "file_to_import": "Fil å importere",
+    "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater hvis husstanden allerede eksisterer.",
+    "import_households_button": "Importer",
+    "import_error": "Import av brukere feilet!",
     "error": {
       "title": "Feilmelding"
     }

@@ -5,8 +5,18 @@
   "currency": {
     "symbol": "£"
   },
+  "sidebar": {
+    "open_invoices": "Open Invoices",
+    "register_households": "Register Households",
+    "register_products": "Register Products",
+    "register_invoices": "Register Invoices",
+    "settings": "Settings",
+    "generate_invoice": "Generate Invoice",
+    "user_settings": "User Settings",
+    "users": "Users"
+  },
   "open_invoices": {
-    "title": "Open Invoices4",
+    "title": "Open Invoices",
     "filter": "Filter by Invoice No, Household, or Status",
     "clear_filter": "Clear",
     "table": {
@@ -18,16 +28,6 @@
       "status": "Status"
     },
     "no_results": "No open invoices found."
-  },
-  "sidebar": {
-    "open_invoices": "Open Invoices3",
-    "register_households": "Register Households",
-    "register_products": "Register Products",
-    "register_invoices": "Register Invoices",
-    "settings": "Settings",
-    "generate_invoice": "Generate Invoice",
-    "user_settings": "User Settings",
-    "users": "Users"
   },
   "households": {
     "title": "Register Households",
@@ -119,13 +119,16 @@
   },
   "maintenance": {
     "title": "Maintenance",
-    "import_users": "Import Users",
-    "import_users_help": "Upload a CSV file to import users. The file should contain the following columns: First Name, Last Name, Email, Phone.",
-    "import_users_button": "Import",
-    "import_error": "Failed to import users!",
     "import_households": "Import Households",
-    "import_households_help": "Upload a CSV file to import households. The file should contain the following columns: Name, Address, Zip Code, City, Country.",
+    "import_households_help": "Upload a CSV file to import households. The file should contain the following columns (columns with a * are mandatory, others can ble left empty):\n- Household name (will be set to lastname(s) if not specified)\n- Address 1 (*)\n- Address 2\n- Zip Code (*)\n- City (*)\n- Country\n- First Name (*)\n- Last Name (*)\n- Email\n- Phone",
     "lines_to_skip": "Lines to skip",
+    "lines_to_skip_help": "Number of lines to skip at the top of the CSV file. This is useful if the first lines contain headers or other irrelevant information.",
+    "select_household_button": "Select File",
+    "no_file_selected": "No file selected",
+    "file_to_import": "File to Import",
+    "file_to_import_help": "Note that this will create duplicates if the household already exists.",
+    "import_households_button": "Import",
+    "import_error": "Failed to import users!",
     "error": {
       "title": "Error"
     }
@@ -190,6 +193,7 @@
     }
   },
   "buttons": {
+    "ok": "OK",
     "cancel": "Cancel",
     "delete": "Delete"
   }

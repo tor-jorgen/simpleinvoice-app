@@ -16,7 +16,7 @@ import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 
 function Maintenance() {
-    const { t, i18n } = useTranslation();
+    const {t, i18n} = useTranslation();
     const navigate = useNavigate();
 
     const [importing, setImporting] = useState(false);
@@ -84,15 +84,28 @@ function Maintenance() {
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
                 {/* Hidden ID field */}
-                <Box sx={{mb: 4}}>
+                <Box sx={{mb: 2}}>
                     <Typography variant="h5" gutterBottom sx={{mb: 2}}>
                         {t('maintenance.import_households', 'Import Households')}
                     </Typography>
-                    <Typography variant="h6" gutterBottom sx={{mb: 4}}>
-                        {t('maintenance.import_households_help', 'Import Households from a CSV file')}
+                    <Typography variant="caption" gutterBottom sx={{mb: 4}}>
+                        {t('maintenance.import_households_help', 'Import Households from a CSV file').split('\n').map((line, index) => (
+                            <React.Fragment key={index}>
+                                {line}
+                                <br/>
+                            </React.Fragment>
+                        ))}
                     </Typography>
                 </Box>
 
+                <Typography variant="h6" gutterBottom sx={{mb: 2}}>
+                    {t('maintenance.lines_to_skip', 'Lines to skip')}
+                </Typography>
+                <Box sx={{mb: 2}}>
+                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                        {t('maintenance.lines_to_skip_help', 'Lines to skip at the top of the file')}
+                    </Typography>
+                </Box>
                 <TextField
                     name="quantity"
                     label={t('maintenance.lines_to_skip', 'Lines to skip')}
@@ -103,7 +116,15 @@ function Maintenance() {
                     disabled={importing}
                 />
 
-                <Box sx={{display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, mt: 3}}>
+                <Typography variant="h6" gutterBottom sx={{mt: 2}}>
+                    {t('maintenance.file_to_import', 'File to import')}
+                </Typography>
+                <Box sx={{mb: 2}}>
+                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                        {t('maintenance.file_to_import_help', 'Note that this will create duplicates if the household already exists.')}
+                    </Typography>
+                </Box>
+                <Box sx={{display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, mt: 1}}>
                     <input type="file" id="fileInput" style={{display: 'none'}} onChange={handleFileChange}/>
                     <Button sx={{flexGrow: 0}} variant="contained" color="primary"
                             onClick={() => document.getElementById('fileInput').click()} disabled={importing}>
@@ -121,7 +142,7 @@ function Maintenance() {
                 <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
                     <Button variant="contained" color="primary"
                             onClick={handle_import_household} disabled={importing || !importFile}>
-                        {t('maintenance.import_users_button', 'Import Users')}
+                        {t('maintenance.import_households_button', 'Import')}
                     </Button>
                 </Box>
             </Paper>
@@ -131,7 +152,7 @@ function Maintenance() {
                 <DialogContent>{errorDialog.message}</DialogContent>
                 <DialogActions>
                     <Button onClick={() => setErrorDialog({open: false, message: ''})} color="primary"
-                            autoFocus>{t('common.ok', 'OK')}</Button>
+                            autoFocus>{t('buttons.ok', 'OK')}</Button>
                 </DialogActions>
             </Dialog>
         </Container>
