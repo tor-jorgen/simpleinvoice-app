@@ -8,6 +8,7 @@ import {
     DialogContent,
     DialogTitle,
     Paper,
+    TextField,
     Typography,
 } from '@mui/material';
 import {useNavigate} from 'react-router-dom';
@@ -15,37 +16,45 @@ import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 
 function Maintenance() {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
     const navigate = useNavigate();
 
     const [importing, setImporting] = useState(false);
+    const [linesToSkip, setLinesToSkip] = useState(0);
+    const [importFile, setImportFile] = useState(null);
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
+    const handleLinesToSkipChange = (value) => {
+        setLinesToSkip(value);
+    };
+
     const handleFileChange = (event) => {
-        const file = event.target.files[0];
-        if (file) {
+        setImportFile(event.target.files[0]);
+    };
+
+    const handle_import_household = (event) => {
+        if (importFile) {
             const reader = new FileReader();
             reader.onload = async (e) => {
                 const content = e.target.result;
                 console.log("1");
-                await import_users(content).then(r => console.log("Import result: ", r));
+                await import_households(content).then(r => console.log("Import result: ", r));
                 console.log("2");
-                // console.log(content);
             };
-            reader.readAsText(file);
+            reader.readAsText(importFile);
         }
     };
 
-    const import_users = async (users) => {
+    const import_households = async (households) => {
         setImporting(true);
         try {
             const response = await fetch(`${API_BASE_URL}/households/import`, {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/text',
+                    'Content-Type': 'application/json',
                     'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
                 },
-                body: users,
+                body: JSON.stringify({lines_to_skip: linesToSkip, households: households}),
             });
             if (!response.ok) {
                 let errorText = '';
@@ -73,32 +82,69 @@ function Maintenance() {
 
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
-            {/*<Box sx={{maxWidth: 800, mx: 'auto', mt: 4, mb: 2}}>*/}
-            {/*    <Paper sx={{p: 3}}>*/}
-            {/*        <Typography variant="h4" gutterBottom>{t('maintenance.title', 'Settings')}</Typography>*/}
-            {/*        {!isServerSettings && (*/}
-            {/*            <Typography color="error" sx={{mb: 0}}>*/}
-            {/*                {t('server_unavailable', 'Server unavailable. Please try again later.')}*/}
-            {/*            </Typography>*/}
-            {/*        )}*/}
-            {/*    </Paper>*/}
-            {/*</Box>*/}
-
             <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
                 {/* Hidden ID field */}
-                <Box sx={{mb: 4}}>
+                <Box sx={{mb: 2}}>
                     <Typography variant="h5" gutterBottom sx={{mb: 2}}>
-                        {t('maintenance.import_users', 'Import Users')}
+                        {t('maintenance.import_households', 'Import Households')}
                     </Typography>
-                    <Typography variant="h6" gutterBottom sx={{mb: 4}}>
-                        {t('maintenance.import_users_help', 'Import Users')}
+                    <Typography variant="caption" gutterBottom sx={{mb: 4}}>
+                        {t('maintenance.import_households_help', 'Import Households from a CSV file').split('\n').map((line, index) => (
+                            <React.Fragment key={index}>
+                                {line}
+                                <br/>
+                            </React.Fragment>
+                        ))}
                     </Typography>
                 </Box>
-                <input type="file" id="fileInput" style={{display: 'none'}} onChange={handleFileChange}/>
-                <Button variant="contained" color="primary"
-                        onClick={() => document.getElementById('fileInput').click()} disabled={importing}>
-                    {t('maintenance.import_users_button', 'Import Users')}
-                </Button> variant="contained"
+
+                <Typography variant="h6" gutterBottom sx={{mb: 2}}>
+                    {t('maintenance.lines_to_skip', 'Lines to skip')}
+                </Typography>
+                <Box sx={{mb: 2}}>
+                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                        {t('maintenance.lines_to_skip_help', 'Lines to skip at the top of the file')}
+                    </Typography>
+                </Box>
+                <TextField
+                    name="quantity"
+                    label={t('maintenance.lines_to_skip', 'Lines to skip')}
+                    value={linesToSkip}
+                    onChange={e => handleLinesToSkipChange(e.target.value.replace(/[^0-9]/g, ''))}
+                    type="number"
+                    sx={{flexGrow: 1}}
+                    disabled={importing}
+                />
+
+                <Typography variant="h6" gutterBottom sx={{mt: 2}}>
+                    {t('maintenance.file_to_import', 'File to import')}
+                </Typography>
+                <Box sx={{mb: 2}}>
+                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                        {t('maintenance.file_to_import_help', 'Note that this will create duplicates if the household already exists.')}
+                    </Typography>
+                </Box>
+                <Box sx={{display: 'flex', flexDirection: 'row', alignItems: 'center', gap: 2, mt: 1}}>
+                    <input type="file" id="fileInput" style={{display: 'none'}} onChange={handleFileChange}/>
+                    <Button sx={{flexGrow: 0}} variant="contained" color="primary"
+                            onClick={() => document.getElementById('fileInput').click()} disabled={importing}>
+                        {t('maintenance.select_household_button', 'Select file')}
+                    </Button>
+                    <TextField sx={{flexGrow: 3}}
+                               name="household_file"
+                        // label={t('maintenance.select_household_button', 'Select Household file')}
+                               value={importFile ? importFile.name : t('maintenance.no_file_selected', 'No file selected')}
+                        // fullWidth
+                               margin="normal"
+                               disabled
+                    />
+                </Box>
+                <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
+                    <Button variant="contained" color="primary"
+                            onClick={handle_import_household} disabled={importing || !importFile}>
+                        {t('maintenance.import_households_button', 'Import')}
+                    </Button>
+                </Box>
             </Paper>
 
             <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
@@ -106,7 +152,7 @@ function Maintenance() {
                 <DialogContent>{errorDialog.message}</DialogContent>
                 <DialogActions>
                     <Button onClick={() => setErrorDialog({open: false, message: ''})} color="primary"
-                            autoFocus>{t('common.ok', 'OK')}</Button>
+                            autoFocus>{t('buttons.ok', 'OK')}</Button>
                 </DialogActions>
             </Dialog>
         </Container>

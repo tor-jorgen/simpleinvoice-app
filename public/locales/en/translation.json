@@ -6,7 +6,7 @@
     "symbol": "£"
   },
   "open_invoices": {
-    "title": "Open Invoices",
+    "title": "Open Invoices2",
     "filter": "Filter by Invoice No, Household, or Status",
     "clear_filter": "Clear",
     "table": {
@@ -123,6 +123,9 @@
     "import_users_help": "Upload a CSV file to import users. The file should contain the following columns: First Name, Last Name, Email, Phone.",
     "import_users_button": "Import",
     "import_error": "Failed to import users!",
+    "import_households": "Import Households",
+    "import_households_help": "Upload a CSV file to import households. The file should contain the following columns: Name, Address, Zip Code, City, Country.",
+    "lines_to_skip": "Lines to skip",
     "error": {
       "title": "Error"
     }
