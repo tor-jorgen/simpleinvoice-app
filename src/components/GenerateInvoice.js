@@ -45,6 +45,7 @@ function GenerateInvoice() {
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
     const [status, setStatus] = useState('CREATED');
+    const [allSelected, setAllSelected] = useState(false);
 
     // --- Product Input Refs for Focus Management ---
     const productInputRefs = useRef([]);
@@ -188,6 +189,17 @@ function GenerateInvoice() {
             prev.includes(id) ? prev.filter((hid) => hid !== id) : [...prev, id]
         );
     };
+
+    function handleAllHouseholdChecked() {
+        if (!allSelected) {
+            // Select all households
+            setCheckedHouseholds(households.map(hh => hh.id));
+        } else {
+            // Deselect all households
+            setCheckedHouseholds([]);
+        }
+        setAllSelected(!allSelected);
+    }
 
     const handleDueDateChange = (e) => {
         setDueDate(e.target.value);
@@ -423,6 +435,10 @@ function GenerateInvoice() {
                         <Typography variant="h6" sx={{mb: 2}}>
                             {t('generate_invoice.households', 'Households')}
                         </Typography>
+                        <Checkbox checked={allSelected}
+                                  onChange={() => handleAllHouseholdChecked()}
+                                  disabled={serverUnavailable}/>
+                        <span>{allSelected ? t('generate_invoice.deselectAllHouseholds', 'Deselect All') : t('generate_invoice.selectAllHouseholds', 'Select All')}</span>
                         <List>
                             {households.map(hh => (
                                 <ListItem key={hh.id} dense>
