@@ -1,7 +1,18 @@
-import React, { useState } from 'react';
-import { Drawer, List, ListItem, ListItemIcon, ListItemText, Toolbar, IconButton, Divider, Tooltip, Box } from '@mui/material';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import React, {useState} from 'react';
+import {
+    Box,
+    Divider,
+    Drawer,
+    IconButton,
+    List,
+    ListItem,
+    ListItemIcon,
+    ListItemText,
+    Toolbar,
+    Tooltip
+} from '@mui/material';
+import {useLocation, useNavigate} from 'react-router-dom';
+import {useTranslation} from 'react-i18next';
 import MenuOpenIcon from '@mui/icons-material/MenuOpen';
 import MenuIcon from '@mui/icons-material/Menu';
 import GroupIcon from '@mui/icons-material/Group';
@@ -10,85 +21,87 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SidebarLogo from './SidebarLogo';
 
 const drawerWidth = 220;
 const collapsedWidth = 64;
 
 function SidebarMenu() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [collapsed, setCollapsed] = useState(false);
-  const { t } = useTranslation();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const [collapsed, setCollapsed] = useState(false);
+    const {t} = useTranslation();
 
-  const menuItems = [
-    { text: t('sidebar.open_invoices', 'Open Invoices'), icon: <MarkEmailUnreadIcon />, path: '/open-invoices' },
-    { text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon />, path: '/invoices' },
-    { text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon />, path: '/generate-invoice' },
-    { text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon />, path: '/households' },
-    { text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon />, path: '/products' },
-    { divider: true },
-    { text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon />, path: '/settings' },
-    { text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon />, path: '/users' },
-    { text: t('sidebar.maintenance', 'Maintenance'), icon: <MenuIcon />, path: '/maintenance' },
-  ];
+    const menuItems = [
+        {text: t('sidebar.open_invoices', 'Open Invoices'), icon: <MarkEmailUnreadIcon/>, path: '/open-invoices'},
+        {text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon/>, path: '/invoices'},
+        {text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon/>, path: '/generate-invoice'},
+        {text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon/>, path: '/households'},
+        {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},
+        {divider: true},
+        // { text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon />, path: '/users' },
+        {text: t('sidebar.maintenance', 'Maintenance'), icon: <MenuIcon/>, path: '/maintenance'},
+        {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
+    ];
 
-  return (
-    <Drawer
-      variant="permanent"
-      sx={{
-        width: collapsed ? collapsedWidth : drawerWidth,
-        flexShrink: 0,
-        [`& .MuiDrawer-paper`]: {
-          width: collapsed ? collapsedWidth : drawerWidth,
-          boxSizing: 'border-box',
-          bgcolor: 'background.default',
-          borderRight: 1,
-          borderColor: 'divider',
-          transition: 'width 0.2s',
-          overflowX: 'hidden',
-        },
-      }}
-    >
-      <Toolbar disableGutters sx={{ minHeight: 56, px: 0, justifyContent: 'flex-start', position: 'relative' }}>
-        <Tooltip title={collapsed ? t('sidebar.expand_menu', 'Expand menu') : t('sidebar.collapse_menu', 'Collapse menu')}>
-          <IconButton 
-            onClick={() => setCollapsed(c => !c)} 
-            size="medium" 
-            edge="start" 
+    return (
+        <Drawer
+            variant="permanent"
             sx={{
-              ml: 0,
-              bgcolor: 'background.paper',
-              border: 1,
-              borderColor: 'divider',
-              zIndex: 2,
-              boxShadow: 1,
-              transition: 'left 0.2s',
+                width: collapsed ? collapsedWidth : drawerWidth,
+                flexShrink: 0,
+                [`& .MuiDrawer-paper`]: {
+                    width: collapsed ? collapsedWidth : drawerWidth,
+                    boxSizing: 'border-box',
+                    bgcolor: 'background.default',
+                    borderRight: 1,
+                    borderColor: 'divider',
+                    transition: 'width 0.2s',
+                    overflowX: 'hidden',
+                },
             }}
-          >
-            {collapsed ? <MenuIcon /> : <MenuOpenIcon />}
-          </IconButton>
-        </Tooltip>
-      </Toolbar>
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', py: 2, px: 0 }}>
-        <SidebarLogo collapsed={collapsed} />
-      </Box>
-      <Divider />
-      <List>
-        {menuItems.map((item, idx) =>
-          item.divider ? (
-            <Divider key={idx} sx={{ my: 1 }} />
-          ) : (
-            <ListItem button key={item.text} selected={location.pathname === item.path} onClick={() => navigate(item.path)} sx={{ px: collapsed ? 2 : 3 }}>
-              <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>{item.icon}</ListItemIcon>
-              {!collapsed && <ListItemText primary={item.text} />}
-            </ListItem>
-          )
-        )}
-      </List>
-    </Drawer>
-  );
+        >
+            <Toolbar disableGutters sx={{minHeight: 56, px: 0, justifyContent: 'flex-start', position: 'relative'}}>
+                <Tooltip
+                    title={collapsed ? t('sidebar.expand_menu', 'Expand menu') : t('sidebar.collapse_menu', 'Collapse menu')}>
+                    <IconButton
+                        onClick={() => setCollapsed(c => !c)}
+                        size="medium"
+                        edge="start"
+                        sx={{
+                            ml: 0,
+                            bgcolor: 'background.paper',
+                            border: 1,
+                            borderColor: 'divider',
+                            zIndex: 2,
+                            boxShadow: 1,
+                            transition: 'left 0.2s',
+                        }}
+                    >
+                        {collapsed ? <MenuIcon/> : <MenuOpenIcon/>}
+                    </IconButton>
+                </Tooltip>
+            </Toolbar>
+            <Box sx={{display: 'flex', justifyContent: 'center', alignItems: 'center', py: 2, px: 0}}>
+                <SidebarLogo collapsed={collapsed}/>
+            </Box>
+            <Divider/>
+            <List>
+                {menuItems.map((item, idx) =>
+                    item.divider ? (
+                        <Divider key={idx} sx={{my: 1}}/>
+                    ) : (
+                        <ListItem button key={item.text} selected={location.pathname === item.path}
+                                  onClick={() => navigate(item.path)} sx={{px: collapsed ? 2 : 3}}>
+                            <ListItemIcon
+                                sx={{minWidth: collapsed ? 0 : 40, justifyContent: 'center'}}>{item.icon}</ListItemIcon>
+                            {!collapsed && <ListItemText primary={item.text}/>}
+                        </ListItem>
+                    )
+                )}
+            </List>
+        </Drawer>
+    );
 }
 
 export default SidebarMenu;
