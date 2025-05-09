@@ -446,7 +446,8 @@ function GenerateInvoice() {
                                     <Checkbox checked={checkedHouseholds.includes(hh.id)}
                                               onChange={() => handleHouseholdCheck(hh.id)}
                                               disabled={serverUnavailable}/>
-                                    <ListItemText primary={hh.name}/>
+                                    <ListItemText primary={hh.name + ' - ' + hh.address}
+                                                  secondary={(hh.address2 ? hh.address2 + ' ' : '') + hh.zipCode + ' ' + hh.city}/>
                                 </ListItem>
                             ))}
                         </List>
