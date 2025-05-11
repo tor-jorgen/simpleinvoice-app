@@ -34,7 +34,6 @@ import {API_BASE_URL} from "./Const";
 const initialFormState = {
     id: null,
     name: '',
-    price: '',
     inactive: false,
 };
 
@@ -84,10 +83,7 @@ function Tags() {
     // Sorting state
     const [sortConfig, setSortConfig] = useState({key: 'name', direction: 'asc'});
 
-    const sortableColumns = [
-        {key: 'name', label: t('tags.table.name', 'Name')},
-        {key: 'price', label: t('tags.table.price', 'Price')}
-    ];
+    const sortableColumns = [{key: 'name', label: t('tags.table.name', 'Name')}];
 
     function handleSort(column) {
         setSortConfig(prev => {
@@ -152,28 +148,15 @@ function Tags() {
 
     const handleInputChange = (e) => {
         const {name, value} = e.target;
-        if (name === 'price') {
-            // Only allow numbers and decimal point
-            const numericValue = value.replace(/[^0-9.]/g, '');
-            // Ensure only one decimal point
-            const parts = numericValue.split('.');
-            const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
-            setFormData(prev => ({
-                ...prev,
-                [name]: formattedValue
-            }));
-        } else {
-            setFormData(prev => ({
-                ...prev,
-                [name]: value
-            }));
-        }
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
     };
 
     const validate = () => {
         const newErrors = {};
         if (!formData.name) newErrors.name = 'Required';
-        if (!formData.price) newErrors.price = 'Required';
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -183,8 +166,6 @@ function Tags() {
         if (!validate()) return;
         const payload = {
             name: formData.name,
-            price: parseFloat(formData.price),
-            currency: 'EUR',
             inactive: !!formData.inactive,
         };
         try {
@@ -206,7 +187,6 @@ function Tags() {
                         ...product,
                         id: saved.id,
                         name: saved.name,
-                        price: saved.price.toString(),
                         inactive: !!saved.inactive,
                     } : product
                 ));
@@ -226,7 +206,6 @@ function Tags() {
                 setProducts([...products, {
                     id: saved.id,
                     name: saved.name,
-                    price: saved.price.toString(),
                     inactive: !!saved.inactive,
                 }]);
             }
@@ -243,7 +222,7 @@ function Tags() {
     };
 
     const handleEdit = (product) => {
-        setFormData({...product, price: product.price.toString(), inactive: !!product.inactive});
+        setFormData({...product, inactive: !!product.inactive});
         setEditingId(product.id);
         setShouldFocusCode(true);
     };
@@ -305,23 +284,6 @@ function Tags() {
                             fullWidth
                             error={!!errors.name}
                             helperText={!!errors.name ? t('tags.form.required', 'Required') : ''}
-                            disabled={productsLoadError}
-                        />
-                        <TextField
-                            name="price"
-                            label={<span>{t('tags.form.price', 'Price')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
-                            value={formData.price}
-                            onChange={handleInputChange}
-                            type="text"
-                            inputProps={{
-                                inputMode: 'decimal',
-                                pattern: '[0-9]*\\.?[0-9]*'
-                            }}
-                            fullWidth
-                            error={!!errors.price}
-                            helperText={!!errors.price ? t('tags.form.required', 'Required') : ''}
-                            sx={{flex: 1}}
                             disabled={productsLoadError}
                         />
                         <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
@@ -464,7 +426,6 @@ function Tags() {
                                     opacity: productsLoadError ? 0.5 : 1
                                 }}>
                                     <TableCell>{product.name}</TableCell>
-                                    <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                                     <TableCell>{product.inactive ? t('buttons.yes', 'Yes') : t('buttons.no', 'No')}</TableCell>
                                     <TableCell>
                                         <IconButton onClick={() => handleEdit(product)}
