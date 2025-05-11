@@ -29,6 +29,7 @@ import { Edit as EditIcon, Delete as DeleteIcon, Brightness4, Brightness7 } from
 import { useNavigate } from 'react-router-dom';
 import { ColorModeContext } from '../theme/ThemeContext';
 import { useTranslation } from 'react-i18next';
+import {API_BASE_URL} from "./Const";
 
 const initialFormState = {
   id: null,
@@ -114,7 +115,7 @@ function Products() {
   }
 
   useEffect(() => {
-    fetch('http://localhost:8080/products')
+    fetch(`${API_BASE_URL}/products`)
       .then(res => {
         if (!res.ok) throw new Error('Failed to fetch products');
         return res.json();
@@ -200,7 +201,7 @@ function Products() {
       let response, saved;
       if (editingId !== null) {
         // PUT update, use id from formData
-        response = await fetch(`http://localhost:8080/products/${formData.id}`, {
+        response = await fetch(`${API_BASE_URL}/products/${formData.id}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -224,7 +225,7 @@ function Products() {
         setEditingId(null);
       } else {
         // POST create, id is null initially
-        response = await fetch('http://localhost:8080/products', {
+        response = await fetch(`${API_BASE_URL}/products`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -261,7 +262,7 @@ function Products() {
   const handleDelete = async () => {
     if (!deleteDialog.id) return;
     try {
-      const response = await fetch(`http://localhost:8080/products/${deleteDialog.id}`, {
+      const response = await fetch(`${API_BASE_URL}/products/${deleteDialog.id}`, {
         method: 'DELETE',
         headers: {
           'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
