@@ -479,7 +479,7 @@ function Products() {
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                   <TableCell>{product.quantity}</TableCell>
-                  <TableCell>{product.inactive ? t('products.table.yes', 'Yes') : t('products.table.no', 'No')}</TableCell>
+                  <TableCell>{product.inactive ? t('buttons.yes', 'Yes') : t('buttons.no', 'No')}</TableCell>
                   <TableCell>
                     <IconButton onClick={() => handleEdit(product)} disabled={productsLoadError}><EditIcon /></IconButton>
                     <IconButton onClick={() => openDeleteDialog(product.id)} disabled={productsLoadError}><DeleteIcon /></IconButton>
@@ -495,19 +495,19 @@ function Products() {
         <DialogContent>{t('products.delete.message', 'Are you sure you want to delete this product?')}</DialogContent>
         <DialogActions>
           <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
-            {t('products.delete.cancel', 'Cancel')}
+            {t('buttons.cancel', 'Cancel')}
           </Button>
           <Button onClick={handleDelete} color="error" variant="contained" disabled={productsLoadError}>
-            {t('products.delete.delete', 'Delete')}
+            {t('buttons.delete', 'Delete')}
           </Button>
         </DialogActions>
       </Dialog>
 
       <Dialog open={errorDialog.open} onClose={() => setErrorDialog({ open: false, message: '' })}>
-        <DialogTitle>{t('products.error.title', 'Error')}</DialogTitle>
+        <DialogTitle>{t('common.error.title', 'Error')}</DialogTitle>
         <DialogContent>{errorDialog.message}</DialogContent>
         <DialogActions>
-          <Button onClick={() => setErrorDialog({ open: false, message: '' })} color="primary" autoFocus>{t('products.error.ok', 'OK')}</Button>
+          <Button onClick={() => setErrorDialog({ open: false, message: '' })} color="primary" autoFocus>{t('buttons.ok', 'OK')}</Button>
         </DialogActions>
       </Dialog>
     </Container>
