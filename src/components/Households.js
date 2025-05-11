@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
     Box,
     Button,
+    Chip,
     Container,
     Dialog,
     DialogActions,
@@ -14,6 +15,7 @@ import {
     IconButton,
     InputLabel,
     MenuItem,
+    OutlinedInput,
     Paper,
     Select,
     Switch,
@@ -52,6 +54,7 @@ const initialHousehold = {
     city: '',
     country: '',
     persons: [],
+    tags: [],
     inactive: false,
 };
 
@@ -75,6 +78,11 @@ function mapApiHousehold(hh) {
             lastName: person.last_name,
             email: person.email_address,
             phone: person.phone_number,
+        })),
+        tags: (hh.tags || []).map(tag => ({
+            id: tag.id,
+            name: tag.name,
+            inactive: tag.inactive,
         })),
         inactive: !!hh.inactive,
     };
@@ -108,6 +116,7 @@ function Households() {
         {key: 'zipCode', label: t('households.table.zip', 'Zip')},
         {key: 'city', label: t('households.table.city', 'City')},
         {key: 'country', label: t('households.table.country', 'Country')},
+        {key: 'tags', label: t('households.table.tags', 'Tags')},
         {key: 'inactive', label: t('households.table.inactive', 'Inactive')},
     ];
 
@@ -172,6 +181,20 @@ function Households() {
 
     useEffect(() => {
         fetchHouseholds();
+    }, []);
+
+    const [tags, setTags] = useState([]);
+    useEffect(() => {
+        fetch(`${API_BASE_URL}/tags?active_only=true`)
+            .then(res => res.json())
+            .then(data => {
+                if (data && Array.isArray(data.tags)) {
+                    setTags(data.tags);
+                } else {
+                    setTags([]);
+                }
+            })
+            .catch(() => setTags([]));
     }, []);
 
     const location = useLocation();
@@ -245,6 +268,10 @@ function Households() {
         }));
     };
 
+    const handleTagsChange = (event) => {
+        setFormData(prev => ({...prev, tags: event.target.value}));
+    };
+
     const validate = () => {
         let newErrors = {};
         requiredFields.household.forEach(field => {
@@ -279,6 +306,11 @@ function Households() {
                 last_name: p.lastName,
                 email_address: p.email,
                 phone_number: p.phone,
+            })),
+            tags: formData.tags.map(tag => ({
+                id: tag.id,
+                name: tag.name,
+                inactive: tag.inactive,
             })),
         };
 
@@ -341,6 +373,11 @@ function Households() {
                     lastName: p.last_name,
                     email: p.email_address,
                     phone: p.phone_number,
+                })),
+                tags: (hh.tags || []).map(tag => ({
+                    id: tag.id, // Always set from server
+                    name: tag.name,
+                    inactive: tag.inactive
                 })),
             };
 
@@ -530,6 +567,29 @@ function Households() {
                                        value={formData.country} onChange={handleHouseholdChange} fullWidth
                                        margin="normal" disabled={householdsLoadError}/>
                         </Grid>
+
+                        <FormControl sx={{flex: 1}} margin="normal" disabled={householdsLoadError}>
+                            <InputLabel>{t('households.form.tags', 'Tags')}</InputLabel>
+                            <Select
+                                multiple
+                                name="tags"
+                                value={formData.tags}
+                                onChange={handleTagsChange}
+                                input={<OutlinedInput label={t('households.form.tags', 'Tags')}/>}
+                                renderValue={(selected) => (
+                                    <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
+                                        {selected.map((value) => (
+                                            <Chip key={value.id} label={value.name}/>
+                                        ))}
+                                    </Box>
+                                )}
+                            >
+                                {tags.map((tag) => (
+                                    <MenuItem key={tag.id} value={tag}>{tag.name}</MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+
                         <Grid item xs={12} md={3} sx={{display: 'flex', alignItems: 'center'}}>
                             <FormControlLabel
                                 control={
@@ -723,7 +783,8 @@ function Households() {
                                     hh.address.toLowerCase().includes(text) ||
                                     hh.address2.toLowerCase().includes(text) ||
                                     hh.city.toLowerCase().includes(text) ||
-                                    hh.country.toLowerCase().includes(text);
+                                    hh.country.toLowerCase().includes(text) ||
+                                    hh.tags.find(tag => tag.name.toLowerCase().includes(text));
                                 const matchesInactive =
                                     filterInactive === '' ? true :
                                         filterInactive === 'true' ? !!hh.inactive :
@@ -741,7 +802,12 @@ function Households() {
                                     <TableCell>{hh.zipCode}</TableCell>
                                     <TableCell>{hh.city}</TableCell>
                                     <TableCell>{hh.country}</TableCell>
-                                    <TableCell>{hh.inactive ? t('households.table.yes', 'Yes') : t('households.table.no', 'No')}</TableCell>
+                                    <TableCell>
+                                        {hh.tags.map((tag, i) => (
+                                            <div key={tag.id}>{tag.name}</div>
+                                        ))}
+                                    </TableCell>
+                                    <TableCell>{hh.inactive ? t('common.yes', 'Yes') : t('common.no', 'No')}</TableCell>
                                     <TableCell>
                                         {hh.persons.map((p, i) => (
                                             <div key={p.id}>{p.firstName} {p.lastName}</div>

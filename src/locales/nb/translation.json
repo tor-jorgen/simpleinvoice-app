@@ -1,5 +1,7 @@
 {
   "common": {
+    "yes": "Ja",
+    "no": "Nei",
     "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
     "error": {
       "title": "Feil!"
@@ -39,12 +41,23 @@
     "edit_household": "Rediger Husstand",
     "delete_household": "Slett Husstand",
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
+    "table": {
+      "name": "Navn",
+      "address": "adresse",
+      "address2": "Adresse 2",
+      "zip": "Postkode",
+      "city": "Sted",
+      "country": "Land",
+      "tags": "Merkelapper",
+      "inactive": "Inaktiv"
+    },
     "form": {
       "name": "Navn",
       "address": "Adresse",
       "zip_code": "Postnummer",
       "city": "By",
       "country": "Land",
+      "tags": "Merkelapper",
       "inactive": "Inaktiv",
       "add_person": "Legg til person",
       "remove_person": "Fjern person",
