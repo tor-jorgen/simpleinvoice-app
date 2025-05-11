@@ -33,7 +33,6 @@ import {API_BASE_URL} from "./Const";
 
 const initialFormState = {
   id: null,
-  code: '',
   name: '',
   price: '',
   inactive: false,
@@ -85,7 +84,6 @@ function Tags() {
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
 
   const sortableColumns = [
-    { key: 'code', label: t('tags.table.code', 'Code') },
     { key: 'name', label: t('tags.table.name', 'Name') },
     { key: 'price', label: t('tags.table.price', 'Price') }
   ];
@@ -173,7 +171,6 @@ function Tags() {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.code) newErrors.code = 'Required';
     if (!formData.name) newErrors.name = 'Required';
     if (!formData.price) newErrors.price = 'Required';
     setErrors(newErrors);
@@ -184,7 +181,6 @@ function Tags() {
     e.preventDefault();
     if (!validate()) return;
     const payload = {
-      code: formData.code,
       name: formData.name,
       price: parseFloat(formData.price),
       currency: 'EUR',
@@ -208,7 +204,6 @@ function Tags() {
           product.id === formData.id ? {
             ...product,
             id: saved.id,
-            code: saved.code,
             name: saved.name,
             price: saved.price.toString(),
             inactive: !!saved.inactive,
@@ -229,7 +224,6 @@ function Tags() {
         saved = await response.json();
         setProducts([...products, {
           id: saved.id,
-          code: saved.code,
           name: saved.name,
           price: saved.price.toString(),
           inactive: !!saved.inactive,
@@ -298,17 +292,6 @@ function Tags() {
         <form onSubmit={handleSubmit}>
           <Typography variant="h5" sx={{ mb: 4 }} gutterBottom>{editingId !== null ? t('tags.edit_product', 'Edit Product') : t('tags.register_product', 'Register New Product')}</Typography>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)' }}>
-            <TextField
-              name="code"
-              label={<span>{t('tags.form.code', 'Product Code')}<span style={{ color: '#d32f2f' }}> *</span></span>}
-              value={formData.code}
-              onChange={handleInputChange}
-              fullWidth
-              error={!!errors.code}
-              helperText={!!errors.code ? t('tags.form.required', 'Required') : ''}
-              disabled={productsLoadError}
-              inputRef={codeInputCallbackRef}
-            />
             <TextField
               name="name"
               label={<span>{t('tags.form.name', 'Product Name')}<span style={{ color: '#d32f2f' }}> *</span></span>}
@@ -388,7 +371,7 @@ function Tags() {
       {/* FILTER BAR FOR PRODUCTS LIST */}
       <Box sx={{ mb: 2, mt: 3, display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap', maxWidth: 1000, mx: 'auto', opacity: productsLoadError ? 0.5 : 1, pointerEvents: productsLoadError ? 'none' : 'auto' }}>
         <TextField
-          label={t('tags.filter.search', 'Search by Code or Name')}
+          label={t('tags.filter.search', 'Search by Name')}
           variant="outlined"
           size="small"
           value={filterText}
@@ -442,7 +425,7 @@ function Tags() {
             {getSortedProducts()
               .filter(product => {
                 const text = filterText.toLowerCase();
-                const matchesText = product.code.toLowerCase().includes(text) || product.name.toLowerCase().includes(text);
+                const matchesText = product.name.toLowerCase().includes(text);
                 const matchesInactive =
                   filterInactive === '' ? true :
                   filterInactive === 'true' ? !!product.inactive :
@@ -451,7 +434,6 @@ function Tags() {
               })
               .map((product) => (
                 <TableRow key={product.id} style={{ pointerEvents: productsLoadError ? 'none' : 'auto', opacity: productsLoadError ? 0.5 : 1 }}>
-                  <TableCell>{product.code}</TableCell>
                   <TableCell>{product.name}</TableCell>
                   <TableCell>${Number(product.price).toFixed(2)}</TableCell>
                   <TableCell>{product.inactive ? t('buttons.yes', 'Yes') : t('buttons.no', 'No')}</TableCell>
