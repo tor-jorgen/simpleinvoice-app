@@ -78,7 +78,7 @@ function Header({ isLoggedIn, onLogout }) {
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 2, py: 1, bgcolor: 'background.paper', borderBottom: 1, borderColor: 'divider', ml: { xs: 0, sm: '64px', md: '220px' }, transition: 'margin-left 0.2s', position: 'relative', minHeight: 64 }}>
       <Box sx={{ flex: 1 }} />
       <Typography variant="h6" sx={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', fontWeight: 600, letterSpacing: 1, color: 'primary.main', whiteSpace: 'nowrap', pointerEvents: 'none', userSelect: 'none' }}>
-        Simple Invoice Management System
+        Simple Invoice v. 0.10.0
       </Typography>
       <Box>
         <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
