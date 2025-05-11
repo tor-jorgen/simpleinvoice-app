@@ -21,6 +21,7 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SidebarLogo from './SidebarLogo';
 
 const drawerWidth = 220;
@@ -39,10 +40,31 @@ function SidebarMenu() {
         {text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon/>, path: '/households'},
         {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},
         {divider: true},
-        // { text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon />, path: '/users' },
+        {text: t('sidebar.register_tags', 'Register Tags'), iconName: 'label', path: '/tags'},
+        {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
         {text: t('sidebar.maintenance', 'Maintenance'), icon: <MenuIcon/>, path: '/maintenance'},
         {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
     ];
+
+    function getListItemIcon(item) {
+        return item.icon ? (
+            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>
+                {item.icon}
+            </ListItemIcon>
+        ) : (
+            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>
+                <span className="material-symbols-outlined">label</span>
+            </ListItemIcon>
+        );
+    }
+
+    function getListItem(item) {
+        return <ListItem button key={item.text} selected={location.pathname === item.path}
+                         onClick={() => navigate(item.path)} sx={{px: collapsed ? 2 : 3}}>
+            {getListItemIcon(item)}
+            {!collapsed && <ListItemText primary={item.text}/>}
+        </ListItem>;
+    }
 
     return (
         <Drawer
@@ -88,16 +110,7 @@ function SidebarMenu() {
             <Divider/>
             <List>
                 {menuItems.map((item, idx) =>
-                    item.divider ? (
-                        <Divider key={idx} sx={{my: 1}}/>
-                    ) : (
-                        <ListItem button key={item.text} selected={location.pathname === item.path}
-                                  onClick={() => navigate(item.path)} sx={{px: collapsed ? 2 : 3}}>
-                            <ListItemIcon
-                                sx={{minWidth: collapsed ? 0 : 40, justifyContent: 'center'}}>{item.icon}</ListItemIcon>
-                            {!collapsed && <ListItemText primary={item.text}/>}
-                        </ListItem>
-                    )
+                    item.divider ? <Divider key={idx} sx={{my: 1}}/> : getListItem(item)
                 )}
             </List>
         </Drawer>
