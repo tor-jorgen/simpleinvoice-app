@@ -179,9 +179,9 @@
   },
   "tags": {
     "title": "Register Tags",
-    "register_product": "Register New Tag",
-    "edit_product": "Edit Tag",
-    "delete_product": "Delete Tag",
+    "register": "Register New Tag",
+    "edit": "Edit Tag",
+    "delete": "Delete Tag",
     "confirm_delete": "Are you sure you want to delete this tag?",
     "form": {
       "name": "Name",
@@ -191,6 +191,9 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
+    },
+    "filter": {
+      "search": "Search by name"
     }
   },
   "user_settings": {

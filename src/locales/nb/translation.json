@@ -191,6 +191,9 @@
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
+    },
+    "filter": {
+      "search": "Søk på navn"
     }
   },
   "user_settings": {
