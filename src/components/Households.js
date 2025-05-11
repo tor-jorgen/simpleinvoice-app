@@ -268,13 +268,10 @@ function Households() {
         }));
     };
 
-    // const setTags = (data) => {
-    //     setFormData(prev => ({...prev, tags: data}));
-    // };
-
     const handleTagsChange = (event) => {
         const {value} = event.target;
-        setFormData(prev => ({...prev, tags: typeof value === 'string' ? value.split(',') : value}));
+        let tagList = value.map((obj) => typeof value === 'string' ? tags.find((tag) => tag.name === obj) : obj);
+        setFormData(prev => ({...prev, tags: tagList}));
     };
 
     const validate = () => {
@@ -573,7 +570,7 @@ function Households() {
                                        margin="normal" disabled={householdsLoadError}/>
                         </Grid>
 
-                        <FormControl fullWidth margin="normal" disabled={householdsLoadError}>
+                        <FormControl sx={{flex: 1}} margin="normal" disabled={householdsLoadError}>
                             <InputLabel>{t('households.form.tags', 'Tags')}</InputLabel>
                             <Select
                                 multiple
@@ -590,7 +587,7 @@ function Households() {
                                 )}
                             >
                                 {tags.map((tag) => (
-                                    <MenuItem key={tag.id} value={tag.id}>{tag.name}</MenuItem>
+                                    <MenuItem key={tag.id} value={tag.name}>{tag.name}</MenuItem>
                                 ))}
                             </Select>
                         </FormControl>
