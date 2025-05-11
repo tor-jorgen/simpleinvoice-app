@@ -42,20 +42,14 @@ function SidebarMenu() {
         {divider: true},
         {text: t('sidebar.register_tags', 'Register Tags'), iconName: 'label', path: '/tags'},
         {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
-        {text: t('sidebar.maintenance', 'Maintenance'), icon: <MenuIcon/>, path: '/maintenance'},
+        {text: t('sidebar.maintenance', 'Maintenance'), iconName: 'build', path: '/maintenance'},
         {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
     ];
 
     function getListItemIcon(item) {
-        return item.icon ? (
-            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>
-                {item.icon}
-            </ListItemIcon>
-        ) : (
-            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 40, justifyContent: 'center' }}>
-                <span className="material-symbols-outlined">label</span>
-            </ListItemIcon>
-        );
+        return <ListItemIcon sx={{minWidth: collapsed ? 0 : 40, justifyContent: 'center'}}>
+            {item.icon ? item.icon : <span className="material-symbols-outlined">{item.iconName}</span>}
+        </ListItemIcon>
     }
 
     function getListItem(item) {

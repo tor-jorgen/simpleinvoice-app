@@ -1,6 +1,9 @@
 {
   "common": {
-    "server_unavailable": "Server unavailable. Please try again later."
+    "server_unavailable": "Server unavailable. Please try again later.",
+    "error": {
+      "title": "Error!"
+    }
   },
   "currency": {
     "symbol": "£"
@@ -13,7 +16,8 @@
     "settings": "Settings",
     "generate_invoice": "Generate Invoice",
     "user_settings": "User Settings",
-    "users": "Users"
+    "users": "Users",
+    "maintenance": "Maintenance"
   },
   "open_invoices": {
     "title": "Open Invoices",
@@ -69,11 +73,35 @@
       "price": "Price",
       "quantity": "Quantity",
       "inactive": "Inactive",
-      "required": "Required"
+      "required": "Required",
+      "update": "Update Product",
+      "add": "Add Product",
+      "clear": "Clear",
+      "cancel": "Cancel"
     },
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
+    },
+    "table": {
+      "code": "Code",
+      "name": "Product",
+      "price": "Price",
+      "quantity": "Quantity",
+      "active": "Active",
+      "inactive": "Inactive",
+      "actions": "Actions"
+    },
+    "delete": {
+      "title": "Bekreft sletting",
+      "message": "Er du sikker på at du vil slette dette produktet?"
+    },
+    "filter": {
+      "search": "Søk på produktkode eller navn",
+      "active": "Aktive produkter",
+      "inactive": "Inaktive produkter",
+      "all": "Alle",
+      "clear": "Tøm filtere"
     }
   },
   "invoices": {
@@ -149,6 +177,22 @@
     "select_all_households": "Select All",
     "generate_invoice_error": "Failed to generate invoices. Server unavailable."
   },
+  "tags": {
+    "title": "Register Tags",
+    "register_product": "Register New Tag",
+    "edit_product": "Edit Tag",
+    "delete_product": "Delete Tag",
+    "confirm_delete": "Are you sure you want to delete this tag?",
+    "form": {
+      "name": "Name",
+      "inactive": "Inactive",
+      "required": "Required"
+    },
+    "actions": {
+      "edit": "Edit",
+      "delete": "Delete"
+    }
+  },
   "user_settings": {
     "title": "User Settings",
     "theme": "Theme",
@@ -197,6 +241,8 @@
   "buttons": {
     "ok": "OK",
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No"
   }
 }
