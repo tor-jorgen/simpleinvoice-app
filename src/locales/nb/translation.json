@@ -1,5 +1,7 @@
 {
   "common": {
+    "yes": "Ja",
+    "no": "Nei",
     "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
     "error": {
       "title": "Feil!"
