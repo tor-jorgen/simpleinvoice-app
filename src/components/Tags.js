@@ -65,14 +65,14 @@ function Tags() {
         }
     };
 
-    const [products, setProducts] = useState(() => {
-        const savedProducts = localStorage.getItem('products');
-        return savedProducts ? JSON.parse(savedProducts) : [];
+    const [tags, setTags] = useState(() => {
+        const savedTags = localStorage.getItem('tags');
+        return savedTags ? JSON.parse(savedTags) : [];
     });
     const [formData, setFormData] = useState(initialFormState);
     const [editingId, setEditingId] = useState(null);
     const [errors, setErrors] = useState({});
-    const [productsLoadError, setProductsLoadError] = useState(false);
+    const [tagsLoadError, setTagsLoadError] = useState(false);
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
     const [filterText, setFilterText] = useState('');
     const [filterInactive, setFilterInactive] = useState('');
@@ -94,8 +94,8 @@ function Tags() {
         });
     }
 
-    function getSortedProducts() {
-        const sorted = [...products];
+    function getSortedTags() {
+        const sorted = [...tags];
         sorted.sort((a, b) => {
             let valA = a[sortConfig.key];
             let valB = b[sortConfig.key];
@@ -109,31 +109,31 @@ function Tags() {
     }
 
     useEffect(() => {
-        fetch(`${API_BASE_URL}/products`)
+        fetch(`${API_BASE_URL}/tags`)
             .then(res => {
-                if (!res.ok) throw new Error('Failed to fetch products');
+                if (!res.ok) throw new Error('Failed to fetch tags');
                 return res.json();
             })
             .then(data => {
-                if (Array.isArray(data.products)) {
-                    setProducts(data.products.map(p => ({...p, inactive: !!p.inactive})));
-                    setProductsLoadError(false);
+                if (Array.isArray(data.tags)) {
+                    setTags(data.tags.map(p => ({...p, inactive: !!p.inactive})));
+                    setTagsLoadError(false);
                 } else {
-                    setProducts([]);
-                    setProductsLoadError(true);
+                    setTags([]);
+                    setTagsLoadError(true);
                 }
             })
             .catch(err => {
-                setProducts([]);
-                setProductsLoadError(true);
+                setTags([]);
+                setTagsLoadError(true);
                 // Optionally, show an error or fallback to localStorage
                 // console.error(err);
             });
     }, []);
 
     useEffect(() => {
-        localStorage.setItem('products', JSON.stringify(products));
-    }, [products]);
+        localStorage.setItem('tags', JSON.stringify(tags));
+    }, [tags]);
 
     // --- FOCUS MANAGEMENT (BULLETPROOF, DOUBLE RAF, CARET FIX) ---
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
@@ -172,7 +172,7 @@ function Tags() {
             let response, saved;
             if (editingId !== null) {
                 // PUT update, use id from formData
-                response = await fetch(`${API_BASE_URL}/products/${formData.id}`, {
+                response = await fetch(`${API_BASE_URL}/tags/${formData.id}`, {
                     method: 'PUT',
                     headers: {
                         'Content-Type': 'application/json',
@@ -180,20 +180,20 @@ function Tags() {
                     },
                     body: JSON.stringify(payload)
                 });
-                if (!response.ok) throw new Error('Failed to update product');
+                if (!response.ok) throw new Error('Failed to update tag');
                 saved = await response.json();
-                setProducts(products.map((product) =>
-                    product.id === formData.id ? {
-                        ...product,
+                setTags(tags.map((tag) =>
+                    tag.id === formData.id ? {
+                        ...tag,
                         id: saved.id,
                         name: saved.name,
                         inactive: !!saved.inactive,
-                    } : product
+                    } : tag
                 ));
                 setEditingId(null);
             } else {
                 // POST create, id is null initially
-                response = await fetch(`${API_BASE_URL}/products`, {
+                response = await fetch(`${API_BASE_URL}/tags`, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -201,9 +201,9 @@ function Tags() {
                     },
                     body: JSON.stringify(payload)
                 });
-                if (!response.ok) throw new Error('Failed to create product');
+                if (!response.ok) throw new Error('Failed to create tag');
                 saved = await response.json();
-                setProducts([...products, {
+                setTags([...tags, {
                     id: saved.id,
                     name: saved.name,
                     inactive: !!saved.inactive,
@@ -216,33 +216,33 @@ function Tags() {
         } catch (err) {
             setErrorDialog({
                 open: true,
-                message: editingId !== null ? 'Failed to update product.' : 'Failed to create product.'
+                message: editingId !== null ? 'Failed to update tag.' : 'Failed to create tag.'
             });
         }
     };
 
-    const handleEdit = (product) => {
-        setFormData({...product, inactive: !!product.inactive});
-        setEditingId(product.id);
+    const handleEdit = (tag) => {
+        setFormData({...tag, inactive: !!tag.inactive});
+        setEditingId(tag.id);
         setShouldFocusCode(true);
     };
 
     const handleDelete = async () => {
         if (!deleteDialog.id) return;
         try {
-            const response = await fetch(`${API_BASE_URL}/products/${deleteDialog.id}`, {
+            const response = await fetch(`${API_BASE_URL}/tags/${deleteDialog.id}`, {
                 method: 'DELETE',
                 headers: {
                     'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
                 },
             });
-            if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete product');
-            setProducts(products.filter((product) => product.id !== deleteDialog.id));
+            if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete tag');
+            setTags(tags.filter((tag) => tag.id !== deleteDialog.id));
             setFormData(initialFormState);
             setEditingId(null);
             setShouldFocusCode(true);
         } catch (err) {
-            setErrorDialog({open: true, message: 'Failed to delete product.'});
+            setErrorDialog({open: true, message: 'Failed to delete tag.'});
         }
         setDeleteDialog({open: false, id: null});
     };
@@ -263,8 +263,8 @@ function Tags() {
             {/* FORM CONTAINER - make as wide as list */}
             <Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>
                 <Paper sx={{p: 3}}>
-                    <Typography variant="h4" gutterBottom>{t('tags.title', 'Register Products')}</Typography>
-                    {productsLoadError && (
+                    <Typography variant="h4" gutterBottom>{t('tags.title', 'Register Tags')}</Typography>
+                    {tagsLoadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('server_unavailable', 'Server unavailable. Please try again later.')}
                         </Typography>
@@ -274,17 +274,17 @@ function Tags() {
             <Paper sx={{p: 4, maxWidth: 1000, mx: 'auto', mt: 2}}>
                 <form onSubmit={handleSubmit}>
                     <Typography variant="h5" sx={{mb: 4}}
-                                gutterBottom>{editingId !== null ? t('tags.edit_product', 'Edit Product') : t('tags.register_product', 'Register New Product')}</Typography>
+                                gutterBottom>{editingId !== null ? t('tags.edit', 'Edit Tag') : t('tags.register', 'Register New Tag')}</Typography>
                     <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)'}}>
                         <TextField
                             name="name"
-                            label={<span>{t('tags.form.name', 'Product Name')}<span style={{color: '#d32f2f'}}> *</span></span>}
+                            label={<span>{t('tags.form.name', 'Tag Name')}<span style={{color: '#d32f2f'}}> *</span></span>}
                             value={formData.name}
                             onChange={handleInputChange}
                             fullWidth
                             error={!!errors.name}
                             helperText={!!errors.name ? t('tags.form.required', 'Required') : ''}
-                            disabled={productsLoadError}
+                            disabled={tagsLoadError}
                         />
                         <Box sx={{display: 'flex', alignItems: 'center', gap: 2}}>
                             <FormControlLabel
@@ -293,7 +293,7 @@ function Tags() {
                                         checked={!!formData.inactive}
                                         onChange={e => setFormData(prev => ({...prev, inactive: e.target.checked}))}
                                         color="primary"
-                                        disabled={productsLoadError}
+                                        disabled={tagsLoadError}
                                     />
                                 }
                                 label={t('tags.form.inactive', 'Inactive')}
@@ -308,15 +308,15 @@ function Tags() {
                             color="primary"
                             type="submit"
                             sx={{mr: 2}}
-                            disabled={productsLoadError}
+                            disabled={tagsLoadError}
                         >
-                            {editingId !== null ? t('tags.form.update', 'Update Product') : t('tags.form.add', 'Add Product')}
+                            {editingId !== null ? t('tags.form.update', 'Update Tag') : t('tags.form.add', 'Add Tag')}
                         </Button>
                         <Button
                             variant="outlined"
                             color="secondary"
                             onClick={handleAddOrClear}
-                            disabled={productsLoadError}
+                            disabled={tagsLoadError}
                         >
                             {t('tags.form.clear', 'CLEAR')}
                         </Button>
@@ -327,7 +327,7 @@ function Tags() {
                                     setEditingId(null);
                                     setFormData(initialFormState);
                                 }}
-                                disabled={productsLoadError}
+                                disabled={tagsLoadError}
                             >
                                 {t('tags.form.cancel', 'Cancel')}
                             </Button>
@@ -336,7 +336,7 @@ function Tags() {
                 </form>
             </Paper>
 
-            {/* FILTER BAR FOR PRODUCTS LIST */}
+            {/* FILTER BAR FOR TAGS LIST */}
             <Box sx={{
                 mb: 2,
                 mt: 3,
@@ -346,8 +346,8 @@ function Tags() {
                 flexWrap: 'wrap',
                 maxWidth: 1000,
                 mx: 'auto',
-                opacity: productsLoadError ? 0.5 : 1,
-                pointerEvents: productsLoadError ? 'none' : 'auto'
+                opacity: tagsLoadError ? 0.5 : 1,
+                pointerEvents: tagsLoadError ? 'none' : 'auto'
             }}>
                 <TextField
                     label={t('tags.filter.search', 'Search by Name')}
@@ -356,9 +356,9 @@ function Tags() {
                     value={filterText}
                     onChange={e => setFilterText(e.target.value)}
                     sx={{minWidth: 380, maxWidth: 500}}
-                    disabled={productsLoadError}
+                    disabled={tagsLoadError}
                 />
-                <FormControl size="small" sx={{minWidth: 120}} disabled={productsLoadError}>
+                <FormControl size="small" sx={{minWidth: 120}} disabled={tagsLoadError}>
                     <InputLabel>{t('tags.filter.inactive', 'Inactive')}</InputLabel>
                     <Select
                         value={filterInactive}
@@ -378,7 +378,7 @@ function Tags() {
                         setFilterInactive('');
                     }}
                     sx={{ml: 1}}
-                    disabled={productsLoadError}
+                    disabled={tagsLoadError}
                 >
                     {t('tags.filter.clear', 'Clear Filter')}
                 </Button>
@@ -389,8 +389,8 @@ function Tags() {
                 mt: 2,
                 maxWidth: 1000,
                 mx: 'auto',
-                opacity: productsLoadError ? 0.5 : 1,
-                pointerEvents: productsLoadError ? 'none' : 'auto'
+                opacity: tagsLoadError ? 0.5 : 1,
+                pointerEvents: tagsLoadError ? 'none' : 'auto'
             }}>
                 <Table>
                     <TableHead>
@@ -399,7 +399,7 @@ function Tags() {
                                 <TableCell
                                     key={col.key}
                                     onClick={() => handleSort(col.key)}
-                                    sx={{cursor: productsLoadError ? 'not-allowed' : 'pointer', fontWeight: 'bold'}}
+                                    sx={{cursor: tagsLoadError ? 'not-allowed' : 'pointer', fontWeight: 'bold'}}
                                 >
                                     {col.label}
                                     {sortConfig.key === col.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
@@ -410,28 +410,28 @@ function Tags() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {getSortedProducts()
-                            .filter(product => {
+                        {getSortedTags()
+                            .filter(tag => {
                                 const text = filterText.toLowerCase();
-                                const matchesText = product.name.toLowerCase().includes(text);
+                                const matchesText = tag.name.toLowerCase().includes(text);
                                 const matchesInactive =
                                     filterInactive === '' ? true :
-                                        filterInactive === 'true' ? !!product.inactive :
-                                            !product.inactive;
+                                        filterInactive === 'true' ? !!tag.inactive :
+                                            !tag.inactive;
                                 return matchesText && matchesInactive;
                             })
-                            .map((product) => (
-                                <TableRow key={product.id} style={{
-                                    pointerEvents: productsLoadError ? 'none' : 'auto',
-                                    opacity: productsLoadError ? 0.5 : 1
+                            .map((tag) => (
+                                <TableRow key={tag.id} style={{
+                                    pointerEvents: tagsLoadError ? 'none' : 'auto',
+                                    opacity: tagsLoadError ? 0.5 : 1
                                 }}>
-                                    <TableCell>{product.name}</TableCell>
-                                    <TableCell>{product.inactive ? t('buttons.yes', 'Yes') : t('buttons.no', 'No')}</TableCell>
+                                    <TableCell>{tag.name}</TableCell>
+                                    <TableCell>{tag.inactive ? t('buttons.yes', 'Yes') : t('buttons.no', 'No')}</TableCell>
                                     <TableCell>
-                                        <IconButton onClick={() => handleEdit(product)}
-                                                    disabled={productsLoadError}><EditIcon/></IconButton>
-                                        <IconButton onClick={() => openDeleteDialog(product.id)}
-                                                    disabled={productsLoadError}><DeleteIcon/></IconButton>
+                                        <IconButton onClick={() => handleEdit(tag)}
+                                                    disabled={tagsLoadError}><EditIcon/></IconButton>
+                                        <IconButton onClick={() => openDeleteDialog(tag.id)}
+                                                    disabled={tagsLoadError}><DeleteIcon/></IconButton>
                                     </TableCell>
                                 </TableRow>
                             ))}
@@ -441,12 +441,12 @@ function Tags() {
 
             <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
                 <DialogTitle>{t('tags.delete.title', 'Confirm Delete')}</DialogTitle>
-                <DialogContent>{t('tags.delete.message', 'Are you sure you want to delete this product?')}</DialogContent>
+                <DialogContent>{t('tags.delete.message', 'Are you sure you want to delete this tag?')}</DialogContent>
                 <DialogActions>
-                    <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
+                    <Button onClick={closeDeleteDialog} color="primary" disabled={tagsLoadError}>
                         {t('tags.delete.cancel', 'Cancel')}
                     </Button>
-                    <Button onClick={handleDelete} color="error" variant="contained" disabled={productsLoadError}>
+                    <Button onClick={handleDelete} color="error" variant="contained" disabled={tagsLoadError}>
                         {t('tags.delete.delete', 'Delete')}
                     </Button>
                 </DialogActions>
