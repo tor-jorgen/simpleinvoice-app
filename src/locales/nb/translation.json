@@ -72,6 +72,14 @@
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
+    },
+    "filter": {
+      "search": "Filter by Name, Address, City, Country, or Tags",
+      "status": "Status",
+      "all": "Alle",
+      "active": "Aktive",
+      "inactive": "Deaktiverte",
+      "clear": "Tøm filtere"
     }
   },
   "products": {

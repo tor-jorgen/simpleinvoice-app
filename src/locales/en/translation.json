@@ -72,6 +72,14 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
+    },
+    "filter": {
+      "search": "Filter by Name, Address, City, Country, or Tags",
+      "status": "Status",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive",
+      "clear": "Clear Filters"
     }
   },
   "products": {

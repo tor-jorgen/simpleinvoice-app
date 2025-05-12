@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {BrowserRouter as Router, Route, Routes, useNavigate} from 'react-router-dom';
 import {Box, Button, Container, CssBaseline, Typography, useTheme,} from '@mui/material';
 import Households from './components/Households';
@@ -33,9 +33,9 @@ function HomePage() {
 }
 
 function useLoginStatus() {
-    const [isLoggedIn, setIsLoggedIn] = React.useState(() => hasSessionCookie());
+    const [isLoggedIn, setIsLoggedIn] = useState(() => hasSessionCookie());
 
-    React.useEffect(() => {
+    useEffect(() => {
         const checkLogin = () => setIsLoggedIn(hasSessionCookie());
         window.addEventListener('storage', checkLogin);
         window.addEventListener('focus', checkLogin);
@@ -102,7 +102,8 @@ function Header({isLoggedIn, onLogout}) {
 }
 
 function AppContent() {
-    const [isLoggedIn, setIsLoggedIn] = useLoginStatus();
+    // const [isLoggedIn, setIsLoggedIn] = useLoginStatus(); // TODO: Fix login
+    const [isLoggedIn, setIsLoggedIn] = useState(false);
 
     return (
         <Router>

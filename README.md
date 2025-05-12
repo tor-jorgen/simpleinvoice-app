@@ -1,8 +1,9 @@
 # Simple Invoice App
 
-## Fonts
+## Fonts & icons
 
-https://fonts.google.com
+* https://fonts.google.com
+* https://www.svgrepo.com
 
 # Getting Started with Create React App
 
