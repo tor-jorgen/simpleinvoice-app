@@ -482,7 +482,7 @@ function Households() {
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Box sx={{minWidth: 1200, mx: 'auto', mt: 4, mb: 2}}>
                 <Paper sx={{p: 3}}>
-                    <Typography variant="h4" gutterBottom>{t('households.title', 'Register Household')}</Typography>
+                    <Typography variant="h4" gutterBottom>{t('households.title', 'Register Households')}</Typography>
                     {householdsLoadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('common.server_unavailable', 'Server unavailable. Please try again later.')}

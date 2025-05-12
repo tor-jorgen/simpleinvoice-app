@@ -36,7 +36,7 @@
     "no_results": "Ingen åpne fakturaer funnet."
   },
   "households": {
-    "title": "Registrer husstander",
+    "title": "Registrer Husstander",
     "register_household": "Register Ny Husstand",
     "edit_household": "Rediger Husstand",
     "delete_household": "Slett Husstand",
@@ -49,7 +49,7 @@
       "city": "Sted",
       "country": "Land",
       "tags": "Merkelapper",
-      "inactive": "Inaktiv"
+      "inactive": "Deaktivert"
     },
     "form": {
       "name": "Navn",
@@ -58,10 +58,12 @@
       "city": "By",
       "country": "Land",
       "tags": "Merkelapper",
-      "inactive": "Inaktiv",
+      "inactive": "Deaktivert",
       "add_person": "Legg til person",
       "remove_person": "Fjern person",
-      "required": "Påkrevd"
+      "required": "Påkrevd",
+      "register": "Registrer Husstand",
+      "clear": "Clear"
     },
     "persons": {
       "first_name": "Fornavn",
@@ -74,7 +76,7 @@
       "delete": "Slett"
     },
     "filter": {
-      "search": "Filter by Name, Address, City, Country, or Tags",
+      "search": "Filtrere på alle tekstfelter",
       "status": "Status",
       "all": "Alle",
       "active": "Aktive",
@@ -93,7 +95,7 @@
       "name": "Produkt",
       "price": "Pris",
       "quantity": "Antall",
-      "inactive": "Inaktiv",
+      "inactive": "Deaktivert",
       "required": "Påkrevd",
       "update": "Oppdater product",
       "add": "Legg til produkt",
@@ -110,7 +112,7 @@
       "price": "Pris",
       "quantity": "Antall",
       "active": "Aktiv",
-      "inactive": "Inaktiv",
+      "inactive": "Deaktivert",
       "actions": "Handlinger"
     },
     "delete": {
@@ -120,7 +122,7 @@
     "filter": {
       "search": "Søk på produktkode eller navn",
       "active": "Aktive produkter",
-      "inactive": "Inaktive produkter",
+      "inactive": "Deaktiverte produkter",
       "all": "Alle",
       "clear": "Tøm filtere"
     }
@@ -206,7 +208,7 @@
     "confirm_delete": "Er du sikker på at du vil slette denne taggen?",
     "form": {
       "name": "Navn",
-      "inactive": "Inaktiv",
+      "inactive": "Deaktivert",
       "required": "Påkrevd"
     },
     "actions": {
