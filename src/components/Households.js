@@ -2,7 +2,6 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
     Box,
     Button,
-    Chip,
     Container,
     Dialog,
     DialogActions,
@@ -15,7 +14,6 @@ import {
     IconButton,
     InputLabel,
     MenuItem,
-    OutlinedInput,
     Paper,
     Select,
     Switch,
@@ -31,7 +29,7 @@ import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
-import {tagsChanged} from "./TagUtil";
+import TagControl, {tagsToAdd} from "./TagControl";
 
 const initialPerson = () => ({
     id: null, // Always null when registering new person
@@ -83,7 +81,6 @@ function mapApiHousehold(hh) {
         inactive: !!hh.inactive,
     };
 }
-
 
 function Households() {
     const {t} = useTranslation();
@@ -266,8 +263,8 @@ function Households() {
     };
 
     const handleTagsChanged = (event) => {
-        const tagsToAdd = tagsChanged(event);
-        setFormData(prev => ({...prev, tags: tagsToAdd}));
+        const toAdd = tagsToAdd(event);
+        setFormData(prev => ({...prev, tags: toAdd}));
     };
 
     const validate = () => {
@@ -569,27 +566,8 @@ function Households() {
                                        margin="normal" disabled={householdsLoadError}/>
                         </Grid>
 
-                        <FormControl sx={{flex: 1}} margin="normal" disabled={householdsLoadError}>
-                            <InputLabel>{t('households.form.tags', 'Tags')}</InputLabel>
-                            <Select
-                                multiple
-                                name="tags"
-                                value={formData.tags}
-                                onChange={handleTagsChanged}
-                                input={<OutlinedInput label={t('households.form.tags', 'Tags')}/>}
-                                renderValue={(selected) => (
-                                    <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-                                        {selected.map((value) => (
-                                            <Chip key={value.id} label={value.name}/>
-                                        ))}
-                                    </Box>
-                                )}
-                            >
-                                {tags.map((tag) => (
-                                    <MenuItem key={tag.id} value={tag}>{tag.name}</MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
+                        <TagControl disabled={householdsLoadError} label={t('households.form.tags', 'Tags')}
+                                    formData={formData} onChange={handleTagsChanged} tags={tags}/>
 
                         <Grid item xs={12} md={3} sx={{display: 'flex', alignItems: 'center'}}>
                             <FormControlLabel
