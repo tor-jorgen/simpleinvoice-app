@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     Box,
     Button,
@@ -14,6 +14,7 @@ import {
 import {useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
+import TagControl, {tagsToAdd} from "./TagControl";
 
 function Maintenance() {
     const {t} = useTranslation();
@@ -23,6 +24,21 @@ function Maintenance() {
     const [linesToSkip, setLinesToSkip] = useState(0);
     const [importFile, setImportFile] = useState(null);
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [selectedTags, setSelectedTags] = useState([]);
+
+    const [tags, setTags] = useState([]);
+    useEffect(() => {
+        fetch(`${API_BASE_URL}/tags?active_only=true`)
+            .then(res => res.json())
+            .then(data => {
+                if (data && Array.isArray(data.tags)) {
+                    setTags(data.tags);
+                } else {
+                    setTags([]);
+                }
+            })
+            .catch(() => setTags([]));
+    }, []);
 
     const handleLinesToSkipChange = (value) => {
         setLinesToSkip(value);
@@ -54,7 +70,7 @@ function Maintenance() {
                     'Content-Type': 'application/json',
                     'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
                 },
-                body: JSON.stringify({lines_to_skip: linesToSkip, households: households}),
+                body: JSON.stringify({lines_to_skip: linesToSkip, tags: selectedTags, households: households}),
             });
             if (!response.ok) {
                 let errorText = '';
@@ -80,15 +96,20 @@ function Maintenance() {
         setImporting(false);
     };
 
+    const handleTagsChanged = (event) => {
+        const toAdd = tagsToAdd(event);
+        setSelectedTags(toAdd);
+    };
+
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
                 {/* Hidden ID field */}
                 <Box sx={{mb: 2}}>
-                    <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                    <Typography variant="h4" gutterBottom sx={{mb: 2}}>
                         {t('maintenance.import_households', 'Import Households')}
                     </Typography>
-                    <Typography variant="caption" gutterBottom sx={{mb: 4}}>
+                    <Typography variant="body2" gutterBottom sx={{mb: 4}}>
                         {t('maintenance.import_households_help', 'Import Households from a CSV file').split('\n').map((line, index) => (
                             <React.Fragment key={index}>
                                 {line}
@@ -97,12 +118,22 @@ function Maintenance() {
                         ))}
                     </Typography>
                 </Box>
+                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                    {t('maintenance.tags', 'Tags')}
+                </Typography>
+                <Box sx={{mb: 2}}>
+                    <Typography variant="body2" gutterBottom sx={{mb: 2}}>
+                        {t('maintenance.tags_help', 'Tag(s) to add to the imported households.')}
+                    </Typography>
+                </Box>
+                <TagControl sx={{minWidth: 374}} label={t('households.form.tags', 'Tags')}
+                            selectedTags={selectedTags} onChange={handleTagsChanged} tags={tags}/>
 
-                <Typography variant="h6" gutterBottom sx={{mb: 2}}>
+                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
                     {t('maintenance.lines_to_skip', 'Lines to skip')}
                 </Typography>
                 <Box sx={{mb: 2}}>
-                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                    <Typography variant="body2" gutterBottom sx={{mb: 2}}>
                         {t('maintenance.lines_to_skip_help', 'Lines to skip at the top of the file')}
                     </Typography>
                 </Box>
@@ -116,11 +147,11 @@ function Maintenance() {
                     disabled={importing}
                 />
 
-                <Typography variant="h6" gutterBottom sx={{mt: 2}}>
+                <Typography variant="h5" gutterBottom sx={{mt: 2}}>
                     {t('maintenance.file_to_import', 'File to import')}
                 </Typography>
                 <Box sx={{mb: 2}}>
-                    <Typography variant="caption" gutterBottom sx={{mb: 2}}>
+                    <Typography variant="body2" gutterBottom sx={{mb: 2}}>
                         {t('maintenance.file_to_import_help', 'Note that this will create duplicates if the household already exists.')}
                     </Typography>
                 </Box>

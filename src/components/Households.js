@@ -567,7 +567,7 @@ function Households() {
                         </Grid>
 
                         <TagControl disabled={householdsLoadError} label={t('households.form.tags', 'Tags')}
-                                    formData={formData} onChange={handleTagsChanged} tags={tags}/>
+                                    selectedTags={formData.tags} onChange={handleTagsChanged} tags={tags}/>
 
                         <Grid item xs={12} md={3} sx={{display: 'flex', alignItems: 'center'}}>
                             <FormControlLabel

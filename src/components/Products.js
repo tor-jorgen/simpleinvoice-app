@@ -325,7 +325,6 @@ function Products() {
         setFormData(prev => ({...prev, tags: toAdd}));
     };
 
-
     // --- ERROR DIALOG STATE ---
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
@@ -404,7 +403,7 @@ function Products() {
                             disabled={productsLoadError}
                         />
                         <TagControl disabled={productsLoadError} label={t('households.form.tags', 'Tags')}
-                                    formData={formData} onChange={handleTagsChanged} tags={tags}/>
+                                    selectedTags={formData.tags} onChange={handleTagsChanged} tags={tags}/>
                         <FormControlLabel
                             control={
                                 <Switch

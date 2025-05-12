@@ -4,18 +4,19 @@ import * as PropTypes from "prop-types";
 
 class TagControl extends React.Component {
     render() {
-        return <FormControl sx={{flex: 1}} margin="normal" disabled={this.props.disabled}>
+        return <FormControl sx={{flex: 1, ...this.props.sx}} margin="normal" disabled={this.props.disabled}>
             <InputLabel>{this.props.label}</InputLabel>
             <Select
+                sx={{padding: 0, mb: 0, mt: 0}}
                 multiple
                 name="tags"
-                value={this.props.formData.tags}
+                value={this.props.selectedTags}
                 onChange={this.props.onChange}
                 input={<OutlinedInput label={this.props.label}/>}
                 renderValue={(selected) => (
-                    <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
+                    <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5, padding: 0}}>
                         {selected.map((value) => (
-                            <Chip key={value.id} label={value.name}/>
+                            <Chip sx={{padding: 0, mb: 0, mt: 0}} key={value.id} label={value.name}/>
                         ))}
                     </Box>
                 )}
@@ -29,21 +30,11 @@ class TagControl extends React.Component {
 }
 
 TagControl.propTypes = {
+    sx: PropTypes.object,
     disabled: PropTypes.bool,
     label: PropTypes.any,
-    formData: PropTypes.shape({
-        id: PropTypes.any,
-        name: PropTypes.string,
-        address: PropTypes.string,
-        address2: PropTypes.any,
-        zipCode: PropTypes.string,
-        city: PropTypes.string,
-        country: PropTypes.any,
-        persons: PropTypes.arrayOf(PropTypes.any),
-        tags: PropTypes.arrayOf(PropTypes.any),
-        inactive: PropTypes.bool
-    }),
     onChange: PropTypes.func,
+    selectedTags: PropTypes.arrayOf(PropTypes.any),
     tags: PropTypes.arrayOf(PropTypes.any),
 };
 
