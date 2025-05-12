@@ -37,7 +37,7 @@
   },
   "households": {
     "title": "Register Households",
-    "register_household": "Register New Household",
+    "register_household": "Register new Household",
     "edit_household": "Edit Household",
     "delete_household": "Delete Household",
     "confirm_delete": "Are you sure you want to delete this household?",
@@ -61,7 +61,9 @@
       "inactive": "Inactive",
       "add_person": "Add Person",
       "remove_person": "Remove Person",
-      "required": "Required"
+      "required": "Required",
+      "register": "Register Household",
+      "clear": "Clear"
     },
     "persons": {
       "first_name": "First Name",
@@ -74,7 +76,7 @@
       "delete": "Delete"
     },
     "filter": {
-      "search": "Filter by Name, Address, City, Country, or Tags",
+      "search": "Filter by any text field",
       "status": "Status",
       "all": "All",
       "active": "Active",
