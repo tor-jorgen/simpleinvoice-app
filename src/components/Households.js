@@ -30,12 +30,8 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
-
-function generateId() {
-    return Math.random().toString(36).substr(2, 9) + Date.now();
-}
+import {API_BASE_URL} from "./Const";
+import {tagsChanged} from "./TagUtil";
 
 const initialPerson = () => ({
     id: null, // Always null when registering new person
@@ -52,7 +48,7 @@ const initialHousehold = {
     address2: null,
     zipCode: '',
     city: '',
-    country: '',
+    country: null,
     persons: [],
     tags: [],
     inactive: false,
@@ -88,6 +84,7 @@ function mapApiHousehold(hh) {
     };
 }
 
+
 function Households() {
     const {t} = useTranslation();
     const navigate = useNavigate();
@@ -102,7 +99,7 @@ function Households() {
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
     const [sortConfig, setSortConfig] = useState({key: 'name', direction: 'asc'});
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
-    const [registerError, setRegisterError] = useState("");
+    const [registerError, setRegisterError] = useState('');
     const [filterText, setFilterText] = useState('');
     const [filterInactive, setFilterInactive] = useState('');
     const [shouldFocusName, setShouldFocusName] = useState(true); // true so initial mount focuses
@@ -268,8 +265,9 @@ function Households() {
         }));
     };
 
-    const handleTagsChange = (event) => {
-        setFormData(prev => ({...prev, tags: event.target.value}));
+    const handleTagsChanged = (event) => {
+        const tagsToAdd = tagsChanged(event);
+        setFormData(prev => ({...prev, tags: tagsToAdd}));
     };
 
     const validate = () => {
@@ -344,37 +342,32 @@ function Households() {
                 const errorText = await response.text();
                 console.error('Household API error:', response.status, response.statusText, errorText);
                 setRegisterError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
-                throw new Error(editingId ? 'Failed to update household' : 'Failed to register household');
+                throw new Error(editingId ? 'Failed to update household' : 'Failed to register household'); // TODO: Show in error dialog
             }
 
             const savedHousehold = await response.json();
-
             if (householdsIds.length > 0 && savedHousehold) {
                 // A new household was saved and the households to show were restricted initially, so add to the restricted list
                 selectedItems.push(householdsIds.id)
             }
 
-            const data = await response.json();
-            // Response is always the household object directly (for both POST and PUT)
-            const hh = data;
-
             // Transform the API response to match our local data structure
             const transformedHousehold = {
-                id: hh.id,
-                name: hh.name,
-                address: hh.address,
-                zipCode: hh.zip_code,
-                city: hh.city,
-                country: hh.country,
-                inactive: !!hh.inactive,
-                persons: (hh.persons || []).map(p => ({
+                id: savedHousehold.id,
+                name: savedHousehold.name,
+                address: savedHousehold.address,
+                zipCode: savedHousehold.zip_code,
+                city: savedHousehold.city,
+                country: savedHousehold.country,
+                inactive: !!savedHousehold.inactive,
+                persons: (savedHousehold.persons || []).map(p => ({
                     id: p.id, // Always set from server
                     firstName: p.first_name,
                     lastName: p.last_name,
                     email: p.email_address,
                     phone: p.phone_number,
                 })),
-                tags: (hh.tags || []).map(tag => ({
+                tags: (savedHousehold.tags || []).map(tag => ({
                     id: tag.id, // Always set from server
                     name: tag.name,
                     inactive: tag.inactive
@@ -477,6 +470,14 @@ function Households() {
         }, 0);
     };
 
+    function removeTag(tagToDelete) {
+        return (tags) => tags.filter((tag) => tag.id !== tagToDelete.id);
+    }
+
+    const handleTagDelete = (tagToDelete) => () => {
+        setTags(removeTag(tagToDelete));
+    };
+
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Box sx={{minWidth: 1200, mx: 'auto', mt: 4, mb: 2}}>
@@ -574,7 +575,7 @@ function Households() {
                                 multiple
                                 name="tags"
                                 value={formData.tags}
-                                onChange={handleTagsChange}
+                                onChange={handleTagsChanged}
                                 input={<OutlinedInput label={t('households.form.tags', 'Tags')}/>}
                                 renderValue={(selected) => (
                                     <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
@@ -690,8 +691,6 @@ function Households() {
                     </Box>
                 </form>
             </Paper>
-            {/* Add clear separation between form and households list */}
-            {/*<Box sx={{ height: 20 }} />*/}
 
             {/* FILTER BAR FOR HOUSEHOLDS LIST */}
             <Box sx={{
@@ -707,7 +706,7 @@ function Households() {
                 pointerEvents: householdsLoadError ? 'none' : 'auto'
             }}>
                 <TextField
-                    label={t('households.filter.search', 'Search by Name, Address, City, or Country')}
+                    label={t('households.filter.search', 'Filter households')}
                     variant="outlined"
                     size="small"
                     value={filterText}
@@ -717,17 +716,17 @@ function Households() {
                 />
                 <FormControl sx={{minWidth: 120, mr: 2}} size="small" disabled={householdsLoadError}>
                     <InputLabel
-                        id="inactive-filter-label">{t('households.filter.inactive', 'Inactive')}</InputLabel>
+                        id="inactive-filter-label">{t('households.filter.status', 'Status')}</InputLabel>
                     <Select
                         labelId="inactive-filter-label"
                         id="inactive-filter"
                         value={filterInactive}
-                        label={t('households.filter.inactive', 'Inactive')}
+                        label={t('households.filter.status', 'Status')}
                         onChange={e => setFilterInactive(e.target.value)}
                     >
                         <MenuItem value="">{t('households.filter.all', 'All')}</MenuItem>
                         <MenuItem value="false">{t('households.filter.active', 'Active')}</MenuItem>
-                        <MenuItem value="true">{t('households.filter.inactive_only', 'Inactive')}</MenuItem>
+                        <MenuItem value="true">{t('households.filter.inactive', 'Inactive')}</MenuItem>
                     </Select>
                 </FormControl>
                 <Button
@@ -776,19 +775,23 @@ function Households() {
                     </TableHead>
                     <TableBody>
                         {getSortedHouseholds()
-                            .filter(hh => {
+                            .filter(household => {
                                 const text = filterText.toLowerCase();
                                 const matchesText =
-                                    hh.name.toLowerCase().includes(text) ||
-                                    hh.address.toLowerCase().includes(text) ||
-                                    hh.address2.toLowerCase().includes(text) ||
-                                    hh.city.toLowerCase().includes(text) ||
-                                    hh.country.toLowerCase().includes(text) ||
-                                    hh.tags.find(tag => tag.name.toLowerCase().includes(text));
+                                    household.name.toLowerCase().includes(text) ||
+                                    household.address.toLowerCase().includes(text) ||
+                                    (household.address2 ? household.address2.toLowerCase().includes(text) : false) ||
+                                    household.zipCode.toLowerCase().includes(text) ||
+                                    household.city.toLowerCase().includes(text) ||
+                                    (household.country ? household.country.toLowerCase().includes(text) : false) ||
+                                    household.tags.find(tag => tag.name.toLowerCase().includes(text)) ||
+                                    household.persons.find(person =>
+                                        person.firstName.toLowerCase().includes(text) || person.lastName.toLowerCase().includes(text)
+                                    );
                                 const matchesInactive =
                                     filterInactive === '' ? true :
-                                        filterInactive === 'true' ? !!hh.inactive :
-                                            !hh.inactive;
+                                        filterInactive === 'true' ? !!household.inactive :
+                                            !household.inactive;
                                 return matchesText && matchesInactive;
                             })
                             .map(hh => (
