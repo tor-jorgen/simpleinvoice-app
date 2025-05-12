@@ -16,7 +16,7 @@ import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 
 function Maintenance() {
-    const {t, i18n} = useTranslation();
+    const {t} = useTranslation();
     const navigate = useNavigate();
 
     const [importing, setImporting] = useState(false);
