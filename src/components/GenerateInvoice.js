@@ -22,7 +22,8 @@ import {useNavigate} from 'react-router-dom';
 import {addDays, format} from 'date-fns';
 import {red} from '@mui/material/colors';
 import {useTranslation} from 'react-i18next';
-import SearchableSelect from './SearchableSelect'; // Import the SearchableSelect component
+import SearchableSelect from './SearchableSelect';
+import TagControl, {tagsToAdd} from "./TagControl"; // Import the SearchableSelect component
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -40,6 +41,7 @@ function GenerateInvoice() {
     const [invoiceLines, setInvoiceLines] = useState([]);
     const [dueDate, setDueDate] = useState('');
     const [defaultDueDays, setDefaultDueDays] = useState(30);
+    const [selectedTags, setSelectedTags] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
@@ -146,6 +148,20 @@ function GenerateInvoice() {
         }
     }, [shouldFocusProduct, invoiceLines.length]);
 
+    const [tags, setTags] = useState([]);
+    useEffect(() => {
+        fetch(`${API_BASE_URL}/tags?active_only=true`)
+            .then(res => res.json())
+            .then(data => {
+                if (data && Array.isArray(data.tags)) {
+                    setTags(data.tags);
+                } else {
+                    setTags([]);
+                }
+            })
+            .catch(() => setTags([]));
+    }, []);
+
     const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
 
     const handleAddLine = () => {
@@ -242,6 +258,7 @@ function GenerateInvoice() {
                 currency: 'EUR'
             })),
             household_ids: checkedHouseholds,
+            tags: selectedTags,
         };
         try {
             // POST to backend
@@ -324,6 +341,11 @@ function GenerateInvoice() {
         }
     };
 
+    const handleTagsChanged = (event) => {
+        const toAdd = tagsToAdd(event);
+        setSelectedTags(toAdd);
+    };
+
     // Add a derived state to track if the server is unavailable
     const serverUnavailable = !!loadError;
 
@@ -379,6 +401,11 @@ function GenerateInvoice() {
                                        InputLabelProps={{shrink: true}} inputProps={{required: false}}
                                        disabled={serverUnavailable}/>
                         </Grid>
+                        <Grid item xs={12} sm={6}>
+                            <TagControl sx={{minWidth: 374}} disabled={serverUnavailable} label={t('households.form.tags', 'Tags')}
+                                        selectedTags={selectedTags} onChange={handleTagsChanged} tags={tags}/>
+                        </Grid>
+
                     </Grid>
                     <Box mt={3}>
                         <Typography variant="h6" sx={{mb: 2}}>
