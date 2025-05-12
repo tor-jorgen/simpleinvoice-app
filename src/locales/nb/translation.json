@@ -112,6 +112,7 @@
       "price": "Pris",
       "quantity": "Antall",
       "active": "Aktiv",
+      "tags": "Merkelapper",
       "inactive": "Deaktivert",
       "actions": "Handlinger"
     },

@@ -112,19 +112,20 @@
       "price": "Price",
       "quantity": "Quantity",
       "active": "Active",
+      "tags": "Tags",
       "inactive": "Inactive",
       "actions": "Actions"
     },
     "delete": {
-      "title": "Bekreft sletting",
-      "message": "Er du sikker på at du vil slette dette produktet?"
+      "title": "Confirm deletion",
+      "message": "Are you sure you want to delete this product?"
     },
     "filter": {
-      "search": "Søk på produktkode eller navn",
-      "active": "Aktive produkter",
-      "inactive": "Inaktive produkter",
-      "all": "Alle",
-      "clear": "Tøm filtere"
+      "search": "Filter by any text field",
+      "active": "Active",
+      "inactive": "Inactive",
+      "all": "All",
+      "clear": "Clear Filters"
     }
   },
   "invoices": {
