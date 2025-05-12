@@ -545,7 +545,7 @@ function Products() {
                                 }}>
                                     <TableCell>{product.code}</TableCell>
                                     <TableCell>{product.name}</TableCell>
-                                    <TableCell>${Number(product.price).toFixed(2)}</TableCell>
+                                    <TableCell>{Number(product.price).toFixed(2)}</TableCell>
                                     <TableCell>{product.quantity}</TableCell>
                                     <TableCell>
                                         {product.tags.map((tag, i) => (
