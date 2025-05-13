@@ -26,20 +26,6 @@ function Maintenance() {
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
     const [selectedTags, setSelectedTags] = useState([]);
 
-    const [tags, setTags] = useState([]);
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
-
     const handleLinesToSkipChange = (value) => {
         setLinesToSkip(value);
     };
