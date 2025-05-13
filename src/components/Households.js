@@ -29,7 +29,7 @@ import {Add as AddIcon, Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons
 import {useLocation, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
-import TagControl, {tagsToAdd} from "./TagControl";
+import TagControl from "./TagControl";
 
 const initialPerson = () => ({
     id: null, // Always null when registering new person
@@ -177,20 +177,6 @@ function Households() {
         fetchHouseholds();
     }, []);
 
-    const [tags, setTags] = useState([]);
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
-
     const location = useLocation();
     const householdsIds = location.state?.ids || [];
     if (householdsIds.length > 0) {
@@ -263,8 +249,7 @@ function Households() {
     };
 
     const handleTagsChanged = (event) => {
-        const toAdd = tagsToAdd(event);
-        setFormData(prev => ({...prev, tags: toAdd}));
+        setFormData(prev => ({...prev, tags: event.target.value}));
     };
 
     const validate = () => {
@@ -471,10 +456,6 @@ function Households() {
         return (tags) => tags.filter((tag) => tag.id !== tagToDelete.id);
     }
 
-    const handleTagDelete = (tagToDelete) => () => {
-        setTags(removeTag(tagToDelete));
-    };
-
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Box sx={{minWidth: 1200, mx: 'auto', mt: 4, mb: 2}}>
@@ -567,7 +548,7 @@ function Households() {
                         </Grid>
 
                         <TagControl disabled={householdsLoadError} label={t('households.form.tags', 'Tags')}
-                                    selectedTags={formData.tags} onChange={handleTagsChanged} tags={tags}/>
+                                    selectedTags={formData.tags} onChange={handleTagsChanged}/>
 
                         <Grid item xs={12} md={3} sx={{display: 'flex', alignItems: 'center'}}>
                             <FormControlLabel

@@ -14,7 +14,7 @@ import {
 import {useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
-import TagControl, {tagsToAdd} from "./TagControl";
+import TagControl from "./TagControl";
 
 function Maintenance() {
     const {t} = useTranslation();
@@ -25,20 +25,6 @@ function Maintenance() {
     const [importFile, setImportFile] = useState(null);
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
     const [selectedTags, setSelectedTags] = useState([]);
-
-    const [tags, setTags] = useState([]);
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
 
     const handleLinesToSkipChange = (value) => {
         setLinesToSkip(value);
@@ -97,8 +83,7 @@ function Maintenance() {
     };
 
     const handleTagsChanged = (event) => {
-        const toAdd = tagsToAdd(event);
-        setSelectedTags(toAdd);
+        setSelectedTags(event.target.value);
     };
 
     return (
@@ -126,8 +111,8 @@ function Maintenance() {
                         {t('maintenance.tags_help', 'Tag(s) to add to the imported households.')}
                     </Typography>
                 </Box>
-                <TagControl sx={{minWidth: 374}} label={t('households.form.tags', 'Tags')}
-                            selectedTags={selectedTags} onChange={handleTagsChanged} tags={tags}/>
+                <TagControl sx={{minWidth: 374}} label={t('maintenance.tags', 'Tags')}
+                            selectedTags={selectedTags} onChange={handleTagsChanged}/>
 
                 <Typography variant="h5" gutterBottom sx={{mb: 2}}>
                     {t('maintenance.lines_to_skip', 'Lines to skip')}
