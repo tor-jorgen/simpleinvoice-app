@@ -23,7 +23,7 @@ import {addDays, format} from 'date-fns';
 import {red} from '@mui/material/colors';
 import {useTranslation} from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
-import TagControl, {tagsToAdd} from "./TagControl"; // Import the SearchableSelect component
+import TagControl from "./TagControl"; // Import the SearchableSelect component
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 
@@ -147,22 +147,6 @@ function GenerateInvoice() {
             });
         }
     }, [shouldFocusProduct, invoiceLines.length]);
-
-    const [tags, setTags] = useState([]);
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
-
-    const today = format(new Date(), 'yyyy-MM-dd HH:mm:ss');
 
     const handleAddLine = () => {
         setInvoiceLines([
@@ -342,8 +326,7 @@ function GenerateInvoice() {
     };
 
     const handleTagsChanged = (event) => {
-        const toAdd = tagsToAdd(event);
-        setSelectedTags(toAdd);
+        setSelectedTags(event.target.value);
     };
 
     // Add a derived state to track if the server is unavailable
@@ -402,8 +385,9 @@ function GenerateInvoice() {
                                        disabled={serverUnavailable}/>
                         </Grid>
                         <Grid item xs={12} sm={6}>
-                            <TagControl sx={{minWidth: 374}} disabled={serverUnavailable} label={t('households.form.tags', 'Tags')}
-                                        selectedTags={selectedTags} onChange={handleTagsChanged} tags={tags}/>
+                            <TagControl sx={{minWidth: 374}} disabled={serverUnavailable}
+                                        label={t('generate_invoice.tags', 'Tags')}
+                                        selectedTags={selectedTags} onChange={handleTagsChanged}/>
                         </Grid>
 
                     </Grid>

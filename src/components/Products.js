@@ -30,7 +30,7 @@ import {useNavigate} from 'react-router-dom';
 import {ColorModeContext} from '../theme/ThemeContext';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
-import TagControl, {tagsToAdd} from "./TagControl";
+import TagControl from "./TagControl";
 
 const initialFormState = {
     id: null,
@@ -147,20 +147,6 @@ function Products() {
     useEffect(() => {
         localStorage.setItem('products', JSON.stringify(products));
     }, [products]);
-
-    const [tags, setTags] = useState([]);
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
 
     // --- FOCUS MANAGEMENT (BULLETPROOF, DOUBLE RAF, CARET FIX) ---
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
@@ -321,8 +307,7 @@ function Products() {
     };
 
     const handleTagsChanged = (event) => {
-        const toAdd = tagsToAdd(event);
-        setFormData(prev => ({...prev, tags: toAdd}));
+        setFormData(prev => ({...prev, tags: event.target.value}));
     };
 
     // --- ERROR DIALOG STATE ---
@@ -402,8 +387,8 @@ function Products() {
                             sx={{width: 160}}
                             disabled={productsLoadError}
                         />
-                        <TagControl disabled={productsLoadError} label={t('households.form.tags', 'Tags')}
-                                    selectedTags={formData.tags} onChange={handleTagsChanged} tags={tags}/>
+                        <TagControl disabled={productsLoadError} label={t('products.form.tags', 'Tags')}
+                                    selectedTags={formData.tags} onChange={handleTagsChanged}/>
                         <FormControlLabel
                             control={
                                 <Switch
