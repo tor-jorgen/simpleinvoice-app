@@ -23,7 +23,7 @@
   },
   "open_invoices": {
     "title": "Open Invoices",
-    "filter": "Filter by Invoice No, Household, or Status",
+    "filter": "Filter by any text field",
     "clear_filter": "Clear",
     "table": {
       "invoice_no": "Invoice No",

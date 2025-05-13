@@ -23,7 +23,7 @@
   },
   "open_invoices": {
     "title": "Åpne fakturaer",
-    "filter": "Filtrer på fakturanummer, husstand eller status",
+    "filter": "Filtrere på ethvert tekstfelt",
     "clear_filter": "Tøm filter",
     "table": {
       "invoice_no": "Fakturanr.",
@@ -76,7 +76,7 @@
       "delete": "Slett"
     },
     "filter": {
-      "search": "Filtrere på alle tekstfelter",
+      "search": "Filtrere på ethvert tekstfelt",
       "status": "Status",
       "all": "Alle",
       "active": "Aktive",
