@@ -2,6 +2,7 @@
   "common": {
     "yes": "Yes",
     "no": "No",
+    "required": "Required",
     "server_unavailable": "Server unavailable. Please try again later.",
     "error": {
       "title": "Error!"
@@ -162,6 +163,9 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
+    },
+    "error": {
+      "save": "Failed to save invoice. Please try again."
     }
   },
   "settings": {
@@ -271,6 +275,7 @@
     "ok": "OK",
     "cancel": "Cancel",
     "delete": "Delete",
+    "close": "Close",
     "yes": "Yes",
     "no": "No"
   }

@@ -2,6 +2,7 @@
   "common": {
     "yes": "Ja",
     "no": "Nei",
+    "required": "Påkrevd",
     "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
     "error": {
       "title": "Feil!"
@@ -162,6 +163,9 @@
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
+    },
+    "error": {
+      "save": "Lagring av faktura feilet. Vennligst prøv igjen."
     }
   },
   "settings": {
@@ -182,10 +186,7 @@
     "file_to_import": "Fil å importere",
     "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater hvis husstanden allerede eksisterer.",
     "import_households_button": "Importer",
-    "import_error": "Import av brukere feilet!",
-    "error": {
-      "title": "Feilmelding"
-    }
+    "import_error": "Import av brukere feilet!"
   },
   "generate_invoice": {
     "title": "Generer faktura",
@@ -271,6 +272,7 @@
     "ok": "OK",
     "cancel": "Avbryt",
     "delete": "Slett",
+    "close": "Lukk",
     "yes": "Ja",
     "no": "Nei"
   }
