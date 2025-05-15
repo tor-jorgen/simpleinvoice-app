@@ -2,6 +2,7 @@
   "common": {
     "yes": "Ja",
     "no": "Nei",
+    "required": "Påkrevd",
     "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
     "error": {
       "title": "Feil!"

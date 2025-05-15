@@ -24,6 +24,7 @@ import {
 } from "@mui/material";
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
+import {useLocation} from "react-router-dom";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -121,6 +122,7 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
 function Invoices2() {
     const {t} = useTranslation();
     const theme = useTheme();
+    const location = useLocation();
 
     // Data loaded from backend
     const [households, setHouseholds] = useState([]);
@@ -129,25 +131,48 @@ function Invoices2() {
 
     const [selectedItems, setSelectedItems] = useState([]);
 
+    // Dialogs
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
+    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
     const [editingId, setEditingId] = useState(null);
     const [loadError, setLoadError] = useState(false);
     const [formData, setFormData] = useState(() => ({
         ...initialFormState,
     }));
-    const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
     const [validationErrors, setValidationErrors] = useState({});
+
+    // Check if page was opened with a limited set of invoices
+    const invoiceIds = location.state?.ids || [];
+    if (invoiceIds.length > 0) {
+        if (!selectedItems || selectedItems.length === 0) {
+            setSelectedItems(invoiceIds)
+        }
+    }
 
     // Focus management
     const householdInputRef = useRef(null);
     const [shouldFocusHousehold, setShouldFocusHousehold] = useState(false);
-
+    const productInputRefs = useRef([]); // Array of refs for each product line
+    const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
     const focusHousehold = () => {
         if (householdInputRef.current) {
             householdInputRef.current.focus();
         }
     };
+    const focusProduct = (idx) => {
+        const ref = productInputRefs.current[idx];
+        if (ref) ref.focus();
+    };
+
+    useEffect(() => {
+        if (shouldFocusProduct && productInputRefs.current.length > 0) {
+            // Focus the last product line's input
+            focusProduct(productInputRefs.current.length - 1);
+            setShouldFocusProduct(false);
+        }
+    }, [shouldFocusProduct, formData.products.length]);
+
 
     // When form loads
     useEffect(() => {
@@ -274,9 +299,136 @@ function Invoices2() {
         setShouldFocusHousehold(true);
     };
 
+    const validate = () => {
+        const newErrors = {};
+        const required = t('common.required')
+        if (!formData.householdId) newErrors.householdId = required;
+        if (!formData.status) newErrors.status = required;
+        if (!formData.dueDate) newErrors.dueDate = required;
+        if (!formData.products || formData.products.length === 0) newErrors.products = required;
+        formData.products?.forEach((product, idx) => {
+            if (!product.productId) newErrors[`product-${idx}-productId`] = required;
+            if (!product.quantity) newErrors[`product-${idx}-quantity`] = required;
+        });
+        setValidationErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
-    }
+        if (!validate()) return;
+
+        return;
+
+        const selectedHousehold = households.find(h => h.id === formData.householdId);
+        if (!selectedHousehold) {
+            console.error('Household not found');
+            return;
+        }
+
+        const invoiceLines = formData.products.map((line, index) => {
+            const product = products.find(p => p.id === line.productId);
+            if (!product) return null;
+
+            const totalPrice = product.price * line.quantity;
+            return {
+                id: line.id || null,
+                line_number: index + 1,
+                product: {
+                    id: product.id,
+                    code: product.code || product.code || product.id,
+                    name: product.name || product.name,
+                    quantity: product.quantity ?? 0,
+                    price: product.price,
+                    currency: product.currency || 'EUR'
+                },
+                quantity: line.quantity,
+                total_price: totalPrice,
+                currency: product.currency || 'EUR'
+            };
+        }).filter(line => line !== null);
+
+        const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
+
+        const invoiceData = {
+            invoice_number: formData.invoice_number,
+            status: formData.status,
+            generated_date: formData.generatedTime instanceof Date ? formData.generatedTime.toISOString() : formData.generatedTime,
+            due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
+            finalized_date: formData.finalizedDate ? (formData.finalizedDate instanceof Date ? formData.finalizedDate.toISOString() : formData.finalizedDate) : null,
+            household: {
+                id: selectedHousehold.id,
+                address: selectedHousehold.address,
+                zip_code: selectedHousehold.zip_code,
+                city: selectedHousehold.city,
+                country: selectedHousehold.country,
+                persons: selectedHousehold.persons.map(person => ({
+                    id: person.id,
+                    first_name: person.first_name,
+                    last_name: person.last_name,
+                    email_address: person.email_address,
+                    phone_number: person.phone_number
+                }))
+            },
+            total_price: totalPrice,
+            currency: 'EUR',
+            invoice_lines: invoiceLines
+        };
+
+        // Prepare invoiceData for PUT/POST (do NOT include invoice_number)
+        const {invoice_number, ...invoiceDataWithoutNumber} = invoiceData;
+
+        try {
+            let response;
+            if (editingId !== null) {
+                // Update existing invoice
+                response = await fetch(`${API_BASE_URL}/invoices/${editingId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                    },
+                    body: JSON.stringify(invoiceDataWithoutNumber)
+                });
+            } else {
+                // Create new invoice
+                response = await fetch(`${API_BASE_URL}/invoices`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                    },
+                    body: JSON.stringify(invoiceDataWithoutNumber)
+                });
+            }
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const savedInvoice = await response.json();
+
+            // Update last_invoice_number in localStorage if present in response
+            if (savedInvoice && savedInvoice.invoice_number) {
+                localStorage.setItem('last_invoice_number', savedInvoice.invoice_number.toString());
+            }
+
+            if (invoiceIds.length > 0 && savedInvoice) {
+                // A new invoice was saved and the invoices to show were restricted initially, so add to the restricted list
+                selectedItems.push(savedInvoice.id)
+            }
+
+            // Fetch invoices from backend to update local state
+            // await fetchInvoicesFromBackend();
+            resetForm();
+        } catch (error) {
+            console.error('Error saving invoice:', error);
+            setErrorDialog({
+                open: true,
+                message: t('invoices.form.save_error', 'Failed to save invoice. Please try again.')
+            });
+        }
+    };
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -406,7 +558,7 @@ function Invoices2() {
                                             const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
-                                                    <Grid item xs={12} md={6}>
+                                                    <Grid size={{xs: 8, sm: 4}}>
                                                         <FormControl fullWidth sx={{flexGrow: 1}}
                                                                      error={!!validationErrors[`product-${index}-productId`]}
                                                                      disabled={loadError}>
@@ -419,9 +571,9 @@ function Invoices2() {
                                                                 error={!!validationErrors[`product-${index}-productId`]}
                                                                 helperText={validationErrors[`product-${index}-productId`]}
                                                                 name={`product-${index}-productId`}
-                                                                // inputRef={node => {
-                                                                //     productInputRefs.current[index] = node;
-                                                                // }}
+                                                                inputRef={node => {
+                                                                    productInputRefs.current[index] = node;
+                                                                }}
                                                             />
                                                         </FormControl>
                                                     </Grid>
@@ -484,11 +636,14 @@ function Invoices2() {
                                         onClick={() => {
                                             setFormData(prev => ({
                                                 ...prev,
-                                                products: [{...initialProductLine}]
+                                                products: prev.products.length === 0 ? [] : [
+                                                    ...prev.products.slice(0, -1),
+                                                    {...initialProductLine}
+                                                ]
                                             }));
                                             setShouldFocusProduct(true);
                                         }}
-                                        disabled={true}
+                                        disabled={loadError || formData.products.length === 0}
                                     >
                                         {t('invoices.form.clear')}
                                     </Button>
@@ -516,20 +671,19 @@ function Invoices2() {
                                         sx={{backgroundColor: theme.palette.custom.invoices}}
                                         disabled={loadError}
                                     >
-                                        {/*{editingId !== null ? t('invoices.edit_invoice_button') : t('invoices.add_invoice')}*/}
-                                        {t('invoices.form.add')}
+                                        {editingId !== null ? t('invoices.form.edit') : t('invoices.form.add')}
                                     </Button>
                                 </Grid>
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    // sx={{ml: 2}}
-                                    // onClick={() => {
-                                    //     resetForm();
-                                    //     setEditingId(null);
-                                    //     setErrors({});
-                                    //     setShouldFocusHousehold(true);
-                                    // }}
+                                    sx={{ml: 2}}
+                                    onClick={() => {
+                                        resetForm();
+                                        setEditingId(null);
+                                        setValidationErrors({});
+                                        setShouldFocusHousehold(true);
+                                    }}
                                     disabled={loadError}
                                 >
                                     {t('invoices.form.clear')}

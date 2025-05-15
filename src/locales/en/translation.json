@@ -2,6 +2,7 @@
   "common": {
     "yes": "Yes",
     "no": "No",
+    "required": "Required",
     "server_unavailable": "Server unavailable. Please try again later.",
     "error": {
       "title": "Error!"
