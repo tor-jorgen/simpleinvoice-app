@@ -141,12 +141,14 @@
     "form": {
       "invoice_no": "Fakturanr.",
       "household": "Husstand",
-      "date": "Dato",
+      "date": "Generert dato",
       "due_date": "Forfallsdato",
       "status": "Status",
       "products": "Produkter",
       "required": "Påkrevd",
       "add_product": "Legg til produkt",
+      "add": "Add Invoice",
+      "update": "Update Invoice",
       "clear": "Tøm",
       "total_price": "Sum"
     },
