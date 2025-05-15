@@ -163,6 +163,9 @@
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
+    },
+    "error": {
+      "save": "Failed to save invoice. Please try again."
     }
   },
   "settings": {
@@ -272,6 +275,7 @@
     "ok": "OK",
     "cancel": "Cancel",
     "delete": "Delete",
+    "close": "Close",
     "yes": "Yes",
     "no": "No"
   }

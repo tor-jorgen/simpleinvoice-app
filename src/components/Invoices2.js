@@ -10,7 +10,7 @@ import {DatePicker} from '@mui/x-date-pickers/DatePicker';
 import {
     Box,
     Button,
-    Container,
+    Container, Dialog, DialogActions, DialogContent, DialogTitle,
     FormControl,
     Grid,
     IconButton,
@@ -212,6 +212,21 @@ function Invoices2() {
         }
     };
 
+    const updateInvoices = (invoice) => {
+        setInvoices(prev => {
+            const idx = prev.findIndex(p => p.id === invoice.id);
+            if (idx !== -1) {
+                // Replace existing
+                const invoices = [...prev];
+                invoices[idx] = invoice;
+                return invoices;
+            } else {
+                // Add new
+                return [...prev, invoice];
+            }
+        });
+    };
+
     const addProductLine = () => {
         setFormData(prev => ({
             ...prev,
@@ -318,8 +333,6 @@ function Invoices2() {
         e.preventDefault();
         if (!validate()) return;
 
-        return;
-
         const selectedHousehold = households.find(h => h.id === formData.householdId);
         if (!selectedHousehold) {
             console.error('Household not found');
@@ -372,7 +385,7 @@ function Invoices2() {
             },
             total_price: totalPrice,
             currency: 'EUR',
-            invoice_lines: invoiceLines
+            invoice_lines: invoiceLines,
         };
 
         // Prepare invoiceData for PUT/POST (do NOT include invoice_number)
@@ -403,20 +416,21 @@ function Invoices2() {
             }
 
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
+                console.error('Error saving invoice:', response);
+                setErrorDialog({
+                    open: true,
+                    message: t('invoices.error.save')
+                });
+                return;
             }
 
             const savedInvoice = await response.json();
-
-            // Update last_invoice_number in localStorage if present in response
-            if (savedInvoice && savedInvoice.invoice_number) {
-                localStorage.setItem('last_invoice_number', savedInvoice.invoice_number.toString());
-            }
-
             if (invoiceIds.length > 0 && savedInvoice) {
                 // A new invoice was saved and the invoices to show were restricted initially, so add to the restricted list
                 selectedItems.push(savedInvoice.id)
             }
+
+            updateInvoices(savedInvoice);
 
             // Fetch invoices from backend to update local state
             // await fetchInvoicesFromBackend();
@@ -425,7 +439,7 @@ function Invoices2() {
             console.error('Error saving invoice:', error);
             setErrorDialog({
                 open: true,
-                message: t('invoices.form.save_error', 'Failed to save invoice. Please try again.')
+                message: t('invoices.error.save')
             });
         }
     };
@@ -714,6 +728,17 @@ function Invoices2() {
                     </Paper>
                 </Box>
             </Container>
+
+            <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
+                <DialogTitle>{t('common.error.title')}</DialogTitle>
+                <DialogContent>
+                    <Typography>{errorDialog.message}</Typography>
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        onClick={() => setErrorDialog({open: false, message: ''})}>{t('buttons.close')}</Button>
+                </DialogActions>
+            </Dialog>
         </LocalizationProvider>
     )
 }
