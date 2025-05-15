@@ -10,7 +10,11 @@ import {DatePicker} from '@mui/x-date-pickers/DatePicker';
 import {
     Box,
     Button,
-    Container, Dialog, DialogActions, DialogContent, DialogTitle,
+    Container,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
     FormControl,
     Grid,
     IconButton,
@@ -25,8 +29,81 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
+import EnhancedTable from "./EnhancedTable";
 
 const defaultStatus = INVOICE_STATUS_CREATED
+
+const headCells = [
+    {
+        id: 'invoiceNumber',
+        numeric: true,
+        disablePadding: true,
+        label: '#',
+    },
+    {
+        id: 'householdName',
+        numeric: false,
+        disablePadding: false,
+        label: 'Household',
+    },
+    {
+        id: 'status',
+        numeric: false,
+        disablePadding: false,
+        label: 'Status',
+    },
+    {
+        id: 'generatedDate',
+        numeric: false,
+        disablePadding: false,
+        label: 'Generated',
+    },
+    {
+        id: 'dueDate',
+        numeric: false,
+        disablePadding: false,
+        label: 'dueDate',
+    },
+    {
+        id: 'products',
+        numeric: false,
+        disablePadding: false,
+        label: 'products',
+    },
+    {
+        id: 'totalPrice',
+        numeric: false,
+        disablePadding: false,
+        label: 'totalPrice',
+    },
+    {
+        id: 'tags',
+        numeric: false,
+        disablePadding: false,
+        label: 'tags',
+    },
+    {
+        id: 'actions',
+        numeric: false,
+        disablePadding: false,
+        label: 'Actions',
+    },
+];
+
+function toInvoiceTableRow(id, invoiceNumber, householdName, status, generatedDate, dueDate, products, totalPrice, tags, actions) {
+    return {
+        id,
+        invoiceNumber,
+        householdName,
+        status,
+        generatedDate,
+        dueDate,
+        products,
+        totalPrice,
+        tags,
+        actions,
+    };
+}
 
 const getInitialDueDate = (generatedTime) => {
     const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30; // TODO: Get from settings
@@ -86,7 +163,7 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
         .then(res => res.json())
         .then(data => {
             if (data && Array.isArray(data.invoices)) {
-                setInvoices(data.invoices.map(inv => ({
+                const loaded = data.invoices.map(inv => ({
                     id: inv.id,
                     invoice_number: inv.invoice_number !== undefined && inv.invoice_number !== null ? String(inv.invoice_number) : '',
                     status: inv.status,
@@ -94,18 +171,31 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
                     dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
                     householdId: inv.household?.id ?? '',
                     invoice_file_path: inv.invoice_file_path,
-                    products: Array.isArray(inv.invoice_lines)
+                    totalPrice: inv.total_price,
+                    currency: inv.currency,
+                    lines: Array.isArray(inv.invoice_lines)
                         ? inv.invoice_lines.map(line => ({
                             id: line.id,
-                            productId: line.product?.id ?? '',
+                            product: {
+                                id: line.product?.id ?? '',
+                                code: line.product?.code ?? '',
+                                name: line.product?.name ?? '',
+                                price: line.product?.price ?? 0,
+                                currency: line.product?.currency ?? ''
+                            },
                             quantity: line.quantity,
-                            code: line.product?.code ?? '',
-                            name: line.product?.name ?? '',
-                            price: line.product?.price ?? 0,
-                            currency: line.product?.currency ?? '',
+                            totalPrice: line.total_price,
+                            currency: line.currency
+                        }))
+                        : [],
+                    tags: Array.isArray(inv.tags)
+                        ? inv.tags.map(tag => ({
+                            id: tag.id,
+                            name: tag.name
                         }))
                         : []
-                })));
+                }));
+                setInvoices(loaded);
                 setLoadError(false);
             } else {
                 setInvoices([]);
@@ -176,6 +266,7 @@ function Invoices2() {
 
     // When form loads
     useEffect(() => {
+        loadInvoices(selectedItems, setInvoices, setLoadError)
         loadHouseholds(setHouseholds);
         loadProducts(setProducts);
         setShouldFocusHousehold(true);
@@ -266,6 +357,21 @@ function Invoices2() {
         });
         setShouldFocusHousehold(true);
     };
+
+
+    const toInvoiceLines = () => {
+        return invoices.map(inv => {
+            const household = households.find(h => h.id === inv.householdId);
+            const products = inv.lines.map(i => `${i.product.name} x ${i.product.quantity}`)
+            const tags = inv.tags ? inv.tags.map(t => t.name) : []
+            return toInvoiceTableRow(inv.id, inv.invoice_number, household.name, inv.status, inv.generatedTime, inv.dueDate, products, inv.totalPrice, tags, {
+                'edit': true,
+                'delete': true,
+                'doc': true
+            })
+        })
+    }
+
 
     const openDeleteDialog = (id) => {
         setDeleteDialog({open: true, id});
@@ -386,6 +492,7 @@ function Invoices2() {
             total_price: totalPrice,
             currency: 'EUR',
             invoice_lines: invoiceLines,
+            tags: formData.tags,
         };
 
         // Prepare invoiceData for PUT/POST (do NOT include invoice_number)
@@ -711,20 +818,7 @@ function Invoices2() {
                 </Box>
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
-                        <Grid container spacing={2}>
-                            <Grid>
-                                <Button
-                                    variant="outlined"
-                                    startIcon={<AddIcon/>}
-                                    color="primary"
-                                    onClick={addProductLine}
-                                    sx={{mb: 2}}
-                                    disabled={loadError}
-                                >
-                                    {t('invoices.form.add_product')}
-                                </Button>
-                            </Grid>
-                        </Grid>
+                        <EnhancedTable headCells={headCells} rows={toInvoiceLines()} initialOrderBy={'householdName'}/>
                     </Paper>
                 </Box>
             </Container>
