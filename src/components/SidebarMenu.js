@@ -36,6 +36,7 @@ function SidebarMenu() {
     const menuItems = [
         {text: t('sidebar.open_invoices', 'Open Invoices'), icon: <MarkEmailUnreadIcon/>, path: '/open-invoices'},
         {text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon/>, path: '/invoices'},
+        {text: t('sidebar.register_invoices2', 'Register Invoices 2'), icon: <ReceiptIcon/>, path: '/invoices2'},
         {text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon/>, path: '/generate-invoice'},
         {text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon/>, path: '/households'},
         {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},

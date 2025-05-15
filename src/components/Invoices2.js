@@ -1,0 +1,567 @@
+import React, {useEffect, useRef, useState} from 'react';
+import {useTranslation} from "react-i18next";
+import {getStatusMenuItems, INVOICE_STATUS_CREATED} from "./Status";
+import {addDays} from "date-fns";
+import SearchableSelect from "./SearchableSelect";
+import {API_BASE_URL} from "./Const";
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
+import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
+import {DatePicker} from '@mui/x-date-pickers/DatePicker';
+import {
+    Box,
+    Button,
+    Container,
+    FormControl,
+    Grid,
+    IconButton,
+    InputLabel,
+    MenuItem,
+    Paper,
+    Select,
+    TextField,
+    Typography,
+    useTheme
+} from "@mui/material";
+import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
+import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
+
+const defaultStatus = INVOICE_STATUS_CREATED
+
+const getInitialDueDate = (generatedTime) => {
+    const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30; // TODO: Get from settings
+    return addDays(generatedTime, defaultDueDays);
+};
+
+const initialFormState = {
+    id: '',
+    invoice_number: '',
+    generatedTime: new Date(),
+    dueDate: getInitialDueDate(new Date()),
+    householdId: '',
+    status: defaultStatus,
+    invoice_file_path: '',
+    products: [],
+    tags: [],
+};
+
+const initialProductLine = {
+    productId: '',
+    quantity: 1,
+};
+
+const loadHouseholds = (setHouseholds) => {
+    fetch(`${API_BASE_URL}/households?active_only=true`)
+        .then(res => res.json())
+        .then(data => {
+            if (data && Array.isArray(data.households)) {
+                setHouseholds(data.households);
+            } else {
+                setHouseholds([]);
+            }
+        })
+        .catch(() => setHouseholds([])); // TODO: Set error state to true
+}
+
+const loadProducts = (setProducts) => {
+    fetch(`${API_BASE_URL}/products?active_only=true`)
+        .then(res => res.json())
+        .then(data => {
+            if (data && Array.isArray(data.products)) {
+                setProducts(data.products);
+            } else {
+                setProducts([]);
+            }
+        })
+        .catch(() => setProducts([]));
+}
+
+const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
+    let queryParam = '';
+    if (selectedItems.length > 0) {
+        queryParam = `?ids=${selectedItems.join(',')}`;
+    }
+
+    fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices${queryParam}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data && Array.isArray(data.invoices)) {
+                setInvoices(data.invoices.map(inv => ({
+                    id: inv.id,
+                    invoice_number: inv.invoice_number !== undefined && inv.invoice_number !== null ? String(inv.invoice_number) : '',
+                    status: inv.status,
+                    generatedTime: inv.generated_date && !isNaN(Date.parse(inv.generated_date)) ? new Date(inv.generated_date) : '',
+                    dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
+                    householdId: inv.household?.id ?? '',
+                    invoice_file_path: inv.invoice_file_path,
+                    products: Array.isArray(inv.invoice_lines)
+                        ? inv.invoice_lines.map(line => ({
+                            id: line.id,
+                            productId: line.product?.id ?? '',
+                            quantity: line.quantity,
+                            code: line.product?.code ?? '',
+                            name: line.product?.name ?? '',
+                            price: line.product?.price ?? 0,
+                            currency: line.product?.currency ?? '',
+                        }))
+                        : []
+                })));
+                setLoadError(false);
+            } else {
+                setInvoices([]);
+                setLoadError(true);
+            }
+        })
+        .catch(err => {
+            setInvoices([]);
+            setLoadError(true);
+            console.error('Failed to fetch invoices from backend:', err);
+        });
+};
+
+function Invoices2() {
+    const {t} = useTranslation();
+    const theme = useTheme();
+
+    // Data loaded from backend
+    const [households, setHouseholds] = useState([]);
+    const [products, setProducts] = useState([]);
+    const [invoices, setInvoices] = useState([]);
+
+    const [selectedItems, setSelectedItems] = useState([]);
+
+    const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
+
+    const [editingId, setEditingId] = useState(null);
+    const [loadError, setLoadError] = useState(false);
+    const [formData, setFormData] = useState(() => ({
+        ...initialFormState,
+    }));
+    const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+    const [validationErrors, setValidationErrors] = useState({});
+
+    // Focus management
+    const householdInputRef = useRef(null);
+    const [shouldFocusHousehold, setShouldFocusHousehold] = useState(false);
+
+    const focusHousehold = () => {
+        if (householdInputRef.current) {
+            householdInputRef.current.focus();
+        }
+    };
+
+    // When form loads
+    useEffect(() => {
+        loadHouseholds(setHouseholds);
+        loadProducts(setProducts);
+        setShouldFocusHousehold(true);
+    }, []);
+
+    // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoice_number change)
+    useEffect(() => {
+        if (shouldFocusHousehold && householdInputRef.current) {
+            focusHousehold();
+            setShouldFocusHousehold(false);
+        }
+    }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoice_number]);
+
+    const handleInputChange = (e) => {
+        const {name, value} = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleDateChange = (name, value) => {
+        if (name === 'generatedTime') {
+            setFormData(prev => ({
+                ...prev,
+                generatedTime: value,
+                dueDate: getInitialDueDate(value)
+            }));
+        } else {
+            setFormData(prev => ({
+                ...prev,
+                [name]: value
+            }));
+        }
+    };
+
+    const addProductLine = () => {
+        setFormData(prev => ({
+            ...prev,
+            products: [...prev.products, {...initialProductLine}]
+        }));
+        setShouldFocusProduct(true);
+    };
+
+    const handleProductLineChange = (index, field, value) => {
+        const newProducts = [...formData.products];
+        newProducts[index] = {
+            ...newProducts[index],
+            [field]: value
+        };
+        setFormData(prev => ({
+            ...prev,
+            products: newProducts
+        }));
+    };
+
+    const handleProductChange = (idx, val) => {
+        handleProductLineChange(idx, 'productId', val);
+    };
+
+    const removeProductLine = (index) => {
+        setFormData(prev => ({
+            ...prev,
+            products: prev.products.filter((_, i) => i !== index)
+        }));
+    };
+
+    const resetForm = () => {
+        setFormData({
+            ...initialFormState,
+            generatedTime: new Date(),
+            dueDate: getInitialDueDate(new Date())
+        });
+        setShouldFocusHousehold(true);
+    };
+
+    const openDeleteDialog = (id) => {
+        setDeleteDialog({open: true, id});
+    };
+
+    const closeDeleteDialog = () => {
+        setDeleteDialog({open: false, id: null});
+    };
+
+    const handleEdit = (invoice) => {
+        // Transform the invoice data for editing
+        const editData = {
+            ...invoice,
+            status: invoice.status || defaultStatus,
+            generatedTime: new Date(invoice.generatedTime),
+            dueDate: new Date(invoice.dueDate),
+            products: invoice.products.map(product => ({
+                id: product.id, // Preserve the server-generated line ID
+                productId: product.productId,
+                quantity: product.quantity
+            }))
+        };
+        setFormData(editData);
+        setEditingId(invoice.id);
+        setShouldFocusHousehold(true);
+    };
+
+    // Focus after delete
+    const handleDelete = async () => {
+        if (!deleteDialog.id) return;
+        try {
+            const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                }
+            });
+            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+            await loadInvoices(selectedItems, setInvoices, setLoadError);
+        } catch (error) {
+            console.error('Error deleting invoice:', error);
+        }
+        closeDeleteDialog();
+        resetForm(); // Clear the form after delete
+        setShouldFocusHousehold(true);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+    }
+
+    return (
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Container maxWidth='lg'>
+                {/*<Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>*/}
+                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+                    <Paper>
+                        <Typography variant="h4" gutterBottom>{t('invoices.title', 'Register Invoices')}</Typography>
+                        {loadError && (
+                            <Typography color="error" sx={{mb: 0}}>
+                                {t('server_unavailable', 'Server unavailable. Please try again later.')}
+                            </Typography>
+                        )}
+                    </Paper>
+                </Box>
+                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>
+                    <Paper>
+                        <form onSubmit={handleSubmit}>
+                            <Grid container spacing={2}>
+                                <Grid item xs={12} md={6}>
+                                    <TextField
+                                        name="invoice_number"
+                                        label={t('invoices.form.invoice_no')}
+                                        value={formData.invoice_number}
+                                        onChange={handleInputChange}
+                                        fullWidth
+                                        margin="normal"
+                                        disabled
+                                        InputLabelProps={{required: false}}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <FormControl fullWidth margin="normal" sx={{minWidth: 300}}
+                                                 error={!!validationErrors.householdId}
+                                                 disabled={loadError}>
+                                        <SearchableSelect
+                                            options={households.map(h => ({label: h.name, value: h.id}))}
+                                            value={formData.householdId}
+                                            onChange={val => handleInputChange({
+                                                target: {
+                                                    name: 'householdId',
+                                                    value: val
+                                                }
+                                            })}
+                                            label={t('invoices.form.household')}
+                                            disabled={loadError}
+                                            error={!!validationErrors.householdId}
+                                            helperText={validationErrors.householdId}
+                                            name="householdId"
+                                            inputRef={node => {
+                                                // Used to set focus
+                                                householdInputRef.current = node;
+                                            }}
+                                        />
+                                    </FormControl>
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
+                                                 error={!!validationErrors.status} disabled={loadError}>
+                                        <InputLabel required>{t('invoices.form.status')}</InputLabel>
+                                        <Select
+                                            name="status"
+                                            value={formData.status}
+                                            label={t('invoices.form.status')}
+                                            disabled={loadError}
+                                            onChange={handleInputChange}
+                                        >
+                                            {getStatusMenuItems(formData.status, formData.id).map((item) =>
+                                                <MenuItem
+                                                    value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>
+                                            )}
+                                        </Select>
+                                        {!!validationErrors.status && <Typography variant="caption"
+                                                                                  sx={{color: '#d32f2f'}}>{t('invoices.form.required')}</Typography>}
+                                    </FormControl>
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <DateTimePicker
+                                        label={t('invoices.form.date')}
+                                        value={formData.generatedTime}
+                                        onChange={(newValue) => handleDateChange('generatedTime', newValue)}
+                                        slotProps={{
+                                            textField: {
+                                                fullWidth: true,
+                                                margin: 'normal',
+                                                InputProps: {
+                                                    readOnly: true,
+                                                    disabled: true,
+                                                    endAdornment: null, // Remove calendar icon
+                                                    sx: {'& .MuiInputAdornment-root': {display: 'none'}}
+                                                }
+                                            },
+                                            openPickerButton: false
+                                        }}
+                                        slots={{openPickerIcon: () => null}}
+                                    />
+                                </Grid>
+                                <Grid item xs={12} md={6}>
+                                    <DatePicker
+                                        label={t('invoices.form.due_date')}
+                                        value={formData.dueDate}
+                                        onChange={(newValue) => handleDateChange('dueDate', newValue)}
+                                        slotProps={{
+                                            textField: {
+                                                fullWidth: true,
+                                                margin: 'normal',
+                                                error: !!validationErrors.dueDate,
+                                                helperText: !!validationErrors.dueDate ? t('invoices.form.required') : '',
+                                                disabled: loadError
+                                            }
+                                        }}
+                                    />
+                                </Grid>
+                            < /Grid>
+                            <Typography variant="h6" sx={{mt: 3, mb: 2}}>
+                                {t('invoices.form.products')}<span style={{color: '#d32f2f'}}> *</span>
+                            </Typography>
+                            {validationErrors.products && formData.products.length === 0 && (
+                                <Typography variant="caption" sx={{color: '#d32f2f', mb: 2, display: 'block'}}>
+                                    {t('invoices.form.required')}
+                                </Typography>
+                            )}
+                            {formData.products.length > 0 ? (
+                                    <>
+                                        {formData.products.map((product, index) => {
+                                            const selectedProduct = products.find(p => p.id === product.productId);
+                                            const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
+                                            return (
+                                                <Grid container key={index} spacing={2} sx={{mb: 2}}>
+                                                    <Grid item xs={12} md={6}>
+                                                        <FormControl fullWidth sx={{flexGrow: 1}}
+                                                                     error={!!validationErrors[`product-${index}-productId`]}
+                                                                     disabled={loadError}>
+                                                            <SearchableSelect
+                                                                options={products.map(p => ({label: p.name, value: p.id}))}
+                                                                value={product.productId}
+                                                                onChange={val => handleProductChange(index, val)}
+                                                                label={t('products.form.name')}
+                                                                disabled={loadError}
+                                                                error={!!validationErrors[`product-${index}-productId`]}
+                                                                helperText={validationErrors[`product-${index}-productId`]}
+                                                                name={`product-${index}-productId`}
+                                                                // inputRef={node => {
+                                                                //     productInputRefs.current[index] = node;
+                                                                // }}
+                                                            />
+                                                        </FormControl>
+                                                    </Grid>
+                                                    <Grid>
+                                                        <TextField
+                                                            name="quantity"
+                                                            label={t('products.form.quantity') + ' *'}
+                                                            value={product.quantity}
+                                                            onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
+                                                            type="number"
+                                                            sx={{width: 100}}
+                                                            error={!!validationErrors[`product-${index}-quantity`]}
+                                                            helperText={!!validationErrors[`product-${index}-quantity`] ? t('invoices.form.required') : ''}
+                                                            disabled={loadError}
+                                                        />
+                                                    </Grid>
+                                                    <Grid>
+                                                        <TextField
+                                                            label={t('invoices.form.total_price', 'Total Price')}
+                                                            value={totalPrice.toFixed(2)}
+                                                            InputProps={{readOnly: true, disabled: true}}
+                                                            sx={{width: 120}}
+                                                        />
+                                                    </Grid>
+                                                    <Grid>
+                                                        <IconButton
+                                                            onClick={() => removeProductLine(index)}
+                                                            color="error"
+                                                            sx={{ml: 1}}
+                                                            disabled={loadError}
+                                                        >
+                                                            <DeleteIcon/>
+                                                        </IconButton>
+                                                    </Grid>
+                                                </Grid>
+                                            );
+                                        })}
+                                    </>
+                                ) :
+                                (<></>)
+                            }
+                            <Grid container spacing={2}>
+                                <Grid>
+                                    <Button
+                                        variant="outlined"
+                                        startIcon={<AddIcon/>}
+                                        color="primary"
+                                        onClick={addProductLine}
+                                        sx={{mb: 2}}
+                                        disabled={loadError}
+                                    >
+                                        {t('invoices.form.add_product')}
+                                    </Button>
+                                </Grid>
+                                <Grid>
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        sx={{mb: 2}}
+                                        onClick={() => {
+                                            setFormData(prev => ({
+                                                ...prev,
+                                                products: [{...initialProductLine}]
+                                            }));
+                                            setShouldFocusProduct(true);
+                                        }}
+                                        disabled={true}
+                                    >
+                                        {t('invoices.form.clear')}
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                            <Grid container spacing={2}
+                                  sx={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', mb: 2}}>
+                                <Grid>
+                                    <TextField
+                                        label={t('invoices.form.total_price')}
+                                        value={(formData.products.reduce((sum, line) => {
+                                            const product = products.find(p => p.id === line.productId);
+                                            return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
+                                        }, 0)).toFixed(2)}
+                                        InputProps={{readOnly: true, disabled: true}}
+                                        sx={{width: 120}}
+                                    />
+                                </Grid>
+                            </Grid>
+                            <Grid container spacing={2}>
+                                <Grid>
+                                    <Button
+                                        type="submit"
+                                        variant="contained"
+                                        sx={{backgroundColor: theme.palette.custom.invoices}}
+                                        disabled={loadError}
+                                    >
+                                        {/*{editingId !== null ? t('invoices.edit_invoice_button') : t('invoices.add_invoice')}*/}
+                                        {t('invoices.form.add')}
+                                    </Button>
+                                </Grid>
+                                <Button
+                                    variant="outlined"
+                                    color="secondary"
+                                    // sx={{ml: 2}}
+                                    // onClick={() => {
+                                    //     resetForm();
+                                    //     setEditingId(null);
+                                    //     setErrors({});
+                                    //     setShouldFocusHousehold(true);
+                                    // }}
+                                    disabled={loadError}
+                                >
+                                    {t('invoices.form.clear')}
+                                </Button>
+                                <Grid>
+
+                                </Grid>
+                            </Grid>
+                        </form>
+                    </Paper>
+                </Box>
+                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+                    <Paper>
+                        <Grid container spacing={2}>
+                            <Grid>
+                                <Button
+                                    variant="outlined"
+                                    startIcon={<AddIcon/>}
+                                    color="primary"
+                                    onClick={addProductLine}
+                                    sx={{mb: 2}}
+                                    disabled={loadError}
+                                >
+                                    {t('invoices.form.add_product')}
+                                </Button>
+                            </Grid>
+                        </Grid>
+                    </Paper>
+                </Box>
+            </Container>
+        </LocalizationProvider>
+    )
+}
+
+export default Invoices2;

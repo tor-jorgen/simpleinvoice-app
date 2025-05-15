@@ -141,12 +141,14 @@
     "form": {
       "invoice_no": "Invoice No",
       "household": "Household",
-      "date": "Date",
+      "date": "Generated Date",
       "due_date": "Due Date",
       "status": "Status",
       "products": "Products",
       "required": "Required",
       "add_product": "Add Product",
+      "add": "Add Invoice",
+      "update": "Update Invoice",
       "clear": "Clear",
       "total_price": "Total Price"
     },
