@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, {useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {alpha} from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -16,11 +16,21 @@ import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Switch from '@mui/material/Switch';
-import DeleteIcon from '@mui/icons-material/Delete';
+// import DeleteIcon from '@mui/icons-material/Delete';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
+import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
+import {useTranslation} from "react-i18next";
+
+export const Align = Object.freeze({
+    LEFT: 'left',
+    RIGHT: 'right'
+});
+
+export const Order = Object.freeze({
+    ASCENDING: 'asc',
+    DESCENDING: 'desc'
+});
 
 function descendingComparator(a, b, orderBy) {
     if (b[orderBy] < a[orderBy]) {
@@ -33,13 +43,14 @@ function descendingComparator(a, b, orderBy) {
 }
 
 function getComparator(order, orderBy) {
-    return order === 'desc'
+    return order === Order.DESCENDING
         ? (a, b) => descendingComparator(a, b, orderBy)
         : (a, b) => -descendingComparator(a, b, orderBy);
 }
 
 
-function EnhancedTableHead({headCells, onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort}) {
+function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort}) {
+    const {t} = useTranslation();
     const createSortHandler = (property) => (event) => {
         onRequestSort(event, property);
     };
@@ -58,22 +69,22 @@ function EnhancedTableHead({headCells, onSelectAllClick, order, orderBy, numSele
                         }}
                     />
                 </TableCell>
-                {headCells.map((headCell) => (
+                {columns.map((column) => (
                     <TableCell
-                        key={headCell.id}
-                        align={headCell.numeric ? 'right' : 'left'}
-                        padding={headCell.disablePadding ? 'none' : 'normal'}
-                        sortDirection={orderBy === headCell.id ? order : false}
+                        key={column.id}
+                        align={column.align}
+                        padding={padding(column)}
+                        sortDirection={orderBy === column.id ? order : false}
                     >
                         <TableSortLabel
-                            active={orderBy === headCell.id}
-                            direction={orderBy === headCell.id ? order : 'asc'}
-                            onClick={createSortHandler(headCell.id)}
+                            active={orderBy === column.id}
+                            direction={orderBy === column.id ? order : Order.ASCENDING}
+                            onClick={createSortHandler(column.id)}
                         >
-                            {headCell.label}
-                            {orderBy === headCell.id ? (
+                            {t(column.label)}
+                            {orderBy === column.id ? (
                                 <Box component="span" sx={visuallyHidden}>
-                                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                                    {order === Order.DESCENDING ? 'sorted descending' : 'sorted ascending'}
                                 </Box>
                             ) : null}
                         </TableSortLabel>
@@ -88,13 +99,13 @@ EnhancedTableHead.propTypes = {
     numSelected: PropTypes.number.isRequired,
     onRequestSort: PropTypes.func.isRequired,
     onSelectAllClick: PropTypes.func.isRequired,
-    order: PropTypes.oneOf(['asc', 'desc']).isRequired,
+    order: PropTypes.oneOf([Order.ASCENDING, Order.DESCENDING]).isRequired,
     orderBy: PropTypes.string.isRequired,
     rowCount: PropTypes.number.isRequired,
 };
 
-function EnhancedTableToolbar(props) {
-    const {numSelected} = props;
+function EnhancedTableToolbar({header, numSelected}) {
+    const {t} = useTranslation();
     return (
         <Toolbar
             sx={[
@@ -124,11 +135,11 @@ function EnhancedTableToolbar(props) {
                     id="tableTitle"
                     component="div"
                 >
-                    Nutrition
+                    {header}
                 </Typography>
             )}
             {numSelected > 0 ? (
-                <Tooltip title="Delete">
+                <Tooltip title={t('invoices.table.delete_tooltip')}>
                     <IconButton>
                         <DeleteIcon/>
                     </IconButton>
@@ -148,17 +159,35 @@ EnhancedTableToolbar.propTypes = {
     numSelected: PropTypes.number.isRequired,
 };
 
-export default function EnhancedTable({headCells, rows, initialOrderBy}) {
-    const [order, setOrder] = React.useState('asc');
-    const [orderBy, setOrderBy] = React.useState(initialOrderBy);
-    const [selected, setSelected] = React.useState([]);
-    const [page, setPage] = React.useState(0);
-    const [dense, setDense] = React.useState(false);
-    const [rowsPerPage, setRowsPerPage] = React.useState(5);
+function padding(column) {
+    return column.disablePadding ? 'none' : 'normal';
+}
+
+export default function EnhancedTable({
+                                          header,
+                                          columns,
+                                          rows,
+                                          initialOrderBy,
+                                          initialOrder,
+                                          canEdit,
+                                          onEdit,
+                                          canDelete,
+                                          onDelete,
+                                          canShowDoc,
+                                          onShowDoc
+                                      }) {
+    const {t} = useTranslation();
+    const [order, setOrder] = useState(initialOrder);
+    const [orderBy, setOrderBy] = useState(initialOrderBy);
+    const [selected, setSelected] = useState([]);
+    const [page, setPage] = useState(0);
+    const [dense, setDense] = useState(false);
+    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const clickHandled = useRef(false)
 
     const handleRequestSort = (event, property) => {
-        const isAsc = orderBy === property && order === 'asc';
-        setOrder(isAsc ? 'desc' : 'asc');
+        const isAsc = orderBy === property && order === Order.ASCENDING;
+        setOrder(isAsc ? Order.DESCENDING : Order.ASCENDING);
         setOrderBy(property);
     };
 
@@ -172,6 +201,11 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
     };
 
     const handleClick = (event, id) => {
+        if (clickHandled.current) {
+            clickHandled.current = false;
+            return
+        }
+
         const selectedIndex = selected.indexOf(id);
         let newSelected = [];
 
@@ -215,10 +249,51 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
         [rows, order, orderBy, page, rowsPerPage],
     );
 
+    const column = (row, name) => {
+        const cellValue = row[name];
+        if (Array.isArray(cellValue)) {
+            return cellValue.join(', ');
+        } else if (cellValue instanceof Date) {
+            return cellValue.toLocaleDateString();
+        } else if (typeof cellValue === 'object' && cellValue !== null) {
+            return (
+                <>
+                    {cellValue.edit ?
+                        <Tooltip title={t('invoices.table.edit_tooltip')}>
+                            <IconButton size={"small"} onClick={() => {
+                                clickHandled.current = true
+                                onEdit(row.id)
+                                // clickHandled.current = false
+                            }} disabled={!canEdit(row.id)}>
+                                <EditIcon/>
+                            </IconButton>
+                        </Tooltip> : <></>
+                    }
+                    {cellValue.delete ?
+                        <Tooltip title={t('invoices.table.delete_tooltip')}>
+                            <IconButton size={"small"} disabled={!canDelete(row.id)}>
+                                <DeleteIcon/>
+                            </IconButton>
+                        </Tooltip> : <></>
+                    }
+                    {cellValue.doc ?
+                        <Tooltip title={t('invoices.table.doc_tooltip')}>
+                            <IconButton size={"small"} disabled={!canShowDoc(row.id)}>
+                                <EditDocument/>
+                            </IconButton>
+                        </Tooltip> : <></>
+                    }
+                </>
+            )
+        } else {
+            return cellValue;
+        }
+    }
+
     return (
         <Box sx={{width: '100%'}}>
             <Paper sx={{width: '100%', mb: 2}}>
-                <EnhancedTableToolbar numSelected={selected.length}/>
+                <EnhancedTableToolbar header={header} numSelected={selected.length}/>
                 <TableContainer>
                     <Table
                         sx={{minWidth: 750}}
@@ -226,7 +301,7 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                         size={dense ? 'small' : 'medium'}
                     >
                         <EnhancedTableHead
-                            headCells={headCells}
+                            columns={columns}
                             numSelected={selected.length}
                             order={order}
                             orderBy={orderBy}
@@ -250,7 +325,7 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                                         selected={isItemSelected}
                                         sx={{cursor: 'pointer'}}
                                     >
-                                        <TableCell padding="checkbox">
+                                        <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
                                             <Checkbox
                                                 color="primary"
                                                 checked={isItemSelected}
@@ -259,15 +334,19 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                                                 }}
                                             />
                                         </TableCell>
-                                        <TableCell align="right"
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="none"
-                                        >
-                                            {row.invoiceNumber}
-                                        </TableCell>
-                                        <TableCell align="left">{row.householdName}</TableCell>
+                                        {columns.map((head, index) => {
+                                            return (
+                                                <TableCell align={head.align}
+                                                           key={`${row.id}-${head.id}`}
+                                                           component="th"
+                                                           id={labelId}
+                                                           scope="row"
+                                                           padding={padding(columns[index])}
+                                                >
+                                                    {column(row, head.id)}
+                                                </TableCell>
+                                            )
+                                        })}
                                     </TableRow>
                                 );
                             })}
@@ -293,10 +372,10 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Paper>
-            <FormControlLabel
-                control={<Switch checked={dense} onChange={handleChangeDense}/>}
-                label="Dense padding"
-            />
+            {/*<FormControlLabel*/}
+            {/*    control={<Switch checked={dense} onChange={handleChangeDense}/>}*/}
+            {/*    label="Dense padding"*/}
+            {/*/>*/}
         </Box>
     );
 }

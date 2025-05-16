@@ -29,81 +29,76 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
-import EnhancedTable from "./EnhancedTable";
+import EnhancedTable, {Align, Order} from "./EnhancedTable";
+import TagControl from "./TagControl";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
-const headCells = [
+const columns = [
     {
         id: 'invoiceNumber',
         numeric: true,
-        disablePadding: true,
-        label: '#',
+        disablePadding: false,
+        label: 'invoices.table.invoice_number',
+        align: Align.RIGHT,
     },
     {
         id: 'householdName',
         numeric: false,
         disablePadding: false,
-        label: 'Household',
+        label: 'invoices.table.household',
+        align: Align.LEFT,
     },
     {
         id: 'status',
         numeric: false,
         disablePadding: false,
-        label: 'Status',
+        label: 'invoices.table.status',
+        align: Align.LEFT,
     },
     {
         id: 'generatedDate',
         numeric: false,
         disablePadding: false,
-        label: 'Generated',
+        label: 'invoices.table.generated_time',
+        align: Align.LEFT,
     },
     {
         id: 'dueDate',
         numeric: false,
         disablePadding: false,
-        label: 'dueDate',
+        label: 'invoices.table.due_date',
+        align: Align.LEFT,
     },
     {
-        id: 'products',
+        id: 'lines',
         numeric: false,
         disablePadding: false,
-        label: 'products',
+        label: 'invoices.table.products',
+        align: Align.LEFT,
     },
     {
         id: 'totalPrice',
         numeric: false,
         disablePadding: false,
-        label: 'totalPrice',
+        label: 'invoices.table.total_price',
+        align: Align.RIGHT,
     },
     {
         id: 'tags',
         numeric: false,
         disablePadding: false,
-        label: 'tags',
+        label: 'invoices.table.tags',
+        align: Align.LEFT,
     },
     {
         id: 'actions',
         numeric: false,
         disablePadding: false,
-        label: 'Actions',
+        label: 'invoices.table.actions',
+        align: Align.LEFT,
     },
 ];
-
-function toInvoiceTableRow(id, invoiceNumber, householdName, status, generatedDate, dueDate, products, totalPrice, tags, actions) {
-    return {
-        id,
-        invoiceNumber,
-        householdName,
-        status,
-        generatedDate,
-        dueDate,
-        products,
-        totalPrice,
-        tags,
-        actions,
-    };
-}
 
 const getInitialDueDate = (generatedTime) => {
     const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30; // TODO: Get from settings
@@ -115,15 +110,15 @@ const initialFormState = {
     invoice_number: '',
     generatedTime: new Date(),
     dueDate: getInitialDueDate(new Date()),
-    householdId: '',
+    household: {},
     status: defaultStatus,
     invoice_file_path: '',
-    products: [],
+    lines: [],
     tags: [],
 };
 
 const initialProductLine = {
-    productId: '',
+    product: '',
     quantity: 1,
 };
 
@@ -153,6 +148,60 @@ const loadProducts = (setProducts) => {
         .catch(() => setProducts([]));
 }
 
+function parseDate(date) {
+    return date && !isNaN(Date.parse(date)) ? new Date(date) : '';
+}
+
+function mapInvoice(invoice) {
+    return {
+        id: invoice.id,
+        invoice_number: invoice.invoice_number !== undefined && invoice.invoice_number !== null ? String(invoice.invoice_number) : '',
+        status: invoice.status,
+        generatedTime: parseDate(invoice.generated_date),
+        dueDate: parseDate(invoice.due_date),
+        household: {
+            id: invoice.household.id,
+            name: invoice.household.name,
+            address: invoice.household.address,
+            address2: invoice.household.address2,
+            zip_code: invoice.household.zip_code,
+            city: invoice.household.city,
+            country: invoice.household.country,
+            persons: invoice.household.persons.map(person => ({
+                id: person.id,
+                first_name: person.first_name,
+                last_name: person.last_name,
+                email_address: person.email_address,
+                phone_number: person.phone_number
+            }))
+        },
+        invoice_file_path: invoice.invoice_file_path,
+        totalPrice: invoice.total_price,
+        currency: invoice.currency,
+        lines: Array.isArray(invoice.invoice_lines)
+            ? invoice.invoice_lines.map(line => ({
+                id: line.id,
+                product: {
+                    id: line.product?.id ?? '',
+                    code: line.product?.code ?? '',
+                    name: line.product?.name ?? '',
+                    price: line.product?.price ?? 0,
+                    currency: line.product?.currency ?? ''
+                },
+                quantity: line.quantity,
+                totalPrice: line.total_price,
+                currency: line.currency
+            }))
+            : [],
+        tags: Array.isArray(invoice.tags)
+            ? invoice.tags.map(tag => ({
+                id: tag.id,
+                name: tag.name
+            }))
+            : []
+    };
+}
+
 const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
     let queryParam = '';
     if (selectedItems.length > 0) {
@@ -163,38 +212,7 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
         .then(res => res.json())
         .then(data => {
             if (data && Array.isArray(data.invoices)) {
-                const loaded = data.invoices.map(inv => ({
-                    id: inv.id,
-                    invoice_number: inv.invoice_number !== undefined && inv.invoice_number !== null ? String(inv.invoice_number) : '',
-                    status: inv.status,
-                    generatedTime: inv.generated_date && !isNaN(Date.parse(inv.generated_date)) ? new Date(inv.generated_date) : '',
-                    dueDate: inv.due_date && !isNaN(Date.parse(inv.due_date)) ? new Date(inv.due_date) : '',
-                    householdId: inv.household?.id ?? '',
-                    invoice_file_path: inv.invoice_file_path,
-                    totalPrice: inv.total_price,
-                    currency: inv.currency,
-                    lines: Array.isArray(inv.invoice_lines)
-                        ? inv.invoice_lines.map(line => ({
-                            id: line.id,
-                            product: {
-                                id: line.product?.id ?? '',
-                                code: line.product?.code ?? '',
-                                name: line.product?.name ?? '',
-                                price: line.product?.price ?? 0,
-                                currency: line.product?.currency ?? ''
-                            },
-                            quantity: line.quantity,
-                            totalPrice: line.total_price,
-                            currency: line.currency
-                        }))
-                        : [],
-                    tags: Array.isArray(inv.tags)
-                        ? inv.tags.map(tag => ({
-                            id: tag.id,
-                            name: tag.name
-                        }))
-                        : []
-                }));
+                const loaded = data.invoices.map(inv => mapInvoice(inv));
                 setInvoices(loaded);
                 setLoadError(false);
             } else {
@@ -261,7 +279,7 @@ function Invoices2() {
             focusProduct(productInputRefs.current.length - 1);
             setShouldFocusProduct(false);
         }
-    }, [shouldFocusProduct, formData.products.length]);
+    }, [shouldFocusProduct, formData.lines.length]);
 
 
     // When form loads
@@ -278,7 +296,7 @@ function Invoices2() {
             focusHousehold();
             setShouldFocusHousehold(false);
         }
-    }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoice_number]);
+    }, [shouldFocusHousehold, householdInputRef.current, formData.household, formData.invoice_number]);
 
     const handleInputChange = (e) => {
         const {name, value} = e.target;
@@ -321,31 +339,31 @@ function Invoices2() {
     const addProductLine = () => {
         setFormData(prev => ({
             ...prev,
-            products: [...prev.products, {...initialProductLine}]
+            lines: [...prev.lines, {...initialProductLine}]
         }));
         setShouldFocusProduct(true);
     };
 
     const handleProductLineChange = (index, field, value) => {
-        const newProducts = [...formData.products];
-        newProducts[index] = {
-            ...newProducts[index],
+        const newlines = [...formData.lines];
+        newlines[index] = {
+            ...newlines[index],
             [field]: value
         };
         setFormData(prev => ({
             ...prev,
-            products: newProducts
+            lines: newlines
         }));
     };
 
     const handleProductChange = (idx, val) => {
-        handleProductLineChange(idx, 'productId', val);
+        handleProductLineChange(idx, 'product', val);
     };
 
     const removeProductLine = (index) => {
         setFormData(prev => ({
             ...prev,
-            products: prev.products.filter((_, i) => i !== index)
+            lines: prev.lines.filter((_, i) => i !== index)
         }));
     };
 
@@ -358,20 +376,29 @@ function Invoices2() {
         setShouldFocusHousehold(true);
     };
 
-
     const toInvoiceLines = () => {
         return invoices.map(inv => {
-            const household = households.find(h => h.id === inv.householdId);
-            const products = inv.lines.map(i => `${i.product.name} x ${i.product.quantity}`)
+            // const household = households.find(h => h.id === inv.householdId);
+            const lines = inv.lines.map(l => `${l.product.name} x ${l.quantity}`)
             const tags = inv.tags ? inv.tags.map(t => t.name) : []
-            return toInvoiceTableRow(inv.id, inv.invoice_number, household.name, inv.status, inv.generatedTime, inv.dueDate, products, inv.totalPrice, tags, {
-                'edit': true,
-                'delete': true,
-                'doc': true
-            })
+            return {
+                id: inv.id,
+                invoiceNumber: inv.invoice_number,
+                householdName: inv.household.name,
+                status: t(`invoice.status.${inv.status}`),
+                generatedDate: inv.generatedTime,
+                dueDate: inv.dueDate,
+                lines: lines,
+                totalPrice: inv.totalPrice,
+                tags: tags,
+                actions: {
+                    edit: true,
+                    delete: true,
+                    doc: true
+                }
+            }
         })
     }
-
 
     const openDeleteDialog = (id) => {
         setDeleteDialog({open: true, id});
@@ -381,20 +408,9 @@ function Invoices2() {
         setDeleteDialog({open: false, id: null});
     };
 
-    const handleEdit = (invoice) => {
-        // Transform the invoice data for editing
-        const editData = {
-            ...invoice,
-            status: invoice.status || defaultStatus,
-            generatedTime: new Date(invoice.generatedTime),
-            dueDate: new Date(invoice.dueDate),
-            products: invoice.products.map(product => ({
-                id: product.id, // Preserve the server-generated line ID
-                productId: product.productId,
-                quantity: product.quantity
-            }))
-        };
-        setFormData(editData);
+    const handleEdit = (invoiceId) => {
+        const invoice = invoices.find(i => i.id === invoiceId);
+        setFormData(invoice);
         setEditingId(invoice.id);
         setShouldFocusHousehold(true);
     };
@@ -420,16 +436,20 @@ function Invoices2() {
         setShouldFocusHousehold(true);
     };
 
+    const handleTagsChanged = (event) => {
+        setFormData(prev => ({...prev, tags: event.target.value}));
+    };
+
     const validate = () => {
         const newErrors = {};
         const required = t('common.required')
-        if (!formData.householdId) newErrors.householdId = required;
+        if (!formData.household) newErrors.householdI = required;
         if (!formData.status) newErrors.status = required;
         if (!formData.dueDate) newErrors.dueDate = required;
-        if (!formData.products || formData.products.length === 0) newErrors.products = required;
-        formData.products?.forEach((product, idx) => {
-            if (!product.productId) newErrors[`product-${idx}-productId`] = required;
-            if (!product.quantity) newErrors[`product-${idx}-quantity`] = required;
+        if (!formData.lines || formData.lines.length === 0) newErrors.lines = required;
+        formData.lines?.forEach((line, idx) => {
+            if (!line.product) newErrors[`product-${idx}-productId`] = required;
+            if (!line.quantity) newErrors[`product-${idx}-quantity`] = required;
         });
         setValidationErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -439,35 +459,32 @@ function Invoices2() {
         e.preventDefault();
         if (!validate()) return;
 
-        const selectedHousehold = households.find(h => h.id === formData.householdId);
-        if (!selectedHousehold) {
-            console.error('Household not found');
-            return;
-        }
+        // const selectedHousehold = households.find(h => h.id === formData.householdId);
+        // if (!selectedHousehold) {
+        //     console.error('Household not found');
+        //     return;
+        // }
 
-        const invoiceLines = formData.products.map((line, index) => {
-            const product = products.find(p => p.id === line.productId);
-            if (!product) return null;
-
-            const totalPrice = product.price * line.quantity;
+        const invoiceLines = formData.lines.map((line, index) => {
+            // const totalPrice = line.price * line.quantity;
             return {
                 id: line.id || null,
                 line_number: index + 1,
                 product: {
-                    id: product.id,
-                    code: product.code || product.code || product.id,
-                    name: product.name || product.name,
-                    quantity: product.quantity ?? 0,
-                    price: product.price,
-                    currency: product.currency || 'EUR'
+                    id: line.product.id,
+                    code: line.product.code,
+                    name: line.product.name,
+                    quantity: line.product.quantity ?? 0,
+                    price: line.product.price,
+                    currency: line.product.currency || 'EUR'
                 },
                 quantity: line.quantity,
-                total_price: totalPrice,
-                currency: product.currency || 'EUR'
+                total_price: 0,
+                currency: line.currency || 'EUR'
             };
         }).filter(line => line !== null);
 
-        const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
+        // const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
 
         const invoiceData = {
             invoice_number: formData.invoice_number,
@@ -476,12 +493,14 @@ function Invoices2() {
             due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
             finalized_date: formData.finalizedDate ? (formData.finalizedDate instanceof Date ? formData.finalizedDate.toISOString() : formData.finalizedDate) : null,
             household: {
-                id: selectedHousehold.id,
-                address: selectedHousehold.address,
-                zip_code: selectedHousehold.zip_code,
-                city: selectedHousehold.city,
-                country: selectedHousehold.country,
-                persons: selectedHousehold.persons.map(person => ({
+                id: formData.household.id,
+                name: formData.household.name,
+                address: formData.household.address,
+                address2: formData.household.address2,
+                zip_code: formData.household.zip_code,
+                city: formData.household.city,
+                country: formData.household.country,
+                persons: formData.household.persons.map(person => ({
                     id: person.id,
                     first_name: person.first_name,
                     last_name: person.last_name,
@@ -489,7 +508,7 @@ function Invoices2() {
                     phone_number: person.phone_number
                 }))
             },
-            total_price: totalPrice,
+            total_price: 0,
             currency: 'EUR',
             invoice_lines: invoiceLines,
             tags: formData.tags,
@@ -537,7 +556,7 @@ function Invoices2() {
                 selectedItems.push(savedInvoice.id)
             }
 
-            updateInvoices(savedInvoice);
+            updateInvoices(mapInvoice(savedInvoice));
 
             // Fetch invoices from backend to update local state
             // await fetchInvoicesFromBackend();
@@ -554,7 +573,6 @@ function Invoices2() {
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Container maxWidth='lg'>
-                {/*<Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>*/}
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
                         <Typography variant="h4" gutterBottom>{t('invoices.title', 'Register Invoices')}</Typography>
@@ -565,11 +583,12 @@ function Invoices2() {
                         )}
                     </Paper>
                 </Box>
-                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>
+
+                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <TextField
                                         name="invoice_number"
                                         label={t('invoices.form.invoice_no')}
@@ -581,24 +600,24 @@ function Invoices2() {
                                         InputLabelProps={{required: false}}
                                     />
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <FormControl fullWidth margin="normal" sx={{minWidth: 300}}
-                                                 error={!!validationErrors.householdId}
+                                                 error={!!validationErrors.household}
                                                  disabled={loadError}>
                                         <SearchableSelect
                                             options={households.map(h => ({label: h.name, value: h.id}))}
-                                            value={formData.householdId}
+                                            value={formData.household.id}
                                             onChange={val => handleInputChange({
                                                 target: {
-                                                    name: 'householdId',
+                                                    name: 'household',
                                                     value: val
                                                 }
                                             })}
                                             label={t('invoices.form.household')}
                                             disabled={loadError}
-                                            error={!!validationErrors.householdId}
-                                            helperText={validationErrors.householdId}
-                                            name="householdId"
+                                            error={!!validationErrors.household}
+                                            helperText={validationErrors.household}
+                                            name="household"
                                             inputRef={node => {
                                                 // Used to set focus
                                                 householdInputRef.current = node;
@@ -606,7 +625,7 @@ function Invoices2() {
                                         />
                                     </FormControl>
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
                                                  error={!!validationErrors.status} disabled={loadError}>
                                         <InputLabel required>{t('invoices.form.status')}</InputLabel>
@@ -626,7 +645,7 @@ function Invoices2() {
                                                                                   sx={{color: '#d32f2f'}}>{t('invoices.form.required')}</Typography>}
                                     </FormControl>
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid size={{xs: 5, sm: 3}}>
                                     <DateTimePicker
                                         label={t('invoices.form.date')}
                                         value={formData.generatedTime}
@@ -647,7 +666,7 @@ function Invoices2() {
                                         slots={{openPickerIcon: () => null}}
                                     />
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid size={{xs: 4, sm: 2}}>
                                     <DatePicker
                                         label={t('invoices.form.due_date')}
                                         value={formData.dueDate}
@@ -663,20 +682,25 @@ function Invoices2() {
                                         }}
                                     />
                                 </Grid>
+                                <Grid size={{xs: 8, sm: 4}}>
+                                    <TagControl sx={{minWidth: 500}} disabled={loadError}
+                                                label={t('invoices.form.tags', 'Tags')}
+                                                selectedTags={formData.tags} onChange={handleTagsChanged}/>
+                                </Grid>
                             < /Grid>
                             <Typography variant="h6" sx={{mt: 3, mb: 2}}>
-                                {t('invoices.form.products')}<span style={{color: '#d32f2f'}}> *</span>
+                                {t('invoices.form.products.header')}<span style={{color: '#d32f2f'}}> *</span>
                             </Typography>
-                            {validationErrors.products && formData.products.length === 0 && (
+                            {validationErrors.lines && formData.lines.length === 0 && (
                                 <Typography variant="caption" sx={{color: '#d32f2f', mb: 2, display: 'block'}}>
                                     {t('invoices.form.required')}
                                 </Typography>
                             )}
-                            {formData.products.length > 0 ? (
+                            {formData.lines.length > 0 ? (
                                     <>
-                                        {formData.products.map((product, index) => {
-                                            const selectedProduct = products.find(p => p.id === product.productId);
-                                            const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
+                                        {formData.lines.map((line, index) => {
+                                            // const selectedProduct = products.find(p => p.id === line.product.id);
+                                            const totalPrice = Number(line.product.price) * Number(line.quantity);
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
                                                     <Grid size={{xs: 8, sm: 4}}>
@@ -685,7 +709,7 @@ function Invoices2() {
                                                                      disabled={loadError}>
                                                             <SearchableSelect
                                                                 options={products.map(p => ({label: p.name, value: p.id}))}
-                                                                value={product.productId}
+                                                                value={line.product.id}
                                                                 onChange={val => handleProductChange(index, val)}
                                                                 label={t('products.form.name')}
                                                                 disabled={loadError}
@@ -701,8 +725,8 @@ function Invoices2() {
                                                     <Grid>
                                                         <TextField
                                                             name="quantity"
-                                                            label={t('products.form.quantity') + ' *'}
-                                                            value={product.quantity}
+                                                            label={t('invoices.form.quantity') + ' *'}
+                                                            value={line.quantity}
                                                             onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
                                                             type="number"
                                                             sx={{width: 100}}
@@ -746,7 +770,7 @@ function Invoices2() {
                                         sx={{mb: 2}}
                                         disabled={loadError}
                                     >
-                                        {t('invoices.form.add_product')}
+                                        {t('invoices.form.products.add')}
                                     </Button>
                                 </Grid>
                                 <Grid>
@@ -757,16 +781,16 @@ function Invoices2() {
                                         onClick={() => {
                                             setFormData(prev => ({
                                                 ...prev,
-                                                products: prev.products.length === 0 ? [] : [
-                                                    ...prev.products.slice(0, -1),
+                                                lines: prev.lines.length === 0 ? [] : [
+                                                    ...prev.lines.slice(0, -1),
                                                     {...initialProductLine}
                                                 ]
                                             }));
                                             setShouldFocusProduct(true);
                                         }}
-                                        disabled={loadError || formData.products.length === 0}
+                                        disabled={loadError || formData.lines.length === 0}
                                     >
-                                        {t('invoices.form.clear')}
+                                        {t('invoices.form.products.clear')}
                                     </Button>
                                 </Grid>
                             </Grid>
@@ -775,7 +799,7 @@ function Invoices2() {
                                 <Grid>
                                     <TextField
                                         label={t('invoices.form.total_price')}
-                                        value={(formData.products.reduce((sum, line) => {
+                                        value={(formData.lines.reduce((sum, line) => {
                                             const product = products.find(p => p.id === line.productId);
                                             return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
                                         }, 0)).toFixed(2)}
@@ -798,7 +822,6 @@ function Invoices2() {
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    sx={{ml: 2}}
                                     onClick={() => {
                                         resetForm();
                                         setEditingId(null);
@@ -816,10 +839,26 @@ function Invoices2() {
                         </form>
                     </Paper>
                 </Box>
+
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
-                    <Paper>
-                        <EnhancedTable headCells={headCells} rows={toInvoiceLines()} initialOrderBy={'householdName'}/>
-                    </Paper>
+                    <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
+                                   rows={toInvoiceLines()}
+                                   initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING}
+                                   canEdit={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                   }}
+                                   onEdit={handleEdit}
+                                   canDelete={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                   }}
+                                   onDelete={handleEdit}
+                                   canShowDoc={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status !== INVOICE_STATUS_CREATED;
+                                   }}
+                                   onShowDoc={handleEdit}/>
                 </Box>
             </Container>
 

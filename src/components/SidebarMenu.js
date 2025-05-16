@@ -54,7 +54,7 @@ function SidebarMenu() {
     }
 
     function getListItem(item) {
-        return <ListItem button key={item.text} selected={location.pathname === item.path}
+        return <ListItem key={item.text} selected={location.pathname === item.path}
                          onClick={() => navigate(item.path)} sx={{px: collapsed ? 2 : 3}}>
             {getListItemIcon(item)}
             {!collapsed && <ListItemText primary={item.text}/>}

@@ -17,10 +17,13 @@
     "register_products": "Registrer produkter",
     "register_invoices": "Registrer fakturaer",
     "settings": "Innstillinger",
-    "generate_invoice": "Generer faktura",
+    "generate_invoices": "Generer fakturaer",
     "user_settings": "Brukerinnstillinger",
     "users": "Brukere",
-    "maintenance": "Vedlikehold"
+    "maintenance": "Vedlikehold",
+    "register_tags": "Registrer merkelapper",
+    "register_users": "Registrer brukere",
+    "collapse_menu": "Slå sammen meny"
   },
   "open_invoices": {
     "title": "Åpne fakturaer",
@@ -145,13 +148,19 @@
       "date": "Generert dato",
       "due_date": "Forfallsdato",
       "status": "Status",
-      "products": "Produkter",
       "required": "Påkrevd",
-      "add_product": "Legg til produkt",
-      "add": "Add Invoice",
+      "add": "Legg til faktura",
+      "edit": "Oppdater faktura",
       "update": "Update Invoice",
-      "clear": "Tøm",
-      "total_price": "Sum"
+      "quantity": "Quantity",
+      "tags": "Merkelapper",
+      "total_price": "Sum",
+      "clear": "Tøm faktura",
+      "products": {
+        "header": "Produkter",
+        "add": "Legg til produkt",
+        "clear": "Tøm siste produkt"
+      }
     },
     "filter": {
       "search": "Søk på fakturanr. eller husstand",
@@ -159,6 +168,24 @@
       "year": "Forfallsår",
       "all": "Alle",
       "clear": "Tøm filtere"
+    },
+    "table": {
+      "header": {
+        "title": "Fakturaer",
+        "delete_tooltip": "Slett valgt(e) faktura(er)"
+      },
+      "invoice_number": "#",
+      "household": "Husholdning",
+      "status": "Status",
+      "generated_time": "Opprettet",
+      "due_date": "Forfallsdato",
+      "products": "Produkter",
+      "total_price": "Totalt",
+      "tags": "Merkelapper",
+      "actions": "Handlinger",
+      "edit_tooltip": "Rediger",
+      "delete_tooltip": "Slett",
+      "doc_tooltip": "Vis fakturadokument"
     },
     "actions": {
       "edit": "Rediger",
@@ -261,6 +288,8 @@
   },
   "invoice": {
     "status": {
+      "CREATED": "Opprettet",
+      "DELIVERED": "Levert",
       "unpaid": "Opprettet",
       "delivered": "Levert",
       "paid": "Betalt",

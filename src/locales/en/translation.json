@@ -17,10 +17,13 @@
     "register_products": "Register Products",
     "register_invoices": "Register Invoices",
     "settings": "Settings",
-    "generate_invoice": "Generate Invoice",
+    "generate_invoices": "Generate Invoices",
     "user_settings": "User Settings",
     "users": "Users",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "register_tags": "Register Tags",
+    "register_users": "Register Users",
+    "collapse_menu": "Collapse Menu"
   },
   "open_invoices": {
     "title": "Open Invoices",
@@ -145,13 +148,19 @@
       "date": "Generated Date",
       "due_date": "Due Date",
       "status": "Status",
-      "products": "Products",
       "required": "Required",
-      "add_product": "Add Product",
       "add": "Add Invoice",
+      "edit": "Update Invoice",
       "update": "Update Invoice",
-      "clear": "Clear",
-      "total_price": "Total Price"
+      "quantity": "Quantity",
+      "tags": "Tags",
+      "total_price": "Total Price",
+      "clear": "Clear Invoice",
+      "products": {
+        "header": "Products",
+        "add": "Add Product",
+        "clear": "Clear Last Product"
+      }
     },
     "filter": {
       "search": "Search by Invoice No or Household",
@@ -159,6 +168,24 @@
       "year": "Due Year",
       "all": "All",
       "clear": "Clear Filters"
+    },
+    "table": {
+      "header": {
+        "title": "Invoices",
+        "delete_tooltip": "Delete selected invoice(s)"
+      },
+      "invoice_number": "#",
+      "household": "Household",
+      "status": "Status",
+      "generated_time": "Generated",
+      "due_date": "Due Date",
+      "products": "Products",
+      "total_price": "Total",
+      "tags": "Tags",
+      "actions": "Actions",
+      "edit_tooltip": "Edit",
+      "delete_tooltip": "Delete",
+      "doc_tooltip": "Show invoice document"
     },
     "actions": {
       "edit": "Edit",
@@ -264,6 +291,8 @@
   },
   "invoice": {
     "status": {
+      "CREATED": "Created",
+      "DELIVERED": "Delivered",
       "unpaid": "Created",
       "delivered": "Delivered",
       "paid": "Paid",
@@ -277,6 +306,7 @@
     "delete": "Delete",
     "close": "Close",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "clear": "Clear"
   }
 }
