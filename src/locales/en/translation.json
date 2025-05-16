@@ -145,13 +145,18 @@
       "date": "Generated Date",
       "due_date": "Due Date",
       "status": "Status",
-      "products": "Products",
       "required": "Required",
-      "add_product": "Add Product",
       "add": "Add Invoice",
+      "edit": "Update Invoice",
       "update": "Update Invoice",
       "quantity": "Quantity",
-      "total_price": "Total Price"
+      "total_price": "Total Price",
+      "clear": "Clear Invoice",
+      "products": {
+        "header": "Products",
+        "add": "Add Product",
+        "clear": "Clear Last Product"
+      }
     },
     "filter": {
       "search": "Search by Invoice No or Household",
@@ -282,6 +287,7 @@
     "delete": "Delete",
     "close": "Close",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "clear": "Clear"
   }
 }

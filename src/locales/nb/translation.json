@@ -145,13 +145,18 @@
       "date": "Generert dato",
       "due_date": "Forfallsdato",
       "status": "Status",
-      "products": "Produkter",
       "required": "Påkrevd",
-      "add_product": "Legg til produkt",
-      "add": "Add Invoice",
+      "add": "Legg til faktura",
+      "edit": "Oppdater faktura",
       "update": "Update Invoice",
       "quantity": "Quantity",
-      "total_price": "Sum"
+      "total_price": "Sum",
+      "clear": "Tøm faktura",
+      "products": {
+        "header": "Produkter",
+        "add": "Legg til produkt",
+        "clear": "Tøm siste produkt"
+      }
     },
     "filter": {
       "search": "Søk på fakturanr. eller husstand",

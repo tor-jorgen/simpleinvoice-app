@@ -679,7 +679,7 @@ function Invoices2() {
                                 </Grid>
                             < /Grid>
                             <Typography variant="h6" sx={{mt: 3, mb: 2}}>
-                                {t('invoices.form.products')}<span style={{color: '#d32f2f'}}> *</span>
+                                {t('invoices.form.products.header')}<span style={{color: '#d32f2f'}}> *</span>
                             </Typography>
                             {validationErrors.lines && formData.lines.length === 0 && (
                                 <Typography variant="caption" sx={{color: '#d32f2f', mb: 2, display: 'block'}}>
@@ -688,9 +688,9 @@ function Invoices2() {
                             )}
                             {formData.lines.length > 0 ? (
                                     <>
-                                        {formData.lines.map((product, index) => {
-                                            const selectedProduct = products.find(p => p.id === product.productId);
-                                            const totalPrice = selectedProduct ? Number(selectedProduct.price) * (product.quantity || 0) : 0;
+                                        {formData.lines.map((line, index) => {
+                                            // const selectedProduct = products.find(p => p.id === line.product.id);
+                                            const totalPrice = Number(line.product.price) * Number(line.quantity);
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
                                                     <Grid size={{xs: 8, sm: 4}}>
@@ -699,7 +699,7 @@ function Invoices2() {
                                                                      disabled={loadError}>
                                                             <SearchableSelect
                                                                 options={products.map(p => ({label: p.name, value: p.id}))}
-                                                                value={product.productId}
+                                                                value={line.product.id}
                                                                 onChange={val => handleProductChange(index, val)}
                                                                 label={t('products.form.name')}
                                                                 disabled={loadError}
@@ -716,7 +716,7 @@ function Invoices2() {
                                                         <TextField
                                                             name="quantity"
                                                             label={t('invoices.form.quantity') + ' *'}
-                                                            value={product.quantity}
+                                                            value={line.quantity}
                                                             onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
                                                             type="number"
                                                             sx={{width: 100}}
@@ -760,7 +760,7 @@ function Invoices2() {
                                         sx={{mb: 2}}
                                         disabled={loadError}
                                     >
-                                        {t('invoices.form.add_product')}
+                                        {t('invoices.form.products.add')}
                                     </Button>
                                 </Grid>
                                 <Grid>
@@ -780,7 +780,7 @@ function Invoices2() {
                                         }}
                                         disabled={loadError || formData.lines.length === 0}
                                     >
-                                        {t('invoices.form.clear')}
+                                        {t('invoices.form.products.clear')}
                                     </Button>
                                 </Grid>
                             </Grid>
