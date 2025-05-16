@@ -150,7 +150,7 @@
       "add_product": "Add Product",
       "add": "Add Invoice",
       "update": "Update Invoice",
-      "clear": "Clear",
+      "quantity": "Quantity",
       "total_price": "Total Price"
     },
     "filter": {

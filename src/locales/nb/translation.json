@@ -150,7 +150,7 @@
       "add_product": "Legg til produkt",
       "add": "Add Invoice",
       "update": "Update Invoice",
-      "clear": "Tøm",
+      "quantity": "Quantity",
       "total_price": "Sum"
     },
     "filter": {

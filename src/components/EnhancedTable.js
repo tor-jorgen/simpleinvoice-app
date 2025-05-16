@@ -16,11 +16,15 @@ import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import FormControlLabel from '@mui/material/FormControlLabel';
-import Switch from '@mui/material/Switch';
-import DeleteIcon from '@mui/icons-material/Delete';
+// import DeleteIcon from '@mui/icons-material/Delete';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
+import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
+
+export const Align = Object.freeze({
+    LEFT: 'left',
+    RIGHT: 'right'
+});
 
 function descendingComparator(a, b, orderBy) {
     if (b[orderBy] < a[orderBy]) {
@@ -39,7 +43,7 @@ function getComparator(order, orderBy) {
 }
 
 
-function EnhancedTableHead({headCells, onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort}) {
+function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort}) {
     const createSortHandler = (property) => (event) => {
         onRequestSort(event, property);
     };
@@ -58,20 +62,20 @@ function EnhancedTableHead({headCells, onSelectAllClick, order, orderBy, numSele
                         }}
                     />
                 </TableCell>
-                {headCells.map((headCell) => (
+                {columns.map((column) => (
                     <TableCell
-                        key={headCell.id}
-                        align={headCell.align}
-                        padding={headCell.disablePadding ? 'none' : 'normal'}
-                        sortDirection={orderBy === headCell.id ? order : false}
+                        key={column.id}
+                        align={column.align}
+                        padding={padding(column)}
+                        sortDirection={orderBy === column.id ? order : false}
                     >
                         <TableSortLabel
-                            active={orderBy === headCell.id}
-                            direction={orderBy === headCell.id ? order : 'asc'}
-                            onClick={createSortHandler(headCell.id)}
+                            active={orderBy === column.id}
+                            direction={orderBy === column.id ? order : 'asc'}
+                            onClick={createSortHandler(column.id)}
                         >
-                            {headCell.label}
-                            {orderBy === headCell.id ? (
+                            {column.label}
+                            {orderBy === column.id ? (
                                 <Box component="span" sx={visuallyHidden}>
                                     {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
                                 </Box>
@@ -147,7 +151,11 @@ EnhancedTableToolbar.propTypes = {
     numSelected: PropTypes.number.isRequired,
 };
 
-export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
+function padding(column) {
+    return column.disablePadding ? 'none' : 'normal';
+}
+
+export default function EnhancedTable({header, columns, rows, initialOrderBy, onEdit}) {
     const [order, setOrder] = React.useState('asc');
     const [orderBy, setOrderBy] = React.useState(initialOrderBy);
     const [selected, setSelected] = React.useState([]);
@@ -221,7 +229,25 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
         } else if (cellValue instanceof Date) {
             return cellValue.toLocaleDateString();
         } else if (typeof cellValue === 'object' && cellValue !== null) {
-            return ''
+            return (
+                <>
+                    {cellValue.edit ?
+                        <IconButton size={"small"} onClick={() => onEdit(row.id)}>
+                            <EditIcon/>
+                        </IconButton> : <></>
+                    }
+                    {cellValue.delete ?
+                        <IconButton size={"small"}>
+                            <DeleteIcon/>
+                        </IconButton> : <></>
+                    }
+                    {cellValue.doc ?
+                        <IconButton size={"small"}>
+                            <EditDocument/>
+                        </IconButton> : <></>
+                    }
+                </>
+            )
         } else {
             return cellValue;
         }
@@ -238,7 +264,7 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
                         size={dense ? 'small' : 'medium'}
                     >
                         <EnhancedTableHead
-                            headCells={columns}
+                            columns={columns}
                             numSelected={selected.length}
                             order={order}
                             orderBy={orderBy}
@@ -277,7 +303,7 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
                                                            component="th"
                                                            id={labelId}
                                                            scope="row"
-                                                           padding="none"
+                                                           padding={padding(columns[index])}
                                                 >
                                                     {column(row, head.id)}
                                                 </TableCell>
@@ -308,10 +334,10 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Paper>
-            <FormControlLabel
-                control={<Switch checked={dense} onChange={handleChangeDense}/>}
-                label="Dense padding"
-            />
+            {/*<FormControlLabel*/}
+            {/*    control={<Switch checked={dense} onChange={handleChangeDense}/>}*/}
+            {/*    label="Dense padding"*/}
+            {/*/>*/}
         </Box>
     );
 }
