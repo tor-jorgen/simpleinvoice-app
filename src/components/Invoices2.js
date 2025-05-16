@@ -832,7 +832,7 @@ function Invoices2() {
                 </Box>
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
-                        <EnhancedTable header={t('invoices.table.header')} columns={columns} rows={toInvoiceLines()}
+                        <EnhancedTable header={t('invoices.table.header.title')} columns={columns} rows={toInvoiceLines()}
                                        initialOrderBy={'householdName'} onEdit={handleEdit}/>
                     </Paper>
                 </Box>

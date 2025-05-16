@@ -166,7 +166,13 @@
       "clear": "Clear Filters"
     },
     "table": {
-      "header": "Invoices"
+      "header": {
+        "title": "Invoices",
+        "delete_tooltip": "Delete selected invoice(s)"
+      },
+      "edit_tooltip": "Edit",
+      "delete_tooltip": "Delete",
+      "doc_tooltip": "Show invoice document"
     },
     "actions": {
       "edit": "Edit",

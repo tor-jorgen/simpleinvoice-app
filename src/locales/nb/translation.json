@@ -166,7 +166,13 @@
       "clear": "Tøm filtere"
     },
     "table": {
-      "header": "Invoices"
+      "header": {
+        "title": "Fakturaer",
+        "delete_tooltip": "Slett valgt(e) faktura(er)"
+      },
+      "edit_tooltip": "Edit",
+      "delete_tooltip": "Delete",
+      "doc_tooltip": "Vis fakturadokument"
     },
     "actions": {
       "edit": "Rediger",

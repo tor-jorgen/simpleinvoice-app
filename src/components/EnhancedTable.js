@@ -1,4 +1,4 @@
-import * as React from 'react';
+import React, {useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {alpha} from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -20,6 +20,7 @@ import Tooltip from '@mui/material/Tooltip';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
+import {useTranslation} from "react-i18next";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -98,6 +99,7 @@ EnhancedTableHead.propTypes = {
 };
 
 function EnhancedTableToolbar({header, numSelected}) {
+    const {t} = useTranslation();
     return (
         <Toolbar
             sx={[
@@ -131,7 +133,7 @@ function EnhancedTableToolbar({header, numSelected}) {
                 </Typography>
             )}
             {numSelected > 0 ? (
-                <Tooltip title="Delete">
+                <Tooltip title={t('invoices.table.delete_tooltip')}>
                     <IconButton>
                         <DeleteIcon/>
                     </IconButton>
@@ -156,12 +158,14 @@ function padding(column) {
 }
 
 export default function EnhancedTable({header, columns, rows, initialOrderBy, onEdit}) {
-    const [order, setOrder] = React.useState('asc');
-    const [orderBy, setOrderBy] = React.useState(initialOrderBy);
-    const [selected, setSelected] = React.useState([]);
-    const [page, setPage] = React.useState(0);
-    const [dense, setDense] = React.useState(false);
-    const [rowsPerPage, setRowsPerPage] = React.useState(5);
+    const {t} = useTranslation();
+    const [order, setOrder] = useState('asc');
+    const [orderBy, setOrderBy] = useState(initialOrderBy);
+    const [selected, setSelected] = useState([]);
+    const [page, setPage] = useState(0);
+    const [dense, setDense] = useState(false);
+    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const clickHandled = useRef(false)
 
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === 'asc';
@@ -179,6 +183,11 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, on
     };
 
     const handleClick = (event, id) => {
+        if (clickHandled.current) {
+            clickHandled.current = false;
+            return
+        }
+
         const selectedIndex = selected.indexOf(id);
         let newSelected = [];
 
@@ -232,19 +241,29 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, on
             return (
                 <>
                     {cellValue.edit ?
-                        <IconButton size={"small"} onClick={() => onEdit(row.id)}>
-                            <EditIcon/>
-                        </IconButton> : <></>
+                        <Tooltip title={t('invoices.table.edit_tooltip')}>
+                            <IconButton size={"small"} onClick={() => {
+                                clickHandled.current = true
+                                onEdit(row.id)
+                                // clickHandled.current = false
+                            }}>
+                                <EditIcon/>
+                            </IconButton>
+                        </Tooltip> : <></>
                     }
                     {cellValue.delete ?
-                        <IconButton size={"small"}>
-                            <DeleteIcon/>
-                        </IconButton> : <></>
+                        <Tooltip title={t('invoices.table.delete_tooltip')}>
+                            <IconButton size={"small"}>
+                                <DeleteIcon/>
+                            </IconButton>
+                        </Tooltip> : <></>
                     }
                     {cellValue.doc ?
-                        <IconButton size={"small"}>
-                            <EditDocument/>
-                        </IconButton> : <></>
+                        <Tooltip title={t('invoices.table.doc_tooltip')}>
+                            <IconButton size={"small"}>
+                                <EditDocument/>
+                            </IconButton>
+                        </Tooltip> : <></>
                     }
                 </>
             )
