@@ -118,7 +118,7 @@ const initialFormState = {
 };
 
 const initialProductLine = {
-    productId: '',
+    product: '',
     quantity: 1,
 };
 
@@ -334,7 +334,7 @@ function Invoices2() {
     };
 
     const handleProductChange = (idx, val) => {
-        handleProductLineChange(idx, 'productId', val);
+        handleProductLineChange(idx, 'product', val);
     };
 
     const removeProductLine = (index) => {
@@ -359,19 +359,19 @@ function Invoices2() {
             const lines = inv.lines.map(l => `${l.product.name} x ${l.quantity}`)
             const tags = inv.tags ? inv.tags.map(t => t.name) : []
             return {
-                'id': inv.id,
-                'invoiceNumber': inv.invoice_number,
-                'householdName': household.name,
-                'status': t(`invoice.status.${inv.status}`),
-                'generatedDate': inv.generatedTime,
-                'dueDate': inv.dueDate,
-                'lines': lines,
-                'totalPrice': inv.totalPrice,
-                'tags': tags,
-                'actions': {
-                    'edit': true,
-                    'delete': true,
-                    'doc': true
+                id: inv.id,
+                invoiceNumber: inv.invoice_number,
+                householdName: household.name,
+                status: t(`invoice.status.${inv.status}`),
+                generatedDate: inv.generatedTime,
+                dueDate: inv.dueDate,
+                lines: lines,
+                totalPrice: inv.totalPrice,
+                tags: tags,
+                actions: {
+                    edit: true,
+                    delete: true,
+                    doc: true
                 }
             }
         })
@@ -386,20 +386,7 @@ function Invoices2() {
     };
 
     const handleEdit = (invoiceId) => {
-        // Transform the invoice data for editing
-        // const editData = {
-        //     ...invoice,
-        //     status: invoice.status || defaultStatus,
-        //     generatedTime: new Date(invoice.generatedTime),
-        //     dueDate: new Date(invoice.dueDate),
-        //     lines: invoice.lines.map(product => ({
-        //         id: product.id, // Preserve the server-generated line ID
-        //         productId: product.productId,
-        //         quantity: product.quantity
-        //     }))
-        // };
         const invoice = invoices.find(i => i.id === invoiceId);
-
         setFormData(invoice);
         setEditingId(invoice.id);
         setShouldFocusHousehold(true);
@@ -437,9 +424,9 @@ function Invoices2() {
         if (!formData.status) newErrors.status = required;
         if (!formData.dueDate) newErrors.dueDate = required;
         if (!formData.lines || formData.lines.length === 0) newErrors.lines = required;
-        formData.lines?.forEach((product, idx) => {
-            if (!product.productId) newErrors[`product-${idx}-productId`] = required;
-            if (!product.quantity) newErrors[`product-${idx}-quantity`] = required;
+        formData.lines?.forEach((line, idx) => {
+            if (!line.product) newErrors[`product-${idx}-productId`] = required;
+            if (!line.quantity) newErrors[`product-${idx}-quantity`] = required;
         });
         setValidationErrors(newErrors);
         return Object.keys(newErrors).length === 0;
