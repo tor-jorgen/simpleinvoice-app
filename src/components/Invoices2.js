@@ -33,77 +33,71 @@ import EnhancedTable from "./EnhancedTable";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
-const headCells = [
+const columns = [
     {
         id: 'invoiceNumber',
         numeric: true,
-        disablePadding: true,
+        disablePadding: false,
         label: '#',
+        align: 'left',
     },
     {
         id: 'householdName',
         numeric: false,
         disablePadding: false,
         label: 'Household',
+        align: 'left',
     },
     {
         id: 'status',
         numeric: false,
         disablePadding: false,
         label: 'Status',
+        align: 'left',
     },
     {
         id: 'generatedDate',
         numeric: false,
         disablePadding: false,
         label: 'Generated',
+        align: 'left',
     },
     {
         id: 'dueDate',
         numeric: false,
         disablePadding: false,
         label: 'dueDate',
+        align: 'left',
     },
     {
         id: 'products',
         numeric: false,
         disablePadding: false,
         label: 'products',
+        align: 'left',
     },
     {
         id: 'totalPrice',
         numeric: false,
         disablePadding: false,
         label: 'totalPrice',
+        align: 'right',
     },
     {
         id: 'tags',
         numeric: false,
         disablePadding: false,
         label: 'tags',
+        align: 'left',
     },
     {
         id: 'actions',
         numeric: false,
         disablePadding: false,
         label: 'Actions',
+        align: 'left',
     },
 ];
-
-function toInvoiceTableRow(id, invoiceNumber, householdName, status, generatedDate, dueDate, products, totalPrice, tags, actions) {
-    return {
-        id,
-        invoiceNumber,
-        householdName,
-        status,
-        generatedDate,
-        dueDate,
-        products,
-        totalPrice,
-        tags,
-        actions,
-    };
-}
 
 const getInitialDueDate = (generatedTime) => {
     const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30; // TODO: Get from settings
@@ -364,14 +358,24 @@ function Invoices2() {
             const household = households.find(h => h.id === inv.householdId);
             const products = inv.lines.map(i => `${i.product.name} x ${i.product.quantity}`)
             const tags = inv.tags ? inv.tags.map(t => t.name) : []
-            return toInvoiceTableRow(inv.id, inv.invoice_number, household.name, inv.status, inv.generatedTime, inv.dueDate, products, inv.totalPrice, tags, {
-                'edit': true,
-                'delete': true,
-                'doc': true
-            })
+            return {
+                'id': inv.id,
+                'invoiceNumber': inv.invoice_number,
+                'householdName': household.name,
+                'status': t(`invoice.status.${inv.status}`),
+                'generatedDate': inv.generatedTime,
+                'dueDate': inv.dueDate,
+                'products': products,
+                'totalPrice': inv.totalPrice,
+                'tags': tags,
+                'actions': {
+                    'edit': true,
+                    'delete': true,
+                    'doc': true
+                }
+            }
         })
     }
-
 
     const openDeleteDialog = (id) => {
         setDeleteDialog({open: true, id});
@@ -818,7 +822,8 @@ function Invoices2() {
                 </Box>
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
-                        <EnhancedTable headCells={headCells} rows={toInvoiceLines()} initialOrderBy={'householdName'}/>
+                        <EnhancedTable header={t('invoices.table.header')} columns={columns} rows={toInvoiceLines()}
+                                       initialOrderBy={'householdName'}/>
                     </Paper>
                 </Box>
             </Container>

@@ -160,6 +160,9 @@
       "all": "Alle",
       "clear": "Tøm filtere"
     },
+    "table": {
+      "header": "Invoices"
+    },
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
@@ -261,6 +264,8 @@
   },
   "invoice": {
     "status": {
+      "CREATED": "Opprettet",
+      "DELIVERED": "Levert",
       "unpaid": "Opprettet",
       "delivered": "Levert",
       "paid": "Betalt",

@@ -61,7 +61,7 @@ function EnhancedTableHead({headCells, onSelectAllClick, order, orderBy, numSele
                 {headCells.map((headCell) => (
                     <TableCell
                         key={headCell.id}
-                        align={headCell.numeric ? 'right' : 'left'}
+                        align={headCell.align}
                         padding={headCell.disablePadding ? 'none' : 'normal'}
                         sortDirection={orderBy === headCell.id ? order : false}
                     >
@@ -93,8 +93,7 @@ EnhancedTableHead.propTypes = {
     rowCount: PropTypes.number.isRequired,
 };
 
-function EnhancedTableToolbar(props) {
-    const {numSelected} = props;
+function EnhancedTableToolbar({header, numSelected}) {
     return (
         <Toolbar
             sx={[
@@ -124,7 +123,7 @@ function EnhancedTableToolbar(props) {
                     id="tableTitle"
                     component="div"
                 >
-                    Nutrition
+                    {header}
                 </Typography>
             )}
             {numSelected > 0 ? (
@@ -148,7 +147,7 @@ EnhancedTableToolbar.propTypes = {
     numSelected: PropTypes.number.isRequired,
 };
 
-export default function EnhancedTable({headCells, rows, initialOrderBy}) {
+export default function EnhancedTable({header, columns, rows, initialOrderBy}) {
     const [order, setOrder] = React.useState('asc');
     const [orderBy, setOrderBy] = React.useState(initialOrderBy);
     const [selected, setSelected] = React.useState([]);
@@ -215,10 +214,23 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
         [rows, order, orderBy, page, rowsPerPage],
     );
 
+    const column = (row, name) => {
+        const cellValue = row[name];
+        if (Array.isArray(cellValue)) {
+            return cellValue.join(', ');
+        } else if (cellValue instanceof Date) {
+            return cellValue.toLocaleDateString();
+        } else if (typeof cellValue === 'object' && cellValue !== null) {
+            return ''
+        } else {
+            return cellValue;
+        }
+    }
+
     return (
         <Box sx={{width: '100%'}}>
             <Paper sx={{width: '100%', mb: 2}}>
-                <EnhancedTableToolbar numSelected={selected.length}/>
+                <EnhancedTableToolbar header={header} numSelected={selected.length}/>
                 <TableContainer>
                     <Table
                         sx={{minWidth: 750}}
@@ -226,7 +238,7 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                         size={dense ? 'small' : 'medium'}
                     >
                         <EnhancedTableHead
-                            headCells={headCells}
+                            headCells={columns}
                             numSelected={selected.length}
                             order={order}
                             orderBy={orderBy}
@@ -259,15 +271,18 @@ export default function EnhancedTable({headCells, rows, initialOrderBy}) {
                                                 }}
                                             />
                                         </TableCell>
-                                        <TableCell align="right"
-                                            component="th"
-                                            id={labelId}
-                                            scope="row"
-                                            padding="none"
-                                        >
-                                            {row.invoiceNumber}
-                                        </TableCell>
-                                        <TableCell align="left">{row.householdName}</TableCell>
+                                        {columns.map((head, index) => {
+                                            return (
+                                                <TableCell align={head.align}
+                                                           component="th"
+                                                           id={labelId}
+                                                           scope="row"
+                                                           padding="none"
+                                                >
+                                                    {column(row, head.id)}
+                                                </TableCell>
+                                            )
+                                        })}
                                     </TableRow>
                                 );
                             })}

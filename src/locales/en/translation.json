@@ -160,6 +160,9 @@
       "all": "All",
       "clear": "Clear Filters"
     },
+    "table": {
+      "header": "Invoices"
+    },
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
@@ -264,6 +267,8 @@
   },
   "invoice": {
     "status": {
+      "CREATED": "Created",
+      "DELIVERED": "Delivered",
       "unpaid": "Created",
       "delivered": "Delivered",
       "paid": "Paid",
