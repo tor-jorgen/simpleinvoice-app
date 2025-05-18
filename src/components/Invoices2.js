@@ -853,12 +853,12 @@ function Invoices2() {
                                        const invoice = invoices.find(i => i.id === invoiceId);
                                        return invoice.status === INVOICE_STATUS_CREATED;
                                    }}
-                                   onDelete={handleEdit} // TODO: Fix
+                                   onDelete={handleEdit}
                                    canShowDoc={(invoiceId) => {
                                        const invoice = invoices.find(i => i.id === invoiceId);
                                        return invoice.status !== INVOICE_STATUS_CREATED;
                                    }}
-                                   onShowDoc={handleEdit}/> // TODO: Fix
+                                   onShowDoc={handleEdit}/>
                 </Box>
             </Container>
 
