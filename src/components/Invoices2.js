@@ -573,7 +573,6 @@ function Invoices2() {
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Container maxWidth='lg'>
-                {/*<Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>*/}
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
                         <Typography variant="h4" gutterBottom>{t('invoices.title', 'Register Invoices')}</Typography>
@@ -584,7 +583,8 @@ function Invoices2() {
                         )}
                     </Paper>
                 </Box>
-                <Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>
+
+                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
@@ -822,7 +822,6 @@ function Invoices2() {
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    sx={{ml: 2}}
                                     onClick={() => {
                                         resetForm();
                                         setEditingId(null);
@@ -840,6 +839,7 @@ function Invoices2() {
                         </form>
                     </Paper>
                 </Box>
+
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                     <Paper>
                         <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
