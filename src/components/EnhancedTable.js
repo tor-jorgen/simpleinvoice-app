@@ -43,13 +43,14 @@ function descendingComparator(a, b, orderBy) {
 }
 
 function getComparator(order, orderBy) {
-    return order === 'desc'
+    return order === Order.DESCENDING
         ? (a, b) => descendingComparator(a, b, orderBy)
         : (a, b) => -descendingComparator(a, b, orderBy);
 }
 
 
 function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelected, rowCount, onRequestSort}) {
+    const {t} = useTranslation();
     const createSortHandler = (property) => (event) => {
         onRequestSort(event, property);
     };
@@ -77,13 +78,13 @@ function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelect
                     >
                         <TableSortLabel
                             active={orderBy === column.id}
-                            direction={orderBy === column.id ? order : 'asc'}
+                            direction={orderBy === column.id ? order : Order.ASCENDING}
                             onClick={createSortHandler(column.id)}
                         >
-                            {column.label}
+                            {t(column.label)}
                             {orderBy === column.id ? (
                                 <Box component="span" sx={visuallyHidden}>
-                                    {order === 'desc' ? 'sorted descending' : 'sorted ascending'}
+                                    {order === Order.DESCENDING ? 'sorted descending' : 'sorted ascending'}
                                 </Box>
                             ) : null}
                         </TableSortLabel>
@@ -98,7 +99,7 @@ EnhancedTableHead.propTypes = {
     numSelected: PropTypes.number.isRequired,
     onRequestSort: PropTypes.func.isRequired,
     onSelectAllClick: PropTypes.func.isRequired,
-    order: PropTypes.oneOf(['asc', 'desc']).isRequired,
+    order: PropTypes.oneOf([Order.ASCENDING, Order.DESCENDING]).isRequired,
     orderBy: PropTypes.string.isRequired,
     rowCount: PropTypes.number.isRequired,
 };
@@ -173,8 +174,8 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, in
     const clickHandled = useRef(false)
 
     const handleRequestSort = (event, property) => {
-        const isAsc = orderBy === property && order === 'asc';
-        setOrder(isAsc ? 'desc' : 'asc');
+        const isAsc = orderBy === property && order === Order.ASCENDING;
+        setOrder(isAsc ? Order.DESCENDING : Order.ASCENDING);
         setOrderBy(property);
     };
 

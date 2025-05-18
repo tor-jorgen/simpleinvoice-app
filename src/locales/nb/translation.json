@@ -174,8 +174,17 @@
         "title": "Fakturaer",
         "delete_tooltip": "Slett valgt(e) faktura(er)"
       },
-      "edit_tooltip": "Edit",
-      "delete_tooltip": "Delete",
+      "invoice_number": "#",
+      "household": "Husholdning",
+      "status": "Status",
+      "generated_time": "Opprettet",
+      "due_date": "Forfallsdato",
+      "products": "Produkter",
+      "total_price": "Totalt",
+      "tags": "Merkelapper",
+      "actions": "Handlinger",
+      "edit_tooltip": "Rediger",
+      "delete_tooltip": "Slett",
       "doc_tooltip": "Vis fakturadokument"
     },
     "actions": {

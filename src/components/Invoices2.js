@@ -39,63 +39,63 @@ const columns = [
         id: 'invoiceNumber',
         numeric: true,
         disablePadding: false,
-        label: '#',
+        label: 'invoices.table.invoice_number',
         align: Align.RIGHT,
     },
     {
         id: 'householdName',
         numeric: false,
         disablePadding: false,
-        label: 'Household',
+        label: 'invoices.table.household',
         align: Align.LEFT,
     },
     {
         id: 'status',
         numeric: false,
         disablePadding: false,
-        label: 'Status',
+        label: 'invoices.table.status',
         align: Align.LEFT,
     },
     {
         id: 'generatedDate',
         numeric: false,
         disablePadding: false,
-        label: 'Generated',
+        label: 'invoices.table.generated_time',
         align: Align.LEFT,
     },
     {
         id: 'dueDate',
         numeric: false,
         disablePadding: false,
-        label: 'dueDate',
+        label: 'invoices.table.due_date',
         align: Align.LEFT,
     },
     {
         id: 'lines',
         numeric: false,
         disablePadding: false,
-        label: 'products',
+        label: 'invoices.table.products',
         align: Align.LEFT,
     },
     {
         id: 'totalPrice',
         numeric: false,
         disablePadding: false,
-        label: 'totalPrice',
+        label: 'invoices.table.total_price',
         align: Align.RIGHT,
     },
     {
         id: 'tags',
         numeric: false,
         disablePadding: false,
-        label: 'tags',
+        label: 'invoices.table.tags',
         align: Align.LEFT,
     },
     {
         id: 'actions',
         numeric: false,
         disablePadding: false,
-        label: 'Actions',
+        label: 'invoices.table.actions',
         align: Align.LEFT,
     },
 ];
@@ -841,11 +841,10 @@ function Invoices2() {
                 </Box>
 
                 <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
-                    <Paper>
-                        <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
-                                       rows={toInvoiceLines()}
-                                       initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING} onEdit={handleEdit}/>
-                    </Paper>
+                    <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
+                                   rows={toInvoiceLines()}
+                                   initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING}
+                                   onEdit={handleEdit}/>
                 </Box>
             </Container>
 
