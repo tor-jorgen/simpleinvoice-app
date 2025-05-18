@@ -163,7 +163,19 @@ function padding(column) {
     return column.disablePadding ? 'none' : 'normal';
 }
 
-export default function EnhancedTable({header, columns, rows, initialOrderBy, initialOrder, onEdit}) {
+export default function EnhancedTable({
+                                          header,
+                                          columns,
+                                          rows,
+                                          initialOrderBy,
+                                          initialOrder,
+                                          canEdit,
+                                          onEdit,
+                                          canDelete,
+                                          onDelete,
+                                          canShowDoc,
+                                          onShowDoc
+                                      }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
     const [orderBy, setOrderBy] = useState(initialOrderBy);
@@ -252,21 +264,21 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, in
                                 clickHandled.current = true
                                 onEdit(row.id)
                                 // clickHandled.current = false
-                            }}>
+                            }} disabled={!canEdit(row.id)}>
                                 <EditIcon/>
                             </IconButton>
                         </Tooltip> : <></>
                     }
                     {cellValue.delete ?
                         <Tooltip title={t('invoices.table.delete_tooltip')}>
-                            <IconButton size={"small"}>
+                            <IconButton size={"small"} disabled={!canDelete(row.id)}>
                                 <DeleteIcon/>
                             </IconButton>
                         </Tooltip> : <></>
                     }
                     {cellValue.doc ?
                         <Tooltip title={t('invoices.table.doc_tooltip')}>
-                            <IconButton size={"small"}>
+                            <IconButton size={"small"} disabled={!canShowDoc(row.id)}>
                                 <EditDocument/>
                             </IconButton>
                         </Tooltip> : <></>

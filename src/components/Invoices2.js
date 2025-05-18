@@ -844,7 +844,21 @@ function Invoices2() {
                     <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
                                    rows={toInvoiceLines()}
                                    initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING}
-                                   onEdit={handleEdit}/>
+                                   canEdit={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                   }}
+                                   onEdit={handleEdit}
+                                   canDelete={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                   }}
+                                   onDelete={handleEdit} // TODO: Fix
+                                   canShowDoc={(invoiceId) => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       return invoice.status !== INVOICE_STATUS_CREATED;
+                                   }}
+                                   onShowDoc={handleEdit}/> // TODO: Fix
                 </Box>
             </Container>
 
