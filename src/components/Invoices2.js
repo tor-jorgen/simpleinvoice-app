@@ -29,7 +29,7 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
-import EnhancedTable, {Align} from "./EnhancedTable";
+import EnhancedTable, {Align, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 
 const defaultStatus = INVOICE_STATUS_CREATED
@@ -844,7 +844,7 @@ function Invoices2() {
                     <Paper>
                         <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
                                        rows={toInvoiceLines()}
-                                       initialOrderBy={'invoiceNumber'} onEdit={handleEdit}/>
+                                       initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING} onEdit={handleEdit}/>
                     </Paper>
                 </Box>
             </Container>

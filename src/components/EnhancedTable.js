@@ -27,6 +27,11 @@ export const Align = Object.freeze({
     RIGHT: 'right'
 });
 
+export const Order = Object.freeze({
+    ASCENDING: 'asc',
+    DESCENDING: 'desc'
+});
+
 function descendingComparator(a, b, orderBy) {
     if (b[orderBy] < a[orderBy]) {
         return -1;
@@ -157,9 +162,9 @@ function padding(column) {
     return column.disablePadding ? 'none' : 'normal';
 }
 
-export default function EnhancedTable({header, columns, rows, initialOrderBy, onEdit}) {
+export default function EnhancedTable({header, columns, rows, initialOrderBy, initialOrder, onEdit}) {
     const {t} = useTranslation();
-    const [order, setOrder] = useState('asc');
+    const [order, setOrder] = useState(initialOrder);
     const [orderBy, setOrderBy] = useState(initialOrderBy);
     const [selected, setSelected] = useState([]);
     const [page, setPage] = useState(0);
