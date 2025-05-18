@@ -588,7 +588,7 @@ function Invoices2() {
                     <Paper>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <TextField
                                         name="invoice_number"
                                         label={t('invoices.form.invoice_no')}
@@ -600,7 +600,7 @@ function Invoices2() {
                                         InputLabelProps={{required: false}}
                                     />
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <FormControl fullWidth margin="normal" sx={{minWidth: 300}}
                                                  error={!!validationErrors.household}
                                                  disabled={loadError}>
@@ -625,7 +625,7 @@ function Invoices2() {
                                         />
                                     </FormControl>
                                 </Grid>
-                                <Grid item xs={12} md={6}>
+                                <Grid>
                                     <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
                                                  error={!!validationErrors.status} disabled={loadError}>
                                         <InputLabel required>{t('invoices.form.status')}</InputLabel>

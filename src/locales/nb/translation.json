@@ -17,10 +17,13 @@
     "register_products": "Registrer produkter",
     "register_invoices": "Registrer fakturaer",
     "settings": "Innstillinger",
-    "generate_invoice": "Generer faktura",
+    "generate_invoices": "Generer fakturaer",
     "user_settings": "Brukerinnstillinger",
     "users": "Brukere",
-    "maintenance": "Vedlikehold"
+    "maintenance": "Vedlikehold",
+    "register_tags": "Registrer merkelapper",
+    "register_users": "Registrer brukere",
+    "collapse_menu": "Slå sammen meny"
   },
   "open_invoices": {
     "title": "Åpne fakturaer",
@@ -150,6 +153,7 @@
       "edit": "Oppdater faktura",
       "update": "Update Invoice",
       "quantity": "Quantity",
+      "tags": "Merkelapper",
       "total_price": "Sum",
       "clear": "Tøm faktura",
       "products": {

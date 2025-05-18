@@ -307,7 +307,7 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, on
                                         selected={isItemSelected}
                                         sx={{cursor: 'pointer'}}
                                     >
-                                        <TableCell padding="checkbox">
+                                        <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
                                             <Checkbox
                                                 color="primary"
                                                 checked={isItemSelected}
@@ -319,6 +319,7 @@ export default function EnhancedTable({header, columns, rows, initialOrderBy, on
                                         {columns.map((head, index) => {
                                             return (
                                                 <TableCell align={head.align}
+                                                           key={`${row.id}-${head.id}`}
                                                            component="th"
                                                            id={labelId}
                                                            scope="row"

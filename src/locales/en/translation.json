@@ -17,10 +17,13 @@
     "register_products": "Register Products",
     "register_invoices": "Register Invoices",
     "settings": "Settings",
-    "generate_invoice": "Generate Invoice",
+    "generate_invoices": "Generate Invoices",
     "user_settings": "User Settings",
     "users": "Users",
-    "maintenance": "Maintenance"
+    "maintenance": "Maintenance",
+    "register_tags": "Register Tags",
+    "register_users": "Register Users",
+    "collapse_menu": "Collapse Menu"
   },
   "open_invoices": {
     "title": "Open Invoices",
@@ -150,6 +153,7 @@
       "edit": "Update Invoice",
       "update": "Update Invoice",
       "quantity": "Quantity",
+      "tags": "Tags",
       "total_price": "Total Price",
       "clear": "Clear Invoice",
       "products": {
