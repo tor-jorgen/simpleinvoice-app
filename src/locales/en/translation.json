@@ -195,7 +195,8 @@
       "title": "Invoice document"
     },
     "error": {
-      "save": "Failed to save invoice. Please try again."
+      "save": "Failed to save invoice. Please try again.",
+      "document": "Failed to fetch invoice document!"
     }
   },
   "settings": {
