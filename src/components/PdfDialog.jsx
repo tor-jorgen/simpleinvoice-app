@@ -5,8 +5,8 @@ import {API_BASE_URL} from "./Const";
 
 const fetchPdfDocument = async (id, onError) => {
     if (!id) {
-        onError('')
-        return;
+        onError();
+        return; // TODO: Is this needed?
     }
 
     try {
@@ -17,9 +17,11 @@ const fetchPdfDocument = async (id, onError) => {
             }
         });
 
-        // if (!response.ok) {
-        //     setErrorDialog({open: true, message: "Failed to fetch document"});
-        // }
+        if (!response.ok) {
+            console.error('Failed to fetch document for invoice with id: ', id)
+            onError();
+            return; // TODO: Is this needed?
+        }
 
         const blob = await response.blob();
         return URL.createObjectURL(blob);
@@ -47,7 +49,7 @@ const PdfDialog = ({titleKey, pdfDocumentUrl, onClose}) => {
                         },
                     }}>
                 <DialogTitle>{t(titleKey)}</DialogTitle>
-                <DialogContent sx={{ height: '80vh', p: 0 }}>
+                <DialogContent sx={{height: '80vh', p: 0}}>
                     <iframe
                         src={pdfDocumentUrl}
                         width="100%"

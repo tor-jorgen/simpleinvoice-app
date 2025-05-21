@@ -242,7 +242,7 @@ function Invoices2() {
 
     // Dialogs
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
-    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [pdfDocumentUrl, setPdfDocumentUrl] = useState(null);
 
     const [editingId, setEditingId] = useState(null);
@@ -547,7 +547,7 @@ function Invoices2() {
                 console.error('Error saving invoice:', response);
                 setErrorDialog({
                     open: true,
-                    message: t('invoices.error.save')
+                    messageKey: 'invoices.error.save'
                 });
                 return;
             }
@@ -567,7 +567,7 @@ function Invoices2() {
             console.error('Error saving invoice:', error);
             setErrorDialog({
                 open: true,
-                message: t('invoices.error.save')
+                messageKey: 'invoices.error.save'
             });
         }
     };
@@ -868,7 +868,9 @@ function Invoices2() {
                                        return getInvoice(invoiceId).status !== INVOICE_STATUS_CREATED;
                                    }}
                                    onShowDoc={(invoiceId) => {
-                                       fetchPdfDocument(getInvoice(invoiceId).id).then(url => setPdfDocumentUrl(url))
+                                       fetchPdfDocument(getInvoice(invoiceId).id, () => {
+                                           setErrorDialog({open: false, messageKey: 'invoices.error.document'})
+                                       }).then(url => setPdfDocumentUrl(url))
                                    }}/>
                 </Box>
             </Container>
@@ -876,14 +878,14 @@ function Invoices2() {
             <PdfDialog titleKey={'invoices.document_dialog.title'} pdfDocumentUrl={pdfDocumentUrl}
                        onClose={() => setPdfDocumentUrl(null)}/>
 
-            <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
+            <Dialog open={errorDialog.open}>
                 <DialogTitle>{t('common.error.title')}</DialogTitle>
                 <DialogContent>
-                    <Typography>{errorDialog.message}</Typography>
+                    <Typography>{errorDialog.messageKey ? t(errorDialog.messageKey) : ''}</Typography>
                 </DialogContent>
                 <DialogActions>
                     <Button
-                        onClick={() => setErrorDialog({open: false, message: ''})}>{t('buttons.close')}</Button>
+                        onClick={() => setErrorDialog({open: false, messageKeyy: null})}>{t('buttons.close')}</Button>
                 </DialogActions>
             </Dialog>
         </LocalizationProvider>

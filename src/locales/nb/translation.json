@@ -195,7 +195,8 @@
       "title": "Invoice document"
     },
     "error": {
-      "save": "Lagring av faktura feilet. Vennligst prøv igjen."
+      "save": "Lagring av faktura feilet. Vennligst prøv igjen.",
+      "document": "Kunne ikke hente fakturadokument!"
     }
   },
   "settings": {
