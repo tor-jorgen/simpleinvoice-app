@@ -21,6 +21,8 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
+import {Button, FormControl, InputLabel, MenuItem, Select, TextField} from "@mui/material";
+import {getAllStatusMenuItems} from "./Status";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -174,7 +176,8 @@ export default function EnhancedTable({
                                           canDelete,
                                           onDelete,
                                           canShowDoc,
-                                          onShowDoc
+                                          onShowDoc,
+                                          loadError
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -183,6 +186,7 @@ export default function EnhancedTable({
     const [page, setPage] = useState(0);
     const [dense, setDense] = useState(false);
     const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
 
     const handleRequestSort = (event, property) => {
@@ -292,8 +296,68 @@ export default function EnhancedTable({
         }
     }
 
+    // TODO: Use Grid?
     return (
         <Box sx={{width: '100%'}}>
+            <Box sx={{
+                mb: 2,
+                display: 'flex',
+                gap: 2,
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                opacity: loadError ? 0.5 : 1,
+                pointerEvents: loadError ? 'none' : 'auto'
+            }}>
+                <TextField
+                    label={t('filter.field')}
+                    variant="outlined"
+                    size="small"
+                    value={filterText}
+                    onChange={e => setFilterText(e.target.value)}
+                    sx={{minWidth: 380, maxWidth: 500}}
+                    disabled={loadError}
+                />
+                {/*<FormControl size="small" sx={{minWidth: 120}} disabled={loadError}>*/}
+                {/*    <InputLabel>{t('invoices.filter.status')}</InputLabel>*/}
+                {/*    <Select*/}
+                {/*        value={filterStatus}*/}
+                {/*        label={t('invoices.filter.status')}*/}
+                {/*        onChange={e => setFilterStatus(e.target.value)}*/}
+                {/*    >*/}
+                {/*        <MenuItem value="">{t('invoices.filter.all')}</MenuItem>*/}
+                {/*        {getAllStatusMenuItems().map((item) =>*/}
+                {/*            <MenuItem value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>*/}
+                {/*        )}*/}
+                {/*    </Select>*/}
+                {/*</FormControl>*/}
+                {/*<FormControl size="small" sx={{minWidth: 120}} disabled={loadError}>*/}
+                {/*    <InputLabel>{t('invoices.filter.year')}</InputLabel>*/}
+                {/*    <Select*/}
+                {/*        value={filterYear}*/}
+                {/*        label={t('invoices.filter.year')}*/}
+                {/*        onChange={e => setFilterYear(e.target.value)}*/}
+                {/*    >*/}
+                {/*        <MenuItem value="">{t('invoices.filter.all')}</MenuItem>*/}
+                {/*        {allYears.map(year => (*/}
+                {/*            <MenuItem key={year} value={year.toString()}>{year}</MenuItem>*/}
+                {/*        ))}*/}
+                {/*    </Select>*/}
+                {/*</FormControl>*/}
+                <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => {
+                        setFilterText('');
+                        // setFilterStatus('');
+                        // setFilterYear('');
+                    }}
+                    sx={{ml: 1}}
+                    disabled={loadError}
+                >
+                    {t('filter.clear')}
+                </Button>
+            </Box>
+
             <Paper sx={{width: '100%', mb: 2}}>
                 <EnhancedTableToolbar header={header} numSelected={selected.length}/>
                 <TableContainer>
@@ -374,10 +438,6 @@ export default function EnhancedTable({
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Paper>
-            {/*<FormControlLabel*/}
-            {/*    control={<Switch checked={dense} onChange={handleChangeDense}/>}*/}
-            {/*    label="Dense padding"*/}
-            {/*/>*/}
         </Box>
     );
 }

@@ -308,5 +308,9 @@
     "close": "Lukk",
     "yes": "Ja",
     "no": "Nei"
+  },
+  "filter": {
+    "field": "Søk på hvilken som helst tekst",
+    "clear": "Tøm filter"
   }
 }

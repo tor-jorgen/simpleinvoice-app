@@ -579,7 +579,7 @@ function Invoices2() {
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Container maxWidth='lg'>
-                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+                <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                     <Paper>
                         <Typography variant="h4" gutterBottom>{t('invoices.title', 'Register Invoices')}</Typography>
                         {loadError && (
@@ -590,7 +590,7 @@ function Invoices2() {
                     </Paper>
                 </Box>
 
-                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+                <Box sx={{mx: 'auto', mb: 2}}>
                     <Paper>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
@@ -846,7 +846,7 @@ function Invoices2() {
                     </Paper>
                 </Box>
 
-                <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+                <Box sx={{mx: 'auto', mt: 2}}>
                     <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
                                    rows={toInvoiceLines()}
                                    initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING}

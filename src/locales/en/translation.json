@@ -312,5 +312,9 @@
     "yes": "Yes",
     "no": "No",
     "clear": "Clear"
+  },
+  "filter": {
+    "field": "Filter by any text",
+    "clear": "Clear Filter"
   }
 }
