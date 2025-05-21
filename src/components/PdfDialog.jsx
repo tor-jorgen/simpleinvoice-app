@@ -6,7 +6,7 @@ import {API_BASE_URL} from "./Const";
 const fetchPdfDocument = async (id, onError) => {
     if (!id) {
         onError();
-        return; // TODO: Is this needed?
+        return;
     }
 
     try {
@@ -20,7 +20,7 @@ const fetchPdfDocument = async (id, onError) => {
         if (!response.ok) {
             console.error('Failed to fetch document for invoice with id: ', id)
             onError();
-            return; // TODO: Is this needed?
+            return;
         }
 
         const blob = await response.blob();
