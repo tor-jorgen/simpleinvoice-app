@@ -10,7 +10,7 @@ const fetchPdfDocument = async (id, onError) => {
     }
 
     try {
-        const response = await fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices/${id}/document`, {
+        const response = await fetch(`${API_BASE_URL}/invoices/${id}/document`, {
             method: 'GET',
             headers: {
                 'Accept': 'application/pdf'
@@ -18,7 +18,7 @@ const fetchPdfDocument = async (id, onError) => {
         });
 
         if (!response.ok) {
-            console.error('Failed to fetch document for invoice with id: ', id)
+            console.error('Failed to fetch document for invoice with id: ', id, ', response: ', response)
             onError();
             return;
         }
@@ -26,8 +26,8 @@ const fetchPdfDocument = async (id, onError) => {
         const blob = await response.blob();
         return URL.createObjectURL(blob);
     } catch (error) {
-        // setErrorDialog({open: true, message: "Failed to fetch document"});
-        console.error('Error fetching invoice document:', error);
+        console.error('Failed to fetch document for invoice with id: ', id, ', error: ', error)
+        onError();
         return null;
     }
 };
