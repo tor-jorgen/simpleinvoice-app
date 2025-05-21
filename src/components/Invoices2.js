@@ -869,7 +869,7 @@ function Invoices2() {
                                    }}
                                    onShowDoc={(invoiceId) => {
                                        fetchPdfDocument(getInvoice(invoiceId).id, () => {
-                                           setErrorDialog({open: false, messageKey: 'invoices.error.document'})
+                                           setErrorDialog({open: true, messageKey: 'invoices.error.document'})
                                        }).then(url => setPdfDocumentUrl(url))
                                    }}/>
                 </Box>
