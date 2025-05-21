@@ -191,6 +191,9 @@
       "edit": "Rediger",
       "delete": "Slett"
     },
+    "document_dialog": {
+      "title": "Invoice document"
+    },
     "error": {
       "save": "Lagring av faktura feilet. Vennligst prøv igjen."
     }

@@ -191,6 +191,9 @@
       "edit": "Edit",
       "delete": "Delete"
     },
+    "document_dialog": {
+      "title": "Invoice document"
+    },
     "error": {
       "save": "Failed to save invoice. Please try again."
     }

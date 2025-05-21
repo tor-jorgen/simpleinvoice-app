@@ -31,6 +31,7 @@ import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
 import EnhancedTable, {Align, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
+import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -242,6 +243,7 @@ function Invoices2() {
     // Dialogs
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [pdfDocumentUrl, setPdfDocumentUrl] = useState(null);
 
     const [editingId, setEditingId] = useState(null);
     const [loadError, setLoadError] = useState(false);
@@ -408,12 +410,12 @@ function Invoices2() {
         setDeleteDialog({open: false, id: null});
     };
 
-    const handleEdit = (invoiceId) => {
-        const invoice = invoices.find(i => i.id === invoiceId);
-        setFormData(invoice);
-        setEditingId(invoice.id);
-        setShouldFocusHousehold(true);
-    };
+    // const handleEdit = (invoiceId) => {
+    //     const invoice = invoices.find(i => i.id === invoiceId);
+    //     setFormData(invoice);
+    //     setEditingId(invoice.id);
+    //     setShouldFocusHousehold(true);
+    // };
 
     // Focus after delete
     const handleDelete = async () => {
@@ -569,6 +571,10 @@ function Invoices2() {
             });
         }
     };
+
+    const getInvoice = (invoiceId) => {
+        return invoices.find(i => i.id === invoiceId);
+    }
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -845,22 +851,30 @@ function Invoices2() {
                                    rows={toInvoiceLines()}
                                    initialOrderBy={'invoiceNumber'} initialOrder={Order.DESCENDING}
                                    canEdit={(invoiceId) => {
-                                       const invoice = invoices.find(i => i.id === invoiceId);
-                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                       return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
                                    }}
-                                   onEdit={handleEdit}
+                                   onEdit={invoiceId => {
+                                       const invoice = invoices.find(i => i.id === invoiceId);
+                                       setFormData(invoice);
+                                       setEditingId(invoice.id); // TODO: Use ref?
+                                       setShouldFocusHousehold(true); // TODO: Use ref?
+                                   }}
                                    canDelete={(invoiceId) => {
-                                       const invoice = invoices.find(i => i.id === invoiceId);
-                                       return invoice.status === INVOICE_STATUS_CREATED;
+                                       return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
                                    }}
-                                   onDelete={handleEdit}
+                                   onDelete={invoiceId => {
+                                   }}
                                    canShowDoc={(invoiceId) => {
-                                       const invoice = invoices.find(i => i.id === invoiceId);
-                                       return invoice.status !== INVOICE_STATUS_CREATED;
+                                       return getInvoice(invoiceId).status !== INVOICE_STATUS_CREATED;
                                    }}
-                                   onShowDoc={handleEdit}/>
+                                   onShowDoc={(invoiceId) => {
+                                       fetchPdfDocument(getInvoice(invoiceId).id).then(url => setPdfDocumentUrl(url))
+                                   }}/>
                 </Box>
             </Container>
+
+            <PdfDialog titleKey={'invoices.document_dialog.title'} pdfDocumentUrl={pdfDocumentUrl}
+                       onClose={() => setPdfDocumentUrl(null)}/>
 
             <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
                 <DialogTitle>{t('common.error.title')}</DialogTitle>

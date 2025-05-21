@@ -278,7 +278,10 @@ export default function EnhancedTable({
                     }
                     {cellValue.doc ?
                         <Tooltip title={t('invoices.table.doc_tooltip')}>
-                            <IconButton size={"small"} disabled={!canShowDoc(row.id)}>
+                            <IconButton size={"small"} onClick={() => {
+                                clickHandled.current = true
+                                onShowDoc(row.id)
+                            }} disabled={!canShowDoc(row.id)}>
                                 <EditDocument/>
                             </IconButton>
                         </Tooltip> : <></>
