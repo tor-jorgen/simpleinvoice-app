@@ -21,6 +21,7 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
+import {Button, TextField} from "@mui/material";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -174,7 +175,8 @@ export default function EnhancedTable({
                                           canDelete,
                                           onDelete,
                                           canShowDoc,
-                                          onShowDoc
+                                          onShowDoc,
+                                          loadError
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -182,8 +184,10 @@ export default function EnhancedTable({
     const [selected, setSelected] = useState([]);
     const [page, setPage] = useState(0);
     const [dense, setDense] = useState(false);
-    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [rowsPerPage, setRowsPerPage] = useState(50);
+    const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
+    const filterInputRef = useRef(null);
 
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === Order.ASCENDING;
@@ -241,12 +245,44 @@ export default function EnhancedTable({
     const emptyRows =
         page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
 
+    const toString = value => {
+        if (Array.isArray(value)) {
+            return value.join(', ');
+        } else if (value instanceof Date) {
+            return value.toLocaleDateString();
+        } else {
+            return (value || '').toString();
+        }
+    }
+
+    const containsFilterText = (row, filter) => {
+        for (const column of columns) {
+            if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     const visibleRows = React.useMemo(
         () =>
             [...rows]
                 .sort(getComparator(order, orderBy))
+                .filter(row => {
+                    if (!filterText) {
+                        return true;
+                    }
+
+                    for (const filter of filterText.split('|')) {
+                        if (!containsFilterText(row, filter)) {
+                            return false;
+                        }
+                    }
+                    ;
+                    return true;
+                })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [rows, order, orderBy, page, rowsPerPage],
+        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
     );
 
     const column = (row, name) => {
@@ -292,8 +328,45 @@ export default function EnhancedTable({
         }
     }
 
+    // TODO: Use Grid?
     return (
         <Box sx={{width: '100%'}}>
+            <Box sx={{
+                mb: 2,
+                display: 'flex',
+                gap: 2,
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                opacity: loadError ? 0.5 : 1,
+                pointerEvents: loadError ? 'none' : 'auto'
+            }}>
+                <TextField
+                    label={t('filter.field')}
+                    variant="outlined"
+                    size="small"
+                    value={filterText}
+                    onChange={e => setFilterText(e.target.value)}
+                    sx={{minWidth: 380, maxWidth: 500}}
+                    disabled={loadError}
+                    inputRef={node => {
+                        // Used to set focus
+                        filterInputRef.current = node;
+                    }}
+                />
+                <Button
+                    variant="outlined"
+                    size="small"
+                    onClick={() => {
+                        setFilterText('');
+                        filterInputRef.current.focus()
+                    }}
+                    sx={{ml: 1}}
+                    disabled={loadError}
+                >
+                    {t('filter.clear')}
+                </Button>
+            </Box>
+
             <Paper sx={{width: '100%', mb: 2}}>
                 <EnhancedTableToolbar header={header} numSelected={selected.length}/>
                 <TableContainer>
@@ -365,19 +438,15 @@ export default function EnhancedTable({
                     </Table>
                 </TableContainer>
                 <TablePagination
-                    rowsPerPageOptions={[5, 10, 25]}
+                    rowsPerPageOptions={[5, 10, 25, 50, 100, 500, 1000]}
                     component="div"
-                    count={rows.length}
+                    count={visibleRows.length}
                     rowsPerPage={rowsPerPage}
                     page={page}
                     onPageChange={handleChangePage}
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Paper>
-            {/*<FormControlLabel*/}
-            {/*    control={<Switch checked={dense} onChange={handleChangeDense}/>}*/}
-            {/*    label="Dense padding"*/}
-            {/*/>*/}
         </Box>
     );
 }

@@ -312,5 +312,9 @@
     "yes": "Yes",
     "no": "No",
     "clear": "Clear"
+  },
+  "filter": {
+    "field": "Filter on any text (use | to separate)",
+    "clear": "Clear Filter"
   }
 }

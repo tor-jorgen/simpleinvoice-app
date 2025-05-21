@@ -308,5 +308,9 @@
     "close": "Lukk",
     "yes": "Ja",
     "no": "Nei"
+  },
+  "filter": {
+    "field": "Filtrer på tekst (bruk | for å skille)",
+    "clear": "Tøm filter"
   }
 }
