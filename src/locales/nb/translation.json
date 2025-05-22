@@ -176,6 +176,7 @@
       },
       "invoice_number": "#",
       "household": "Husholdning",
+      "address": "Adresse",
       "status": "Status",
       "generated_time": "Opprettet",
       "due_date": "Forfallsdato",
