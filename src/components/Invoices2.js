@@ -405,7 +405,6 @@ function Invoices2() {
 
     const toInvoiceLines = () => {
         return invoices.map(inv => {
-            // const household = households.find(h => h.id === inv.householdId);
             const lines = inv.lines.map(l => `${l.product.name} x ${l.quantity}`)
             const tags = inv.tags ? inv.tags.map(t => t.name) : []
             return {
