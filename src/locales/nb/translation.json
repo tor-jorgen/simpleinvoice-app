@@ -310,7 +310,7 @@
     "no": "Nei"
   },
   "filter": {
-    "field": "Søk på hvilken som helst tekst",
+    "field": "Filtrer på tekst (bruk | for å skille)",
     "clear": "Tøm filter"
   }
 }

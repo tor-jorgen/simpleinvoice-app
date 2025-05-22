@@ -314,7 +314,7 @@
     "clear": "Clear"
   },
   "filter": {
-    "field": "Filter by any text",
+    "field": "Filter on any text (use | to separate)",
     "clear": "Clear Filter"
   }
 }

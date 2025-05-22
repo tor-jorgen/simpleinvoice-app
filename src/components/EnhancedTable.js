@@ -184,7 +184,7 @@ export default function EnhancedTable({
     const [selected, setSelected] = useState([]);
     const [page, setPage] = useState(0);
     const [dense, setDense] = useState(false);
-    const [rowsPerPage, setRowsPerPage] = useState(5);
+    const [rowsPerPage, setRowsPerPage] = useState(50);
     const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
 
@@ -254,22 +254,30 @@ export default function EnhancedTable({
         }
     }
 
+    const containsFilterText = (row, filter) => {
+        for (const column of columns) {
+            if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     const visibleRows = React.useMemo(
         () =>
             [...rows]
                 .sort(getComparator(order, orderBy))
-                .filter((row) => {
+                .filter(row => {
                     if (!filterText) {
                         return true;
                     }
 
-                    for (const column of columns) {
-                        if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filterText.toLowerCase())) {
-                            return true;
+                    for (const filter of filterText.split('|')) {
+                        if (!containsFilterText(row, filter)) {
+                            return false;
                         }
-                    }
-                    return false;
+                    };
+                    return true;
                 })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
         [rows, order, orderBy, page, rowsPerPage, columns, filterText],
@@ -451,9 +459,9 @@ export default function EnhancedTable({
                     </Table>
                 </TableContainer>
                 <TablePagination
-                    rowsPerPageOptions={[5, 10, 25]}
+                    rowsPerPageOptions={[5, 10, 25, 50, 100, 500, 1000]}
                     component="div"
-                    count={rows.length}
+                    count={visibleRows.length}
                     rowsPerPage={rowsPerPage}
                     page={page}
                     onPageChange={handleChangePage}
