@@ -25,7 +25,14 @@ import {Button, TextField} from "@mui/material";
 
 export const Align = Object.freeze({
     LEFT: 'left',
-    RIGHT: 'right'
+    RIGHT: 'right',
+    NONE: ''
+});
+
+export const CellType = Object.freeze({
+    TEXT: 'text',
+    CHECKBOX: 'checkbox',
+    ACTIONS: 'actions'
 });
 
 export const Order = Object.freeze({
@@ -59,37 +66,40 @@ function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelect
     return (
         <TableHead>
             <TableRow>
-                <TableCell padding="checkbox">
-                    <Checkbox
-                        color="primary"
-                        indeterminate={numSelected > 0 && numSelected < rowCount}
-                        checked={rowCount > 0 && numSelected === rowCount}
-                        onChange={onSelectAllClick}
-                        inputProps={{
-                            'aria-label': 'select all desserts',
-                        }}
-                    />
-                </TableCell>
                 {columns.map((column) => (
-                    <TableCell
-                        key={column.id}
-                        align={column.align}
-                        padding={padding(column)}
-                        sortDirection={orderBy === column.id ? order : false}
-                    >
-                        <TableSortLabel
-                            active={orderBy === column.id}
-                            direction={orderBy === column.id ? order : Order.ASCENDING}
-                            onClick={createSortHandler(column.id)}
+                    column.type === CellType.CHECKBOX ? (
+                        <TableCell padding="checkbox">
+                            <Checkbox
+                                color="primary"
+                                indeterminate={numSelected > 0 && numSelected < rowCount}
+                                checked={rowCount > 0 && numSelected === rowCount}
+                                onChange={onSelectAllClick}
+                                inputProps={{
+                                    'aria-label': 'select all desserts',
+                                }}
+                            />
+                        </TableCell>
+                    ) : (
+                        <TableCell
+                            key={column.id}
+                            align={column.align}
+                            padding={padding(column)}
+                            sortDirection={orderBy === column.id ? order : false}
                         >
-                            {t(column.label)}
-                            {orderBy === column.id ? (
-                                <Box component="span" sx={visuallyHidden}>
-                                    {order === Order.DESCENDING ? 'sorted descending' : 'sorted ascending'}
-                                </Box>
-                            ) : null}
-                        </TableSortLabel>
-                    </TableCell>
+                            <TableSortLabel
+                                active={orderBy === column.id}
+                                direction={orderBy === column.id ? order : Order.ASCENDING}
+                                onClick={createSortHandler(column.id)}
+                            >
+                                {t(column.label)}
+                                {orderBy === column.id ? (
+                                    <Box component="span" sx={visuallyHidden}>
+                                        {order === Order.DESCENDING ? 'sorted descending' : 'sorted ascending'}
+                                    </Box>
+                                ) : null}
+                            </TableSortLabel>
+                        </TableCell>
+                    )
                 ))}
             </TableRow>
         </TableHead>
@@ -400,27 +410,29 @@ export default function EnhancedTable({
                                         selected={isItemSelected}
                                         sx={{cursor: 'pointer'}}
                                     >
-                                        <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
-                                            <Checkbox
-                                                color="primary"
-                                                checked={isItemSelected}
-                                                inputProps={{
-                                                    'aria-labelledby': labelId,
-                                                }}
-                                            />
-                                        </TableCell>
-                                        {columns.map((head, index) => {
+                                        {columns.map((col, index) => {
                                             return (
-                                                <TableCell align={head.align}
-                                                           key={`${row.id}-${head.id}`}
-                                                           component="th"
-                                                           id={labelId}
-                                                           scope="row"
-                                                           padding={padding(columns[index])}
-                                                >
-                                                    {column(row, head.id)}
-                                                </TableCell>
-                                            )
+                                                col.type === CellType.CHECKBOX ? (
+                                                    <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
+                                                        <Checkbox
+                                                            color="primary"
+                                                            checked={isItemSelected}
+                                                            inputProps={{
+                                                                'aria-labelledby': labelId,
+                                                            }}
+                                                        />
+                                                    </TableCell>
+                                                ) : (
+                                                    <TableCell align={col.align}
+                                                               key={`${row.id}-${col.id}`}
+                                                               component="th"
+                                                               id={labelId}
+                                                               scope="row"
+                                                               padding={padding(columns[index])}
+                                                    >
+                                                        {column(row, col.id)}
+                                                    </TableCell>
+                                                ))
                                         })}
                                     </TableRow>
                                 );

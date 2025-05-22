@@ -176,6 +176,7 @@
       },
       "invoice_number": "#",
       "household": "Household",
+      "address": "Address",
       "status": "Status",
       "generated_time": "Generated",
       "due_date": "Due Date",

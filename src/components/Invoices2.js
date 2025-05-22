@@ -29,16 +29,24 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
-import EnhancedTable, {Align, Order} from "./EnhancedTable";
+import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
 const columns = [
+    // {
+    //     id: 'checkbox',
+    //     type: CellType.CHECKBOX,
+    //     disablePadding: false,
+    //     label: '',
+    //     align: Align.NONE,
+    //     filterable: false,
+    // },
     {
         id: 'invoiceNumber',
-        numeric: true,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.invoice_number',
         align: Align.RIGHT,
@@ -46,15 +54,23 @@ const columns = [
     },
     {
         id: 'householdName',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.household',
         align: Align.LEFT,
         filterable: true,
     },
     {
+        id: 'address',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'invoices.table.address',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
         id: 'status',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.status',
         align: Align.LEFT,
@@ -62,7 +78,7 @@ const columns = [
     },
     {
         id: 'generatedDate',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.generated_time',
         align: Align.LEFT,
@@ -70,7 +86,7 @@ const columns = [
     },
     {
         id: 'dueDate',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.due_date',
         align: Align.LEFT,
@@ -78,7 +94,7 @@ const columns = [
     },
     {
         id: 'lines',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.products',
         align: Align.LEFT,
@@ -86,7 +102,7 @@ const columns = [
     },
     {
         id: 'totalPrice',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.total_price',
         align: Align.RIGHT,
@@ -94,7 +110,7 @@ const columns = [
     },
     {
         id: 'tags',
-        numeric: false,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'invoices.table.tags',
         align: Align.LEFT,
@@ -102,7 +118,7 @@ const columns = [
     },
     {
         id: 'actions',
-        numeric: false,
+        type: CellType.ACTIONS,
         disablePadding: false,
         label: 'invoices.table.actions',
         align: Align.LEFT,
@@ -396,6 +412,7 @@ function Invoices2() {
                 id: inv.id,
                 invoiceNumber: inv.invoice_number,
                 householdName: inv.household.name,
+                address: inv.household.address,
                 status: t(`invoice.status.${inv.status}`),
                 generatedDate: inv.generatedTime,
                 dueDate: inv.dueDate,
