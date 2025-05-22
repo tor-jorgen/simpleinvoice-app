@@ -42,6 +42,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.invoice_number',
         align: Align.RIGHT,
+        filterable: true,
     },
     {
         id: 'householdName',
@@ -49,6 +50,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.household',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'status',
@@ -56,6 +58,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.status',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'generatedDate',
@@ -63,6 +66,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.generated_time',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'dueDate',
@@ -70,6 +74,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.due_date',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'lines',
@@ -77,6 +82,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.products',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'totalPrice',
@@ -84,6 +90,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.total_price',
         align: Align.RIGHT,
+        filterable: true,
     },
     {
         id: 'tags',
@@ -91,6 +98,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.tags',
         align: Align.LEFT,
+        filterable: true,
     },
     {
         id: 'actions',
@@ -98,6 +106,7 @@ const columns = [
         disablePadding: false,
         label: 'invoices.table.actions',
         align: Align.LEFT,
+        filterable: false,
     },
 ];
 

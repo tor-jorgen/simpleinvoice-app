@@ -21,8 +21,7 @@ import FilterListIcon from '@mui/icons-material/FilterList';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
-import {Button, FormControl, InputLabel, MenuItem, Select, TextField} from "@mui/material";
-import {getAllStatusMenuItems} from "./Status";
+import {Button, TextField} from "@mui/material";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -245,12 +244,35 @@ export default function EnhancedTable({
     const emptyRows =
         page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
 
+    const toString = value => {
+        if (Array.isArray(value)) {
+            return value.join(', ');
+        } else if (value instanceof Date) {
+            return value.toLocaleDateString();
+        } else {
+            return (value || '').toString();
+        }
+    }
+
+
     const visibleRows = React.useMemo(
         () =>
             [...rows]
                 .sort(getComparator(order, orderBy))
+                .filter((row) => {
+                    if (!filterText) {
+                        return true;
+                    }
+
+                    for (const column of columns) {
+                        if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filterText.toLowerCase())) {
+                            return true;
+                        }
+                    }
+                    return false;
+                })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [rows, order, orderBy, page, rowsPerPage],
+        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
     );
 
     const column = (row, name) => {
