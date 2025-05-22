@@ -187,6 +187,7 @@ export default function EnhancedTable({
     const [rowsPerPage, setRowsPerPage] = useState(50);
     const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
+    const filterInputRef = useRef(null);
 
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === Order.ASCENDING;
@@ -276,7 +277,8 @@ export default function EnhancedTable({
                         if (!containsFilterText(row, filter)) {
                             return false;
                         }
-                    };
+                    }
+                    ;
                     return true;
                 })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
@@ -346,40 +348,17 @@ export default function EnhancedTable({
                     onChange={e => setFilterText(e.target.value)}
                     sx={{minWidth: 380, maxWidth: 500}}
                     disabled={loadError}
+                    inputRef={node => {
+                        // Used to set focus
+                        filterInputRef.current = node;
+                    }}
                 />
-                {/*<FormControl size="small" sx={{minWidth: 120}} disabled={loadError}>*/}
-                {/*    <InputLabel>{t('invoices.filter.status')}</InputLabel>*/}
-                {/*    <Select*/}
-                {/*        value={filterStatus}*/}
-                {/*        label={t('invoices.filter.status')}*/}
-                {/*        onChange={e => setFilterStatus(e.target.value)}*/}
-                {/*    >*/}
-                {/*        <MenuItem value="">{t('invoices.filter.all')}</MenuItem>*/}
-                {/*        {getAllStatusMenuItems().map((item) =>*/}
-                {/*            <MenuItem value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>*/}
-                {/*        )}*/}
-                {/*    </Select>*/}
-                {/*</FormControl>*/}
-                {/*<FormControl size="small" sx={{minWidth: 120}} disabled={loadError}>*/}
-                {/*    <InputLabel>{t('invoices.filter.year')}</InputLabel>*/}
-                {/*    <Select*/}
-                {/*        value={filterYear}*/}
-                {/*        label={t('invoices.filter.year')}*/}
-                {/*        onChange={e => setFilterYear(e.target.value)}*/}
-                {/*    >*/}
-                {/*        <MenuItem value="">{t('invoices.filter.all')}</MenuItem>*/}
-                {/*        {allYears.map(year => (*/}
-                {/*            <MenuItem key={year} value={year.toString()}>{year}</MenuItem>*/}
-                {/*        ))}*/}
-                {/*    </Select>*/}
-                {/*</FormControl>*/}
                 <Button
                     variant="outlined"
                     size="small"
                     onClick={() => {
                         setFilterText('');
-                        // setFilterStatus('');
-                        // setFilterYear('');
+                        filterInputRef.current.focus()
                     }}
                     sx={{ml: 1}}
                     disabled={loadError}
