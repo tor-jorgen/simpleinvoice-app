@@ -239,7 +239,6 @@
   "generate_invoices": {
     "title": "Generer fakturaer",
     "details": "Fakturadetaljer",
-    "status": "Status",
     "due_date": "Forfallsdato",
     "tags": "Tags",
     "invoice_lines": "Invoice Lines",

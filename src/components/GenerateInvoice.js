@@ -8,7 +8,6 @@ import SearchableSelect from './SearchableSelect';
 import TagControl from './TagControl';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {API_BASE_URL} from "./Const";
-import SelectStatus from './SelectStatus';
 import Status from '../model/Status';
 import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
@@ -86,7 +85,6 @@ function GenerateInvoice() {
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
-    const [status, setStatus] = useState('CREATED');
 
     // --- Product Input Refs for Focus Management ---
     const productInputRefs = useRef([]);
@@ -208,10 +206,6 @@ function GenerateInvoice() {
         setDueDate(e.target.value);
     };
 
-    const handleStatusChange = (e) => {
-        setStatus(e.target.value);
-    };
-
     const validate = () => {
         const newErrors = {};
         if (!dueDate) newErrors.dueDate = t('generate_invoices.error.due_date_required');
@@ -235,7 +229,7 @@ function GenerateInvoice() {
         if (!validate()) return;
         // Prepare invoice data for POST
         const invoice = {
-            status: status,
+            status: Status.CREATED,
             due_date: dueDate,
             total_price: invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
             currency: 'EUR',
@@ -293,7 +287,6 @@ function GenerateInvoice() {
         setInvoiceLines([{id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}]);
         setCheckedHouseholds([]);
         setDueDate(dateAddDaysAndToString(settings.defaultDueDays));
-        setStatus('CREATED');
         setErrors({});
         setSubmitError("");
         setTimeout(() => {
@@ -383,10 +376,6 @@ function GenerateInvoice() {
                                     {t('generate_invoices.details')}
                                 </Typography>
                                 <Grid container spacing={2}>
-                                    <Grid size={{xs: 4, sm: 2}}>
-                                        <SelectStatus current={status} selectable={[Status.CREATED]}
-                                                      onChange={handleStatusChange}></SelectStatus>
-                                    </Grid>
                                     <Grid size={{xs: 4, sm: 2}}>
                                         <TextField label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
                                                    type="date"
