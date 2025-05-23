@@ -22,6 +22,9 @@
       "CANCELLED": "Cancelled"
     }
   },
+  "enhanced_table": {
+    "selected": "Selected"
+  },
   "sidebar": {
     "open_invoices": "Open Invoices",
     "register_households": "Register Households",

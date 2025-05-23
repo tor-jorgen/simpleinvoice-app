@@ -22,6 +22,9 @@
       "CANCELLED": "Kansellert"
     }
   },
+  "enhanced_table": {
+    "selected": "Valgt"
+  },
   "sidebar": {
     "open_invoices": "Åpne fakturaer",
     "register_households": "Registrer husstander",
