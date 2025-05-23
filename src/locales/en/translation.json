@@ -254,6 +254,7 @@
     },
     "generate": "Generate",
     "error": {
+      "missing_required_fields": "Cannot generate invoices because required fields are missing! Scroll up to se the errors.",
       "due_date_required": "Due date is required!",
       "line_required": "At least one invoice line is required!",
       "product_required": "Product is required!",
