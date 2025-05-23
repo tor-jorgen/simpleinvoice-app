@@ -38,7 +38,7 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
     };
 
     return (
-        <FormControl sx={{flex: 1, ...sx}} margin="normal" disabled={disabled}>
+        <FormControl sx={{sx}} fullWidth margin="normal" disabled={disabled}>
             <InputLabel>{label}</InputLabel>
             <Select
                 sx={{padding: 0, mb: 0, mt: 0}}
@@ -50,7 +50,7 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
                 renderValue={(selected) => (
                     <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5, padding: 0}}>
                         {selected.map((value) => (
-                            <Chip sx={{padding: 0, mb: 0, mt: 0}} key={value.id} label={value.name}/>
+                            <Chip size="small" sx={{padding: 0, mb: 0, mt: 0}} key={value.id} label={value.name}/>
                         ))}
                     </Box>
                 )}
