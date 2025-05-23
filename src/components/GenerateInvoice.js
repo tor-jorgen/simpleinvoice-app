@@ -82,7 +82,6 @@ function GenerateInvoice() {
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
     const [status, setStatus] = useState('CREATED');
-    const [allSelected, setAllSelected] = useState(false);
 
     // --- Product Input Refs for Focus Management ---
     const productInputRefs = useRef([]);
@@ -207,23 +206,6 @@ function GenerateInvoice() {
         );
     };
 
-    const handleHouseholdCheck = (id) => {
-        setCheckedHouseholds((prev) =>
-            prev.includes(id) ? prev.filter((hid) => hid !== id) : [...prev, id]
-        );
-    };
-
-    function handleAllHouseholdChecked() {
-        if (!allSelected) {
-            // Select all households
-            setCheckedHouseholds(households.map(hh => hh.id));
-        } else {
-            // Deselect all households
-            setCheckedHouseholds([]);
-        }
-        setAllSelected(!allSelected);
-    }
-
     const handleDueDateChange = (e) => {
         setDueDate(e.target.value);
     };
@@ -316,7 +298,6 @@ function GenerateInvoice() {
         setStatus('CREATED');
         setErrors({});
         setSubmitError("");
-        setAllSelected(false)
         setTimeout(() => {
             const input = productInputRefs.current[0];
             if (input) {
@@ -331,7 +312,6 @@ function GenerateInvoice() {
     const handleClearLastLine = () => {
         if (invoiceLines.length > 0) {
             const lastIdx = invoiceLines.length - 1;
-            const lastLine = invoiceLines[lastIdx];
             setInvoiceLines(invoiceLines.map((line, idx) => idx === lastIdx ? {
                 id: line.id,
                 productId: '',
