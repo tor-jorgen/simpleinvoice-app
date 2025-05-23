@@ -24,7 +24,7 @@ const columns = [
         id: 'householdName',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'invoices.table.household',
+        label: 'generate_invoices.table.household',
         align: Align.LEFT,
         filterable: true,
     },
@@ -32,7 +32,7 @@ const columns = [
         id: 'address',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'invoices.table.address',
+        label: 'generate_invoices.table.address',
         align: Align.LEFT,
         filterable: true,
     },
@@ -40,7 +40,7 @@ const columns = [
         id: 'zipCode',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'invoices.table.zip_code',
+        label: 'generate_invoices.table.zip_code',
         align: Align.LEFT,
         filterable: true,
     },
@@ -48,7 +48,7 @@ const columns = [
         id: 'city',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'invoices.table.city',
+        label: 'generate_invoices.table.city',
         align: Align.LEFT,
         filterable: true,
     },
@@ -56,7 +56,7 @@ const columns = [
         id: 'tags',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'invoices.table.tags',
+        label: 'generate_invoices.table.tags',
         align: Align.LEFT,
         filterable: true,
     },
@@ -407,7 +407,7 @@ function GenerateInvoice() {
                                                   onChange={handleStatusChange}></SelectStatus>
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
-                                    <TextField label={<span>{t('generate_invoices.due', 'Due Date')}<RedDot/></span>}
+                                    <TextField label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
                                                type="date"
                                                value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
                                                onChange={handleDueDateChange} fullWidth margin="normal"
@@ -416,14 +416,14 @@ function GenerateInvoice() {
                                 </Grid>
                                 <Grid size={{xs: 10, sm: 6}}>
                                     <TagControl disabled={serverUnavailable}
-                                                label={t('generate_invoices.tags', 'Tags')}
+                                                label={t('generate_invoices.tags')}
                                                 selectedTags={selectedTags} onChange={handleTagsChanged}/>
                                 </Grid>
 
                             </Grid>
                             <Box mt={3}>
                                 <Typography variant="h6" sx={{mb: 2}}>
-                                    {t('generate_invoices.lines', 'Invoice Lines')}
+                                    {t('generate_invoices.invoice_lines')}
                                 </Typography>
                                 {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{
                                     id: 'dummy',
@@ -439,7 +439,7 @@ function GenerateInvoice() {
                                                 }))}
                                                 value={line.productId}
                                                 onChange={val => handleLineChange(line.id, 'productId', val)}
-                                                label={t('generate_invoices.product', 'Product')}
+                                                label={t('generate_invoices.product')}
                                                 disabled={serverUnavailable}
                                                 error={!!errors[`product-${idx}`]}
                                                 helperText={errors[`product-${idx}`]}
@@ -448,7 +448,7 @@ function GenerateInvoice() {
                                             />
                                         </Grid>
                                         <Grid size={{xs: 4, sm: 2}}>
-                                            <TextField label={t('generate_invoices.quantity', 'Quantity')} type="number"
+                                            <TextField label={t('generate_invoices.quantity')} type="number"
                                                        value={line.quantity}
                                                        onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
                                                        inputProps={{min: 1, required: false}} fullWidth
@@ -464,7 +464,7 @@ function GenerateInvoice() {
                                 ))}
                                 <Button variant="outlined" onClick={handleAddLine} sx={{mt: 1, mr: 1}}
                                         disabled={serverUnavailable}>
-                                    <AddIcon/> {t('generate_invoices.add_line', 'Add Line')}
+                                    <AddIcon/> {t('generate_invoices.add_invoice_line')}
                                 </Button>
                                 <Button
                                     variant="outlined"
@@ -473,14 +473,14 @@ function GenerateInvoice() {
                                     sx={{mt: 1}}
                                     disabled={serverUnavailable || invoiceLines.length === 0}
                                 >
-                                    {t('generate_invoices.clear_last_line', 'Clear Last Line')}
+                                    {t('generate_invoices.clear_last_invoice_line')}
                                 </Button>
                             </Box>
                         </Paper>
                     </Box>
                     <Box sx={{mx: 'auto', mt: 2}}>
                         <Box sx={{mx: 'auto', mt: 2}}>
-                            <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
+                            <EnhancedTable header={t('generate_invoices.table.title')} columns={columns}
                                            rows={toHouseholdLines()}
                                            initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
                                            canEdit={_ => {
@@ -510,7 +510,7 @@ function GenerateInvoice() {
                                 color="primary"
                                 disabled={serverUnavailable}
                             >
-                                {t('generate_invoices.generate', 'Generate')}
+                                {t('generate_invoices.generate')}
                             </Button>
                             <Button
                                 variant="outlined"
@@ -518,7 +518,7 @@ function GenerateInvoice() {
                                 onClick={handleClearForm}
                                 disabled={serverUnavailable}
                             >
-                                {t('generate_invoices.clear', 'Clear')}
+                                {t('buttons.clear')}
                             </Button>
                         </Box>
                     </Box>
