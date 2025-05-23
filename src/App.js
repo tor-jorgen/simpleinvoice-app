@@ -18,6 +18,7 @@ import './App.css';
 import {hasSessionCookie} from './utils/session';
 import Maintenance from "./components/Maintenance";
 import Tags from "./components/Tags";
+import {SettingsProvider} from "./settings/SettingsContext";
 
 function HomePage() {
     const theme = useTheme();
@@ -113,7 +114,7 @@ function AppContent() {
             <Box sx={{display: 'flex'}}>
                 <SidebarMenu/>
                 <Box sx={{flex: 1, ml: '220px', minHeight: '100vh', bgcolor: 'background.default'}}>
-                {/*<Box sx={{flex: 1, minHeight: '100vh', bgcolor: 'background.default'}}>*/}
+                    {/*<Box sx={{flex: 1, minHeight: '100vh', bgcolor: 'background.default'}}>*/}
                     <Routes>
                         <Route path="/" element={<OpenInvoices/>}/>
                         <Route path="/open-invoices" element={<OpenInvoices/>}/>
@@ -142,7 +143,9 @@ function AppContent() {
 function App() {
     return (
         <ThemeContextProvider>
-            <AppContent/>
+            <SettingsProvider>
+                <AppContent/>
+            </SettingsProvider>
         </ThemeContextProvider>
     );
 }

@@ -1,15 +1,19 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {Box, Button, Container, Grid, IconButton, Paper, TextField, Typography,} from '@mui/material';
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useNavigate} from 'react-router-dom';
-import {addDays, format} from 'date-fns';
 import {red} from '@mui/material/colors';
 import {useTranslation} from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
-import TagControl from "./TagControl";
+import TagControl from './TagControl';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {API_BASE_URL} from "./Const";
-import SelectStatus, {Status} from "./SelectStatus";
+import SelectStatus from './SelectStatus';
+import Status from '../model/Status';
+import {SettingsContext} from '../settings/SettingsContext';
+import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
+import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
+import {dateAddDaysAndToString} from '../utils/dateUtils'
 
 const columns = [
     {
@@ -70,12 +74,13 @@ const RedDot = () => (
 function GenerateInvoice() {
     const {t} = useTranslation();
     const navigate = useNavigate();
+    const {settings, loading: loadingSettings} = useContext(SettingsContext);
+
     const [products, setProducts] = useState([]);
     const [households, setHouseholds] = useState([]);
     const [checkedHouseholds, setCheckedHouseholds] = useState([]);
     const [invoiceLines, setInvoiceLines] = useState([]);
-    const [dueDate, setDueDate] = useState('');
-    const [defaultDueDays, setDefaultDueDays] = useState(30);
+    const [dueDate, setDueDate] = useState(dateAddDaysAndToString(settings.defaultDueDays));
     const [selectedTags, setSelectedTags] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errors, setErrors] = useState({});
@@ -93,10 +98,6 @@ function GenerateInvoice() {
             setLoading(true);
             setLoadError("");
             try {
-                // Simulate config fetch from localStorage (as in Settings.js)
-                const dueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30;
-                setDefaultDueDays(dueDays);
-                // Fetch products (active only)
                 const productRes = await fetch(`${API_BASE_URL}/products?active_only=true`);
                 if (!productRes.ok) throw new Error('Failed to fetch products');
                 const productData = await productRes.json();
@@ -107,7 +108,7 @@ function GenerateInvoice() {
                     arr = productData;
                 }
                 setProducts(Array.isArray(arr) ? arr : []);
-                // Fetch households (active only)
+
                 const hhRes = await fetch(`${API_BASE_URL}/households?active_only=true`);
                 if (!hhRes.ok) throw new Error('Failed to fetch households');
                 const hhData = await hhRes.json();
@@ -135,9 +136,6 @@ function GenerateInvoice() {
                 }
                 setHouseholds(Array.isArray(hhArr) ? hhArr : []);
                 setLoading(false);
-                // Set default due date
-                const today = new Date();
-                setDueDate(format(addDays(today, dueDays), 'yyyy-MM-dd'));
             } catch (err) {
                 setLoading(false);
                 setLoadError(t('common.error.load_failed'));
@@ -294,7 +292,7 @@ function GenerateInvoice() {
     const handleClearForm = () => {
         setInvoiceLines([{id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}]);
         setCheckedHouseholds([]);
-        setDueDate(format(addDays(new Date(), defaultDueDays), 'yyyy-MM-dd'));
+        setDueDate(dateAddDaysAndToString(settings.defaultDueDays));
         setStatus('CREATED');
         setErrors({});
         setSubmitError("");
@@ -350,166 +348,172 @@ function GenerateInvoice() {
     // Add a derived state to track if the server is unavailable
     const serverUnavailable = !!loadError;
 
-    return (
-        <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
-            <Box sx={{mx: 'auto', mt: 2}}>
-                <Paper sx={{p: 3}}>
-                    <Typography variant="h4"
-                                gutterBottom>{t('generate_invoices.title')}</Typography>
-                    {loadError && (
-                        <Typography color="error" sx={{mb: 0}}>
-                            {t('common.error.load_failed')}
-                        </Typography>
-                    )}
-                    {submitError && (
-                        <Typography color="error" sx={{mb: 2}}>
-                            {submitError}
-                        </Typography>
-                    )}
-                </Paper>
-            </Box>
-            <Box>
-                <form autoComplete="off" onSubmit={handleSubmit}>
-                    <Box sx={{mx: 'auto'}}>
-                        <Paper sx={{
-                            p: 4,
-                            mx: 'auto',
-                            mt: 2,
-                            opacity: serverUnavailable ? 0.5 : 1,
-                            pointerEvents: serverUnavailable ? 'none' : 'auto'
-                        }}>
-                            <Typography variant="h5" gutterBottom sx={{mb: 2}}>
-                                {t('generate_invoices.details')}
-                            </Typography>
-                            <Grid container spacing={2}>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <SelectStatus current={status} selectable={[Status.CREATED]}
-                                                  onChange={handleStatusChange}></SelectStatus>
-                                </Grid>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <TextField label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
-                                               type="date"
-                                               value={dueDate ? format(new Date(dueDate), 'yyyy-MM-dd') : ''}
-                                               onChange={handleDueDateChange} fullWidth margin="normal"
-                                               InputLabelProps={{shrink: true}} inputProps={{required: false}}
-                                               disabled={serverUnavailable}/>
-                                </Grid>
-                                <Grid size={{xs: 10, sm: 6}}>
-                                    <TagControl disabled={serverUnavailable}
-                                                label={t('generate_invoices.tags')}
-                                                selectedTags={selectedTags} onChange={handleTagsChanged}/>
-                                </Grid>
+    if (loadingSettings || loading) return <Typography>{t('settings.loading', 'Loading...')}</Typography>;
 
-                            </Grid>
-                            <Box mt={3}>
-                                <Typography variant="h6" sx={{mb: 2}}>
-                                    {t('generate_invoices.invoice_lines')}
+    return (
+        <LocalizationProvider dateAdapter={AdapterDateFns}>
+            <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
+                <Box sx={{mx: 'auto', mt: 2}}>
+                    <Paper sx={{p: 3}}>
+                        <Typography variant="h4"
+                                    gutterBottom>{t('generate_invoices.title')}</Typography>
+                        {loadError && (
+                            <Typography color="error" sx={{mb: 0}}>
+                                {t('common.error.load_failed')}
+                            </Typography>
+                        )}
+                        {submitError && (
+                            <Typography color="error" sx={{mb: 2}}>
+                                {submitError}
+                            </Typography>
+                        )}
+                    </Paper>
+                </Box>
+                <Box>
+                    <form autoComplete="off" onSubmit={handleSubmit}>
+                        <Box sx={{mx: 'auto'}}>
+                            <Paper sx={{
+                                p: 4,
+                                mx: 'auto',
+                                mt: 2,
+                                opacity: serverUnavailable ? 0.5 : 1,
+                                pointerEvents: serverUnavailable ? 'none' : 'auto'
+                            }}>
+                                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                                    {t('generate_invoices.details')}
                                 </Typography>
-                                {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{
-                                    id: 'dummy',
-                                    productId: '',
-                                    quantity: 1
-                                }]).map((line, idx) => (
-                                    <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{mb: 2}}>
-                                        <Grid size={{xs: 10, sm: 6}}>
-                                            <SearchableSelect
-                                                options={products.map(product => ({
-                                                    label: product.name,
-                                                    value: product.id
-                                                }))}
-                                                value={line.productId}
-                                                onChange={val => handleLineChange(line.id, 'productId', val)}
-                                                label={t('generate_invoices.product')}
-                                                disabled={serverUnavailable}
-                                                error={errors && !!errors[`product-${idx}`]}
-                                                helperText={errors && errors[`product-${idx}`]}
-                                                name={`product-${idx}`}
-                                                inputRef={el => productInputRefs.current[idx] = el}
-                                            />
-                                        </Grid>
-                                        <Grid size={{xs: 4, sm: 2}}>
-                                            <TextField label={t('generate_invoices.quantity')} type="number"
-                                                       value={line.quantity}
-                                                       onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
-                                                       inputProps={{min: 1, required: false}} fullWidth
-                                                       disabled={serverUnavailable}/>
-                                        </Grid>
-                                        <Grid>
-                                            <IconButton onClick={() => handleDeleteLine(line.id)} color="error"
-                                                        disabled={serverUnavailable}>
-                                                <DeleteIcon/>
-                                            </IconButton>
-                                        </Grid>
+                                <Grid container spacing={2}>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <SelectStatus current={status} selectable={[Status.CREATED]}
+                                                      onChange={handleStatusChange}></SelectStatus>
                                     </Grid>
-                                ))}
-                                <Button variant="outlined" onClick={handleAddLine} sx={{mt: 1, mr: 1}}
-                                        disabled={serverUnavailable}>
-                                    <AddIcon/> {t('generate_invoices.add_invoice_line')}
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <TextField label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
+                                                   type="date"
+                                                   value={dueDate ? dueDate : ''}
+                                                   onChange={handleDueDateChange} fullWidth margin="normal"
+                                                   InputLabelProps={{shrink: true}} inputProps={{required: false}}
+                                                   disabled={serverUnavailable}/>
+                                    </Grid>
+                                    <Grid size={{xs: 10, sm: 6}}>
+                                        <TagControl disabled={serverUnavailable}
+                                                    label={t('generate_invoices.tags')}
+                                                    selectedTags={selectedTags} onChange={handleTagsChanged}/>
+                                    </Grid>
+
+                                </Grid>
+                                <Box mt={3}>
+                                    <Typography variant="h6" sx={{mb: 2}}>
+                                        {t('generate_invoices.invoice_lines')}
+                                    </Typography>
+                                    {(invoiceLines && invoiceLines.length > 0 ? invoiceLines : [{
+                                        id: 'dummy',
+                                        productId: '',
+                                        quantity: 1
+                                    }]).map((line, idx) => (
+                                        <Grid container spacing={2} alignItems="center" key={line.id || idx}
+                                              sx={{mb: 2}}>
+                                            <Grid size={{xs: 10, sm: 6}}>
+                                                <SearchableSelect
+                                                    options={products.map(product => ({
+                                                        label: product.name,
+                                                        value: product.id
+                                                    }))}
+                                                    value={line.productId}
+                                                    onChange={val => handleLineChange(line.id, 'productId', val)}
+                                                    label={t('generate_invoices.product')}
+                                                    disabled={serverUnavailable}
+                                                    error={errors && !!errors[`product-${idx}`]}
+                                                    helperText={errors && errors[`product-${idx}`]}
+                                                    name={`product-${idx}`}
+                                                    inputRef={el => productInputRefs.current[idx] = el}
+                                                />
+                                            </Grid>
+                                            <Grid size={{xs: 4, sm: 2}}>
+                                                <TextField label={t('generate_invoices.quantity')} type="number"
+                                                           value={line.quantity}
+                                                           onChange={e => handleLineChange(line.id, 'quantity', e.target.value)}
+                                                           inputProps={{min: 1, required: false}} fullWidth
+                                                           disabled={serverUnavailable}/>
+                                            </Grid>
+                                            <Grid>
+                                                <IconButton onClick={() => handleDeleteLine(line.id)} color="error"
+                                                            disabled={serverUnavailable}>
+                                                    <DeleteIcon/>
+                                                </IconButton>
+                                            </Grid>
+                                        </Grid>
+                                    ))}
+                                    <Button variant="outlined" onClick={handleAddLine} sx={{mt: 1, mr: 1}}
+                                            disabled={serverUnavailable}>
+                                        <AddIcon/> {t('generate_invoices.add_invoice_line')}
+                                    </Button>
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        onClick={handleClearLastLine}
+                                        sx={{mt: 1}}
+                                        disabled={serverUnavailable || invoiceLines.length === 0}
+                                    >
+                                        {t('generate_invoices.clear_last_invoice_line')}
+                                    </Button>
+                                </Box>
+                            </Paper>
+                        </Box>
+                        <Box sx={{mx: 'auto', mt: 2}}>
+                            <Box sx={{mx: 'auto', mt: 2}}>
+                                <EnhancedTable header={t('generate_invoices.table.title')}
+                                               error={errors && errors.households}
+                                               columns={columns}
+                                               rows={toHouseholdLines()}
+                                               initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
+                                               canDeleteInHeader={false}
+                                               canEdit={_ => {
+                                                   return false;
+                                               }}
+                                               onEdit={_ => {
+                                               }}
+                                               canDelete={_ => {
+                                               }}
+                                               onDelete={_ => {
+                                               }}
+                                               canShowDoc={_ => {
+                                                   return false;
+                                               }}
+                                               onShowDoc={_ => {
+                                               }}
+                                               onSelected={selected => {
+                                                   setCheckedHouseholds(selected)
+                                               }}/>
+                                {Object.keys(errors).length > 0 && (
+                                    <Typography color="error" sx={{mt: 1}}>
+                                        {t('generate_invoices.error.missing_required_fields')}
+                                    </Typography>
+                                )}
+                            </Box>
+                            <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
+                                <Button
+                                    type="submit"
+                                    variant="contained"
+                                    color="primary"
+                                    disabled={serverUnavailable}
+                                >
+                                    {t('generate_invoices.generate')}
                                 </Button>
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    onClick={handleClearLastLine}
-                                    sx={{mt: 1}}
-                                    disabled={serverUnavailable || invoiceLines.length === 0}
+                                    onClick={handleClearForm}
+                                    disabled={serverUnavailable}
                                 >
-                                    {t('generate_invoices.clear_last_invoice_line')}
+                                    {t('buttons.clear')}
                                 </Button>
                             </Box>
-                        </Paper>
-                    </Box>
-                    <Box sx={{mx: 'auto', mt: 2}}>
-                        <Box sx={{mx: 'auto', mt: 2}}>
-                            <EnhancedTable header={t('generate_invoices.table.title')} error={errors && errors.households}
-                                           columns={columns}
-                                           rows={toHouseholdLines()}
-                                           initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
-                                           canDeleteInHeader={false}
-                                           canEdit={_ => {
-                                               return false;
-                                           }}
-                                           onEdit={_ => {
-                                           }}
-                                           canDelete={_ => {
-                                           }}
-                                           onDelete={_ => {
-                                           }}
-                                           canShowDoc={_ => {
-                                               return false;
-                                           }}
-                                           onShowDoc={_ => {
-                                           }}
-                                           onSelected={selected => {
-                                               setCheckedHouseholds(selected)
-                                           }}/>
-                            {Object.keys(errors).length > 0 && (
-                                <Typography color="error" sx={{mt: 1}}>
-                                    {t('generate_invoices.error.missing_required_fields')}
-                                </Typography>
-                            )}
                         </Box>
-                        <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
-                            <Button
-                                type="submit"
-                                variant="contained"
-                                color="primary"
-                                disabled={serverUnavailable}
-                            >
-                                {t('generate_invoices.generate')}
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                color="secondary"
-                                onClick={handleClearForm}
-                                disabled={serverUnavailable}
-                            >
-                                {t('buttons.clear')}
-                            </Button>
-                        </Box>
-                    </Box>
-                </form>
-            </Box>
-        </Container>
+                    </form>
+                </Box>
+            </Container>
+        </LocalizationProvider>
     );
 }
 

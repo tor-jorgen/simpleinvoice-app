@@ -2,14 +2,6 @@ import {FormControl, InputLabel, MenuItem, Select} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
 
-const Status = Object.freeze({
-    CREATED: 'CREATED',
-    DELIVERED: 'DELIVERED',
-    PAID: 'PAID',
-    REPLACED: 'REPLACED',
-    CANCELLED: 'CANCELLED'
-});
-
 const SelectStatus = ({current, selectable, onChange}) => {
     const {t} = useTranslation();
     return (
@@ -29,4 +21,3 @@ const SelectStatus = ({current, selectable, onChange}) => {
 }
 
 export default SelectStatus;
-export {Status};
