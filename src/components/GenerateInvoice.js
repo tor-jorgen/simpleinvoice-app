@@ -13,6 +13,7 @@ import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {dateAddDaysAndToString} from '../utils/dateUtils'
+import getHouseholds from "../api/household";
 
 const columns = [
     {
@@ -92,9 +93,13 @@ function GenerateInvoice() {
 
     // Fetch config, products, households
     useEffect(() => {
+        setLoading(true);
+        setLoadError("");
+        getHouseholds(true)
+            .then(households => setHouseholds(households))
+            .catch(() => setLoadError(t('common.error.load_failed')));
+
         async function fetchData() {
-            setLoading(true);
-            setLoadError("");
             try {
                 const productRes = await fetch(`${API_BASE_URL}/products?active_only=true`);
                 if (!productRes.ok) throw new Error('Failed to fetch products');
@@ -106,33 +111,6 @@ function GenerateInvoice() {
                     arr = productData;
                 }
                 setProducts(Array.isArray(arr) ? arr : []);
-
-                const hhRes = await fetch(`${API_BASE_URL}/households?active_only=true`);
-                if (!hhRes.ok) throw new Error('Failed to fetch households');
-                const hhData = await hhRes.json();
-                let hhArr = [];
-                if (hhData && Array.isArray(hhData.households)) {
-                    hhArr = hhData.households.map(hh => ({
-                        id: hh.id,
-                        name: hh.name,
-                        address: hh.address,
-                        zipCode: hh.zip_code,
-                        city: hh.city,
-                        country: hh.country,
-                        persons: (hh.persons || []).map(person => ({
-                            id: person.id,
-                            firstName: person.first_name,
-                            lastName: person.last_name,
-                            email: person.email_address,
-                            phone: person.phone_number,
-                        })),
-                        tags: (hh.tags || []).map(tag => ({
-                            id: tag.id,
-                            name: tag.name,
-                        })),
-                    }));
-                }
-                setHouseholds(Array.isArray(hhArr) ? hhArr : []);
                 setLoading(false);
             } catch (err) {
                 setLoading(false);
