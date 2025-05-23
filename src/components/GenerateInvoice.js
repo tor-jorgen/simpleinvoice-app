@@ -250,7 +250,7 @@ function GenerateInvoice() {
     const handleSubmit = async (e) => {
         console.log('handleSubmit')
         e.preventDefault();
-        setErrors('')
+        setErrors({})
         setSubmitError("");
         if (!validate()) return;
         // Prepare invoice data for POST
@@ -301,7 +301,7 @@ function GenerateInvoice() {
                 let ids = generatedInvoices.invoice_ids
                 console.log('Response: ', ids)
                 // Display the generated invoices
-                navigate('/invoices', {state: {ids}});
+                navigate('/invoices2', {state: {ids}});
             }
         } catch (err) {
             setSubmitError(t('common.error.server_unavailable'));
@@ -441,8 +441,8 @@ function GenerateInvoice() {
                                                 onChange={val => handleLineChange(line.id, 'productId', val)}
                                                 label={t('generate_invoices.product')}
                                                 disabled={serverUnavailable}
-                                                error={!!errors[`product-${idx}`]}
-                                                helperText={errors[`product-${idx}`]}
+                                                error={errors && !!errors[`product-${idx}`]}
+                                                helperText={errors && errors[`product-${idx}`]}
                                                 name={`product-${idx}`}
                                                 inputRef={el => productInputRefs.current[idx] = el}
                                             />
@@ -480,7 +480,8 @@ function GenerateInvoice() {
                     </Box>
                     <Box sx={{mx: 'auto', mt: 2}}>
                         <Box sx={{mx: 'auto', mt: 2}}>
-                            <EnhancedTable header={t('generate_invoices.table.title')} columns={columns}
+                            <EnhancedTable header={t('generate_invoices.table.title')} error={errors && errors.households}
+                                           columns={columns}
                                            rows={toHouseholdLines()}
                                            initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
                                            canEdit={_ => {
@@ -496,10 +497,13 @@ function GenerateInvoice() {
                                                return false;
                                            }}
                                            onShowDoc={_ => {
+                                           }}
+                                           onSelected={selected => {
+                                               setCheckedHouseholds(selected)
                                            }}/>
-                            {errors.households && (
+                            {Object.keys(errors).length > 0 && (
                                 <Typography color="error" sx={{mt: 1}}>
-                                    {errors.households}
+                                    {t('x', 'Generating invoices failed. Scroll up to se the errors')}
                                 </Typography>
                             )}
                         </Box>

@@ -113,7 +113,7 @@ EnhancedTableHead.propTypes = {
     rowCount: PropTypes.number.isRequired,
 };
 
-function EnhancedTableToolbar({header, numSelected}) {
+function EnhancedTableToolbar({header, error, numSelected}) {
     const {t} = useTranslation();
     return (
         <Toolbar
@@ -147,6 +147,11 @@ function EnhancedTableToolbar({header, numSelected}) {
                     {header}
                 </Typography>
             )}
+            {error && (
+                <Typography color="error" sx={{mt: 1, flex: '1 1 100%'}}>
+                    {error}
+                </Typography>
+            )}
             {numSelected > 0 ? (
                 <Tooltip title={t('invoices.table.delete_tooltip')}>
                     <IconButton>
@@ -170,6 +175,7 @@ function padding(column) {
 
 export default function EnhancedTable({
                                           header,
+                                          error,
                                           columns,
                                           rows,
                                           initialOrderBy,
@@ -180,6 +186,7 @@ export default function EnhancedTable({
                                           onDelete,
                                           canShowDoc,
                                           onShowDoc,
+                                          onSelected,
                                           loadError
                                       }) {
     const {t} = useTranslation();
@@ -200,12 +207,12 @@ export default function EnhancedTable({
     };
 
     const handleSelectAllClick = (event) => {
+        let newSelected = []
         if (event.target.checked) {
-            const newSelected = rows.map((n) => n.id);
-            setSelected(newSelected);
-            return;
+            newSelected = rows.map((n) => n.id);
         }
-        setSelected([]);
+        setSelected(newSelected);
+        onSelected(newSelected);
     };
 
     const handleClick = (event, id) => {
@@ -230,6 +237,7 @@ export default function EnhancedTable({
             );
         }
         setSelected(newSelected);
+        onSelected(newSelected)
     };
 
     const handleChangePage = (event, newPage) => {
@@ -372,7 +380,7 @@ export default function EnhancedTable({
             </Box>
 
             <Paper sx={{width: '100%', mb: 2}}>
-                <EnhancedTableToolbar header={header} numSelected={selected.length}/>
+                <EnhancedTableToolbar header={header} error={error} numSelected={selected.length}/>
                 <TableContainer>
                     <Table
                         sx={{minWidth: 750}}
