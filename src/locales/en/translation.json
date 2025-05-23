@@ -239,7 +239,6 @@
   "generate_invoices": {
     "title": "Generate Invoices",
     "details": "Invoice Details",
-    "status": "Status",
     "due_date": "Due Date",
     "tags": "Tags",
     "invoice_lines": "Invoice Lines",
