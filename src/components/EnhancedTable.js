@@ -135,7 +135,7 @@ function EnhancedTableToolbar({header, error, numSelected}) {
                     variant="subtitle1"
                     component="div"
                 >
-                    {numSelected} selected
+                    {numSelected} {t('enhanced_table.selected')}
                 </Typography>
             ) : (
                 <Typography
@@ -200,6 +200,45 @@ export default function EnhancedTable({
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
 
+    const toString = value => {
+        if (Array.isArray(value)) {
+            return value.join(', ');
+        } else if (value instanceof Date) {
+            return value.toLocaleDateString();
+        } else {
+            return (value || '').toString();
+        }
+    }
+
+    const containsFilterText = (row, filter) => {
+        for (const column of columns) {
+            if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    const visibleRows = React.useMemo(
+        () =>
+            [...rows]
+                .sort(getComparator(order, orderBy))
+                .filter(row => {
+                    if (!filterText) {
+                        return true;
+                    }
+
+                    for (const filter of filterText.split('|')) {
+                        if (!containsFilterText(row, filter)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                })
+                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
+        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
+    );
+
     const handleRequestSort = (event, property) => {
         const isAsc = orderBy === property && order === Order.ASCENDING;
         setOrder(isAsc ? Order.DESCENDING : Order.ASCENDING);
@@ -209,7 +248,7 @@ export default function EnhancedTable({
     const handleSelectAllClick = (event) => {
         let newSelected = []
         if (event.target.checked) {
-            newSelected = rows.map((n) => n.id);
+            newSelected = visibleRows.map((n) => n.id);
         }
         setSelected(newSelected);
         onSelected(newSelected);
@@ -249,53 +288,9 @@ export default function EnhancedTable({
         setPage(0);
     };
 
-    const handleChangeDense = (event) => {
-        setDense(event.target.checked);
-    };
-
     // Avoid a layout jump when reaching the last page with empty rows.
     const emptyRows =
         page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
-
-    const toString = value => {
-        if (Array.isArray(value)) {
-            return value.join(', ');
-        } else if (value instanceof Date) {
-            return value.toLocaleDateString();
-        } else {
-            return (value || '').toString();
-        }
-    }
-
-    const containsFilterText = (row, filter) => {
-        for (const column of columns) {
-            if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    const visibleRows = React.useMemo(
-        () =>
-            [...rows]
-                .sort(getComparator(order, orderBy))
-                .filter(row => {
-                    if (!filterText) {
-                        return true;
-                    }
-
-                    for (const filter of filterText.split('|')) {
-                        if (!containsFilterText(row, filter)) {
-                            return false;
-                        }
-                    }
-                    ;
-                    return true;
-                })
-                .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
-    );
 
     const column = (row, name) => {
         const cellValue = row[name];
@@ -394,7 +389,7 @@ export default function EnhancedTable({
                             orderBy={orderBy}
                             onSelectAllClick={handleSelectAllClick}
                             onRequestSort={handleRequestSort}
-                            rowCount={rows.length}
+                            rowCount={visibleRows.length}
                         />
                         <TableBody>
                             {visibleRows.map((row, index) => {
