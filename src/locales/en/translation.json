@@ -3,13 +3,24 @@
     "yes": "Yes",
     "no": "No",
     "required": "Required",
-    "server_unavailable": "Server unavailable. Please try again later.",
     "error": {
+      "server_unavailable": "Server unavailable. Please try again later.",
+      "load_failed": "Failed to load data from server. Please check your connection or try again.",
       "title": "Error!"
     }
   },
   "currency": {
     "symbol": "£"
+  },
+  "select_status": {
+    "label": "Status",
+    "status": {
+      "CREATED": "Created",
+      "DELIVERED": "Delivered",
+      "PAID": "Paid",
+      "REPLACED": "Replaced",
+      "CANCELLED": "Cancelled"
+    }
   },
   "sidebar": {
     "open_invoices": "Open Invoices",
@@ -220,14 +231,12 @@
     "file_to_import": "File to Import",
     "file_to_import_help": "Note that this will create duplicates if the household already exists.",
     "import_households_button": "Import",
-    "import_error": "Failed to import users!",
-    "error": {
-      "title": "Error"
-    }
+    "import_error": "Failed to import users!"
   },
-  "generate_invoice": {
-    "title": "Generate Invoice",
+  "generate_invoices": {
+    "title": "Generate Invoices",
     "details": "Invoice Details",
+    "status": "Status",
     "due_date": "Due Date",
     "select_households": "Select Households",
     "select_products": "Select Products",
@@ -239,7 +248,14 @@
     "at_least_one_household_required": "At least one household is required.",
     "deselect_all_households": "Deselect All",
     "select_all_households": "Select All",
-    "generate_invoice_error": "Failed to generate invoices. Server unavailable."
+    "error": {
+      "due_date_required": "Due date is required!",
+      "line_required": "At least one invoice line is required!",
+      "product_required": "Product is required!",
+      "quantity_required": "Quantity is required!",
+      "household_required": "At least one household must be selected!",
+      "generate_failed": "Failed to generate invoices!"
+    }
   },
   "tags": {
     "title": "Register Tags",

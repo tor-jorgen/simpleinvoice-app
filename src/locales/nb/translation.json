@@ -3,13 +3,24 @@
     "yes": "Ja",
     "no": "Nei",
     "required": "Påkrevd",
-    "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
     "error": {
+      "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
+      "load_failed": "Kunne ikke hente data fra server. Vennligst sjekk tilkoblingen og prøv igjen.",
       "title": "Feil!"
     }
   },
   "currency": {
     "symbol": "NOK"
+  },
+  "select_status": {
+    "label": "Status",
+    "status": {
+      "CREATED": "Opprettet",
+      "DELIVERED": "Levert",
+      "PAID": "Beltalt",
+      "REPLACED": "Erstattet",
+      "CANCELLED": "Kansellert"
+    }
   },
   "sidebar": {
     "open_invoices": "Åpne fakturaer",
@@ -222,9 +233,10 @@
     "import_households_button": "Importer",
     "import_error": "Import av brukere feilet!"
   },
-  "generate_invoice": {
-    "title": "Generer faktura",
+  "generate_invoices": {
+    "title": "Generer fakturaer",
     "details": "Fakturadetaljer",
+    "status": "Status",
     "due_date": "Forfallsdato",
     "select_households": "Velg husstander",
     "select_products": "Velg produkter",
@@ -236,7 +248,14 @@
     "at_least_one_household_required": "Minst én husstand er påkrevd.",
     "deselect_all_households": "Fjern alle",
     "select_all_households": "Velg alle",
-    "generate_invoice_error": "Kunne ikke generere fakturaer. Server utilgjengelig."
+    "error": {
+      "due_date_required": "Due date is required!",
+      "line_required": "Minst en fakturalinje er påkrevd!",
+      "product_required": "Produkt er påkrevd!",
+      "quantity_required": "Antall er påkrevd!",
+      "household_required": "Minst en husholdning er påkrevd!",
+      "generate_failed": "Generering feilet!"
+    }
   },
   "tags": {
     "title": "Registrer Tag",
@@ -310,7 +329,8 @@
     "delete": "Slett",
     "close": "Lukk",
     "yes": "Ja",
-    "no": "Nei"
+    "no": "Nei",
+    "clear": "Tøm"
   },
   "filter": {
     "field": "Filtrer på tekst (bruk | for å skille)",
