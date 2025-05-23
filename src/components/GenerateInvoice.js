@@ -12,8 +12,11 @@ import Status from '../model/Status';
 import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
-import {dateAddDaysAndToString} from '../utils/dateUtils'
+import {dateAddDays} from '../utils/dateUtils'
 import getHouseholds from "../api/household";
+import getProducts from "../api/product";
+import {DatePicker} from "@mui/x-date-pickers/DatePicker";
+import {getLocale} from "../utils/localUtils";
 
 const columns = [
     {
@@ -66,6 +69,8 @@ const columns = [
     },
 ];
 
+const initialLine = {id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0};
+
 // Helper for red dot
 const RedDot = () => (
     <span style={{color: red[500], marginLeft: 2, fontWeight: 'bold'}}>*</span>
@@ -79,8 +84,8 @@ function GenerateInvoice() {
     const [products, setProducts] = useState([]);
     const [households, setHouseholds] = useState([]);
     const [checkedHouseholds, setCheckedHouseholds] = useState([]);
-    const [invoiceLines, setInvoiceLines] = useState([]);
-    const [dueDate, setDueDate] = useState(dateAddDaysAndToString(settings.defaultDueDays));
+    const [invoiceLines, setInvoiceLines] = useState([initialLine]);
+    const [dueDate, setDueDate] = useState(dateAddDays(settings.defaultDueDays));
     const [selectedTags, setSelectedTags] = useState([]);
     const [loading, setLoading] = useState(true);
     const [errors, setErrors] = useState({});
@@ -91,42 +96,16 @@ function GenerateInvoice() {
     const productInputRefs = useRef([]);
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
 
-    // Fetch config, products, households
     useEffect(() => {
         setLoading(true);
-        setLoadError("");
-        getHouseholds(true)
-            .then(households => setHouseholds(households))
+        setLoadError('');
+        Promise.all([getHouseholds(true), getProducts(true)])
+            .then(([households, products]) => {
+                setHouseholds(households);
+                setProducts(products);
+                setLoading(false);
+            })
             .catch(() => setLoadError(t('common.error.load_failed')));
-
-        async function fetchData() {
-            try {
-                const productRes = await fetch(`${API_BASE_URL}/products?active_only=true`);
-                if (!productRes.ok) throw new Error('Failed to fetch products');
-                const productData = await productRes.json();
-                let arr = [];
-                if (productData && Array.isArray(productData.products)) {
-                    arr = productData.products;
-                } else if (Array.isArray(productData)) {
-                    arr = productData;
-                }
-                setProducts(Array.isArray(arr) ? arr : []);
-                setLoading(false);
-            } catch (err) {
-                setLoading(false);
-                setLoadError(t('common.error.load_failed'));
-            }
-        }
-
-        fetchData();
-    }, []);
-
-    useEffect(() => {
-        if (!invoiceLines || invoiceLines.length === 0) {
-            setInvoiceLines([
-                {id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}
-            ]);
-        }
     }, []);
 
     useEffect(() => {
@@ -147,7 +126,7 @@ function GenerateInvoice() {
     const handleAddLine = () => {
         setInvoiceLines([
             ...invoiceLines,
-            {id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0},
+            initialLine,
         ]);
         setTimeout(() => {
             const lastIdx = invoiceLines.length;
@@ -208,7 +187,7 @@ function GenerateInvoice() {
         // Prepare invoice data for POST
         const invoice = {
             status: Status.CREATED,
-            due_date: dueDate,
+            due_date: dueDate.toISOString(),
             total_price: invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
             currency: 'EUR',
             invoice_lines: invoiceLines.map((line, index) => ({
@@ -262,9 +241,9 @@ function GenerateInvoice() {
 
     // --- CLEAR FORM FUNCTION ---
     const handleClearForm = () => {
-        setInvoiceLines([{id: Math.random().toString(36).substring(2, 12), productId: '', quantity: 1, totalPrice: 0}]);
+        setInvoiceLines([initialLine]);
         setCheckedHouseholds([]);
-        setDueDate(dateAddDaysAndToString(settings.defaultDueDays));
+        setDueDate(dateAddDays(settings.defaultDueDays));
         setErrors({});
         setSubmitError("");
         setTimeout(() => {
@@ -319,10 +298,10 @@ function GenerateInvoice() {
     // Add a derived state to track if the server is unavailable
     const serverUnavailable = !!loadError;
 
-    if (loadingSettings || loading) return <Typography>{t('settings.loading', 'Loading...')}</Typography>;
+    if (loadingSettings || loading) return <Typography>{t('common.loading')}</Typography>;
 
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
             <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
                 <Box sx={{mx: 'auto', mt: 2}}>
                     <Paper sx={{p: 3}}>
@@ -355,12 +334,11 @@ function GenerateInvoice() {
                                 </Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{xs: 4, sm: 2}}>
-                                        <TextField label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
-                                                   type="date"
-                                                   value={dueDate ? dueDate : ''}
-                                                   onChange={handleDueDateChange} fullWidth margin="normal"
-                                                   InputLabelProps={{shrink: true}} inputProps={{required: false}}
-                                                   disabled={serverUnavailable}/>
+                                        <DatePicker label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
+                                                    value={dueDate}
+                                                    onChange={setDueDate} fullWidth margin="normal"
+                                                    renderInput={(params) => <TextField {...params} />}
+                                                    disabled={serverUnavailable}/>
                                     </Grid>
                                     <Grid size={{xs: 10, sm: 6}}>
                                         <TagControl disabled={serverUnavailable}

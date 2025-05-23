@@ -1,0 +1,37 @@
+import {enUS, nb, nn} from 'date-fns/locale';
+
+const ENGLISH = 'en';
+const NORWEGIAN = 'nb';
+
+const US_LOCALE = {locale: enUS, languageCode: ENGLISH, labelKey: 'user_settings.english'};
+const supportedLocales = [
+    US_LOCALE,
+    {locale: nb, languageCode: NORWEGIAN, labelKey: 'user_settings.norwegian'}
+];
+
+const toLocale = (language) => {
+    for (const l of supportedLocales) {
+        if (language === l.languageCode) {
+            return l;
+        }
+    }
+    // Default locale
+    return US_LOCALE;
+}
+
+const getLanguage = () => {
+    // Get language stored by user or language from browser
+    const lang = localStorage.getItem('language') || navigator.language;
+    if (lang === NORWEGIAN || lang === nb.code || lang === nn.code) {
+        return NORWEGIAN;
+    } else {
+        // Default language
+        return ENGLISH;
+    }
+}
+
+const getLocale = () => {
+    return toLocale(getLanguage());
+}
+
+export {supportedLocales, getLanguage, getLocale};
