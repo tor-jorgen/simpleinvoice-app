@@ -254,6 +254,7 @@
     },
     "generate": "Generate",
     "error": {
+      "missing_required_fields": "Kan ikke generere fakturaer fordi påkrevde felt ikke er fylt ut! Scroll opp for å se feilene.",
       "due_date_required": "Forfallsdato er påkrevd!",
       "line_required": "Minst en fakturalinje er påkrevd!",
       "product_required": "Produkt er påkrevd!",

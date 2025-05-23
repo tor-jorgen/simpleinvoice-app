@@ -503,7 +503,7 @@ function GenerateInvoice() {
                                            }}/>
                             {Object.keys(errors).length > 0 && (
                                 <Typography color="error" sx={{mt: 1}}>
-                                    {t('x', 'Generating invoices failed. Scroll up to se the errors')}
+                                    {t('generate_invoices.error.missing_required_fields')}
                                 </Typography>
                             )}
                         </Box>
