@@ -113,7 +113,7 @@ EnhancedTableHead.propTypes = {
     rowCount: PropTypes.number.isRequired,
 };
 
-function EnhancedTableToolbar({header, error, numSelected}) {
+function EnhancedTableToolbar({header, error, numSelected, canDeleteInHeader}) {
     const {t} = useTranslation();
     return (
         <Toolbar
@@ -152,7 +152,7 @@ function EnhancedTableToolbar({header, error, numSelected}) {
                     {error}
                 </Typography>
             )}
-            {numSelected > 0 ? (
+            {canDeleteInHeader && numSelected > 0 ? (
                 <Tooltip title={t('invoices.table.delete_tooltip')}>
                     <IconButton>
                         <DeleteIcon/>
@@ -180,6 +180,7 @@ export default function EnhancedTable({
                                           rows,
                                           initialOrderBy,
                                           initialOrder,
+                                          canDeleteInHeader,
                                           canEdit,
                                           onEdit,
                                           canDelete,
@@ -375,7 +376,8 @@ export default function EnhancedTable({
             </Box>
 
             <Paper sx={{width: '100%', mb: 2}}>
-                <EnhancedTableToolbar header={header} error={error} numSelected={selected.length}/>
+                <EnhancedTableToolbar header={header} error={error} numSelected={selected.length}
+                                      canDeleteInHeader={canDeleteInHeader}/>
                 <TableContainer>
                     <Table
                         sx={{minWidth: 750}}
