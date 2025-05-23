@@ -177,6 +177,8 @@
       "invoice_number": "#",
       "household": "Husholdning",
       "address": "Adresse",
+      "zip_code": "Postnummer",
+      "city": "Sted",
       "status": "Status",
       "generated_time": "Opprettet",
       "due_date": "Forfallsdato",

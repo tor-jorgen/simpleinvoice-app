@@ -177,6 +177,8 @@
       "invoice_number": "#",
       "household": "Household",
       "address": "Address",
+      "zip_code": "Zip code",
+      "city": "City",
       "status": "Status",
       "generated_time": "Generated",
       "due_date": "Due Date",
