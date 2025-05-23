@@ -484,6 +484,7 @@ function GenerateInvoice() {
                                            columns={columns}
                                            rows={toHouseholdLines()}
                                            initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
+                                           canDeleteInHeader={false}
                                            canEdit={_ => {
                                                return false;
                                            }}
