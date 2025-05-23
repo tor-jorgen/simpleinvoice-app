@@ -3,6 +3,7 @@
     "yes": "Yes",
     "no": "No",
     "required": "Required",
+    "loading": "Loading...",
     "error": {
       "server_unavailable": "Server unavailable. Please try again later.",
       "load_failed": "Failed to load data from server. Please check your connection or try again.",

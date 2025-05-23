@@ -17,6 +17,7 @@ const getHouseholds = async (activeOnly) => {
             zipCode: household.zip_code,
             city: household.city,
             country: household.country,
+            inactive: household.inactive,
             persons: (household.persons || []).map(person => ({
                 id: person.id,
                 firstName: person.first_name,
