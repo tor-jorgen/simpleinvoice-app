@@ -137,67 +137,6 @@ function GenerateInvoice() {
         }));
     };
 
-    // const handleAddToArray = (array, line) => {
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         [array]: [...prev[array], {...line}]
-    //     }));
-    //     setShouldFocusProduct(true);
-    // };
-    //
-    // const handleUpdateArray = (array, field, index, value) => {
-    //     const newlines = [...formData[array]];
-    //     newlines[index] = {
-    //         ...newlines[index],
-    //         [field]: value
-    //     };
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         [array]: newlines
-    //     }));
-    // };
-    //
-    // const handleReplaceArray = (array, values) => {
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         [array]: values
-    //     }));
-    // };
-    //
-    // const handleRemoveFromArray = (array, index) => {
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         [array]: prev[array].filter((_, i) => i !== index)
-    //     }));
-    // };
-
-    // const handleAddInvoiceLine = () => {
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         invoiceLines: [...prev.invoiceLines, {...initialLine}]
-    //     }));
-    //     setShouldFocusProduct(true);
-    // };
-    //
-    // const handleUpdateInvoiceLine = (index, field, value) => {
-    //     const newlines = [...formData.invoiceLines];
-    //     newlines[index] = {
-    //         ...newlines[index],
-    //         [field]: value
-    //     };
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         invoiceLines: newlines
-    //     }));
-    // };
-    //
-    // const handleRemoveLine = (index) => {
-    //     setFormData(prev => ({
-    //         ...prev,
-    //         invoiceLines: prev.invoiceLines.filter((_, i) => i !== index)
-    //     }));
-    // };
-
     const validate = () => {
         const newErrors = {};
         if (!formData.dueDate) {
@@ -281,7 +220,7 @@ function GenerateInvoice() {
         setFormData(initialFormState);
         setErrors({});
         setSubmitError('');
-        focusItem(dueDateInputRef)
+        setShouldFocusDueDate(true);
     };
 
     const handleClearLastInvoiceLine = () => {
@@ -305,9 +244,6 @@ function GenerateInvoice() {
             }
         })
     }
-
-    // Add a derived state to track if the server is unavailable
-    const serverUnavailable = !!loadError;
 
     if (loadingSettings || loading) return <Typography>{t('common.loading')}</Typography>;
 
@@ -337,8 +273,8 @@ function GenerateInvoice() {
                                 p: 4,
                                 mx: 'auto',
                                 mt: 2,
-                                opacity: serverUnavailable ? 0.5 : 1,
-                                pointerEvents: serverUnavailable ? 'none' : 'auto'
+                                opacity: !!loadError ? 0.5 : 1,
+                                pointerEvents: !!loadError ? 'none' : 'auto'
                             }}>
                                 <Typography variant="h5" gutterBottom sx={{mb: 2}}>
                                     {t('generate_invoices.details')}
@@ -360,11 +296,10 @@ function GenerateInvoice() {
                                                             inputRef: dueDateInputRef
                                                         }
                                                     }}
-                                            // inputRef={n => dueDateInputRef.current = n}
                                         />
                                     </Grid>
                                     <Grid size={{xs: 10, sm: 6}}>
-                                        <TagControl disabled={serverUnavailable}
+                                        <TagControl disabled={!!loadError}
                                                     label={t('generate_invoices.tags')}
                                                     selectedTags={formData.tags}
                                                     onChange={e => handleReplaceArray(setFormData, 'tags', e.target.value)}/>
@@ -391,7 +326,7 @@ function GenerateInvoice() {
                                                     value={line.productId}
                                                     onChange={val => handleUpdateArray(formData, setFormData, 'invoiceLines', 'productId', idx, val)}
                                                     label={t('generate_invoices.product')}
-                                                    disabled={serverUnavailable}
+                                                    disabled={!!loadError}
                                                     error={errors && !!errors[`product-${idx}`]}
                                                     helperText={errors && errors[`product-${idx}`]}
                                                     name={`product-${idx}`}
@@ -403,13 +338,13 @@ function GenerateInvoice() {
                                                            value={line.quantity}
                                                            onChange={e => handleUpdateArray(formData, setFormData, 'invoiceLines', 'quantity', idx, e.target.value)}
                                                            inputProps={{min: 1, required: false}} fullWidth
-                                                           disabled={serverUnavailable}/>
+                                                           disabled={!!loadError}/>
                                             </Grid>
                                             <Grid>
                                                 <IconButton
                                                     onClick={() => handleRemoveFromArray(setFormData, 'invoiceLines', idx)}
                                                     color="error"
-                                                    disabled={serverUnavailable}>
+                                                    disabled={!!loadError}>
                                                     <DeleteIcon/>
                                                 </IconButton>
                                             </Grid>
@@ -418,7 +353,7 @@ function GenerateInvoice() {
                                     <Button variant="outlined"
                                             onClick={_ => handleAddToArray(setFormData, 'invoiceLines', initialInvoiceLine)}
                                             sx={{mt: 1, mr: 1}}
-                                            disabled={serverUnavailable}>
+                                            disabled={!!loadError}>
                                         <AddIcon/> {t('generate_invoices.add_invoice_line')}
                                     </Button>
                                     <Button
@@ -426,7 +361,7 @@ function GenerateInvoice() {
                                         color="secondary"
                                         onClick={handleClearLastInvoiceLine}
                                         sx={{mt: 1}}
-                                        disabled={serverUnavailable || formData.invoiceLines.length === 0}
+                                        disabled={!!loadError || formData.invoiceLines.length === 0}
                                     >
                                         {t('generate_invoices.clear_last_invoice_line')}
                                     </Button>
@@ -496,7 +431,7 @@ function GenerateInvoice() {
                                     type="submit"
                                     variant="contained"
                                     color="primary"
-                                    disabled={serverUnavailable}
+                                    disabled={!!loadError}
                                 >
                                     {t('generate_invoices.generate')}
                                 </Button>
@@ -504,7 +439,7 @@ function GenerateInvoice() {
                                     variant="outlined"
                                     color="secondary"
                                     onClick={handleClearForm}
-                                    disabled={serverUnavailable}
+                                    disabled={!!loadError}
                                 >
                                     {t('buttons.clear')}
                                 </Button>
