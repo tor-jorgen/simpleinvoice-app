@@ -138,7 +138,7 @@ const initialFormState = {
     dueDate: getInitialDueDate(new Date()),
     household: {},
     status: defaultStatus,
-    invoice_file_path: '',
+    invoice_file_path: null,
     lines: [],
     tags: [],
 };
@@ -890,7 +890,7 @@ function Invoices2() {
                                    onDelete={invoiceId => {
                                    }}
                                    canShowDoc={(invoiceId) => {
-                                       return getInvoice(invoiceId).status !== INVOICE_STATUS_CREATED;
+                                       return !!getInvoice(invoiceId).invoice_file_path;
                                    }}
                                    onShowDoc={(invoiceId) => {
                                        fetchPdfDocument(getInvoice(invoiceId).id, () => {
