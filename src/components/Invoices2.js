@@ -133,7 +133,7 @@ const getInitialDueDate = (generatedTime) => {
 
 const initialFormState = {
     id: '',
-    invoice_number: '',
+    invoice_number: 0,
     generatedTime: new Date(),
     dueDate: getInitialDueDate(new Date()),
     household: {},
@@ -181,7 +181,7 @@ function parseDate(date) {
 function mapInvoice(invoice) {
     return {
         id: invoice.id,
-        invoice_number: invoice.invoice_number !== undefined && invoice.invoice_number !== null ? String(invoice.invoice_number) : '',
+        invoice_number: invoice.invoice_number !== undefined && invoice.invoice_number !== null ? invoice.invoice_number : 0,
         status: invoice.status,
         generatedTime: parseDate(invoice.generated_date),
         dueDate: parseDate(invoice.due_date),
@@ -234,7 +234,7 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
         queryParam = `?ids=${selectedItems.join(',')}`;
     }
 
-    fetch(`${API_BASE_URL || 'http://localhost:8080'}/invoices${queryParam}`)
+    fetch(`${API_BASE_URL}/invoices${queryParam}`)
         .then(res => res.json())
         .then(data => {
             if (data && Array.isArray(data.invoices)) {
