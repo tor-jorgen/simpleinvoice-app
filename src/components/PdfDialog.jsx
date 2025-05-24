@@ -64,7 +64,7 @@ const PdfDialog = ({titleKey, pdfDocumentUrl, onClose}) => {
                             if (onClose) {
                                 onClose()
                             }
-                        }}>{t('common.close', 'Close')}</Button>
+                        }}>{t('buttons.close')}</Button>
                 </DialogActions>
             </Dialog>
         </>

@@ -18,6 +18,7 @@ import getProducts from "../api/product";
 import {DatePicker} from "@mui/x-date-pickers/DatePicker";
 import {getLocale} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
+import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
 
 const columns = [
     {
@@ -136,39 +137,40 @@ function GenerateInvoice() {
         }));
     };
 
-    const handleAddToArray = (array, line) => {
-        setFormData(prev => ({
-            ...prev,
-            [array]: [...prev[array], {...line}]
-        }));
-        setShouldFocusProduct(true);
-    };
+    // const handleAddToArray = (array, line) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         [array]: [...prev[array], {...line}]
+    //     }));
+    //     setShouldFocusProduct(true);
+    // };
+    //
+    // const handleUpdateArray = (array, field, index, value) => {
+    //     const newlines = [...formData[array]];
+    //     newlines[index] = {
+    //         ...newlines[index],
+    //         [field]: value
+    //     };
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         [array]: newlines
+    //     }));
+    // };
+    //
+    // const handleReplaceArray = (array, values) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         [array]: values
+    //     }));
+    // };
+    //
+    // const handleRemoveFromArray = (array, index) => {
+    //     setFormData(prev => ({
+    //         ...prev,
+    //         [array]: prev[array].filter((_, i) => i !== index)
+    //     }));
+    // };
 
-    const handleUpdateArray = (array, field, index, value) => {
-        const newlines = [...formData[array]];
-        newlines[index] = {
-            ...newlines[index],
-            [field]: value
-        };
-        setFormData(prev => ({
-            ...prev,
-            [array]: newlines
-        }));
-    };
-
-    const handleReplaceArray = (array, values) => {
-        setFormData(prev => ({
-            ...prev,
-            [array]: values
-        }));
-    };
-
-    const handleRemoveFromArray = (array, index) => {
-        setFormData(prev => ({
-            ...prev,
-            [array]: prev[array].filter((_, i) => i !== index)
-        }));
-    };
     // const handleAddInvoiceLine = () => {
     //     setFormData(prev => ({
     //         ...prev,
@@ -275,30 +277,18 @@ function GenerateInvoice() {
         }
     };
 
-    // --- CLEAR FORM FUNCTION ---
     const handleClearForm = () => {
         setFormData(initialFormState);
-        // setCheckedHouseholds([]);
-        // setInvoiceLines([initialLine]);
-        // setDueDate(dateAddDays(settings.defaultDueDays));
         setErrors({});
-        setSubmitError("");
-        setTimeout(() => {
-            const input = productInputRefs.current[0];
-            if (input) {
-                input.focus();
-                if (input.setSelectionRange) {
-                    input.setSelectionRange(0, 0);
-                }
-            }
-        }, 0);
+        setSubmitError('');
+        focusItem(dueDateInputRef)
     };
 
     const handleClearLastInvoiceLine = () => {
         if (formData.invoiceLines.length > 0) {
             const lastIdx = formData.invoiceLines.length - 1;
-            handleRemoveFromArray('invoiceLines', lastIdx);
-            handleAddToArray('invoiceLines', initialInvoiceLine)
+            handleRemoveFromArray(setFormData, 'invoiceLines', lastIdx);
+            handleAddToArray(setFormData, 'invoiceLines', initialInvoiceLine)
             setShouldFocusProduct(true);
         }
     };
@@ -377,7 +367,7 @@ function GenerateInvoice() {
                                         <TagControl disabled={serverUnavailable}
                                                     label={t('generate_invoices.tags')}
                                                     selectedTags={formData.tags}
-                                                    onChange={e => handleReplaceArray('tags', e.target.value)}/>
+                                                    onChange={e => handleReplaceArray(setFormData, 'tags', e.target.value)}/>
                                     </Grid>
 
                                 </Grid>
@@ -399,7 +389,7 @@ function GenerateInvoice() {
                                                         value: product.id
                                                     }))}
                                                     value={line.productId}
-                                                    onChange={val => handleUpdateArray('invoiceLines', 'productId', idx, val)}
+                                                    onChange={val => handleUpdateArray(formData, setFormData, 'invoiceLines', 'productId', idx, val)}
                                                     label={t('generate_invoices.product')}
                                                     disabled={serverUnavailable}
                                                     error={errors && !!errors[`product-${idx}`]}
@@ -411,21 +401,22 @@ function GenerateInvoice() {
                                             <Grid size={{xs: 4, sm: 2}}>
                                                 <TextField label={t('generate_invoices.quantity')} type="number"
                                                            value={line.quantity}
-                                                           onChange={e => handleUpdateArray('invoiceLines', 'quantity', idx, e.target.value)}
+                                                           onChange={e => handleUpdateArray(formData, setFormData, 'invoiceLines', 'quantity', idx, e.target.value)}
                                                            inputProps={{min: 1, required: false}} fullWidth
                                                            disabled={serverUnavailable}/>
                                             </Grid>
                                             <Grid>
-                                                <IconButton onClick={() => handleRemoveFromArray('invoiceLines', idx)}
-                                                            color="error"
-                                                            disabled={serverUnavailable}>
+                                                <IconButton
+                                                    onClick={() => handleRemoveFromArray(setFormData, 'invoiceLines', idx)}
+                                                    color="error"
+                                                    disabled={serverUnavailable}>
                                                     <DeleteIcon/>
                                                 </IconButton>
                                             </Grid>
                                         </Grid>
                                     ))}
                                     <Button variant="outlined"
-                                            onClick={_ => handleAddToArray('invoiceLines', initialInvoiceLine)}
+                                            onClick={_ => handleAddToArray(setFormData, 'invoiceLines', initialInvoiceLine)}
                                             sx={{mt: 1, mr: 1}}
                                             disabled={serverUnavailable}>
                                         <AddIcon/> {t('generate_invoices.add_invoice_line')}
@@ -492,7 +483,7 @@ function GenerateInvoice() {
                                                onShowDoc={_ => {
                                                }}
                                                onSelected={selected => {
-                                                   handleReplaceArray('householdIds', selected);
+                                                   handleReplaceArray(setFormData, 'householdIds', selected);
                                                }}/>
                                 {Object.keys(errors).length > 0 && (
                                     <Typography color="error" sx={{mt: 1}}>
