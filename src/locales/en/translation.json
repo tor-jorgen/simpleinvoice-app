@@ -256,8 +256,9 @@
       "tags": "Tags"
     },
     "email_details": "E-mail details",
-    "email_title": "Title",
-    "email_title_help": "The e-mail title",
+    "send_email": "Send invoice on email (if recipient(s) has/have e-mail address)",
+    "email_subject": "Subject",
+    "email_subject_help": "The e-mail subject",
     "email_text": "Text",
     "email_text_help": "The e-mail text",
     "generate": "Generate",
@@ -268,6 +269,7 @@
       "product_required": "Product is required!",
       "quantity_required": "Quantity is required!",
       "household_required": "At least one household must be selected!",
+      "email_subject_required": "E-mail subject is required!",
       "generate_failed": "Failed to generate invoices!"
     }
   },

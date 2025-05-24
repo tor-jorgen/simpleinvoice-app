@@ -256,8 +256,9 @@
       "tags": "Merkelapper"
     },
     "email_details": "E-postdetaljer",
-    "email_title": "Tittel",
-    "email_title_help": "Tittel på e-posten",
+    "send_email": "Send faktura på e-post (hvis mottaker(e) har e-postadresse)",
+    "email_subject": "Tittel",
+    "email_subject_help": "Tittel på e-posten",
     "email_text": "Tekst",
     "email_text_help": "Følgetekst i e-posten",
     "generate": "Generer",
@@ -268,6 +269,7 @@
       "product_required": "Produkt er påkrevd!",
       "quantity_required": "Antall er påkrevd!",
       "household_required": "Minst en husholdning er påkrevd!",
+      "email_subject_required": "E-posttittel er påkrevd!",
       "generate_failed": "Generering feilet!"
     }
   },

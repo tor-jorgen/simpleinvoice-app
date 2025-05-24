@@ -8,7 +8,6 @@ import SearchableSelect from './SearchableSelect';
 import TagControl from './TagControl';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {API_BASE_URL} from "./Const";
-import Status from '../model/Status';
 import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -19,6 +18,7 @@ import {DatePicker} from "@mui/x-date-pickers/DatePicker";
 import {getLocale} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
 import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
+import Checkbox from '@mui/material/Checkbox';
 
 const columns = [
     {
@@ -88,7 +88,8 @@ function GenerateInvoice() {
         tags: [],
         invoiceLines: [initialInvoiceLine],
         householdIds: [],
-        emailTitle: '',
+        sendEmail: false,
+        emailSubject: '',
         emailText: ''
     };
 
@@ -130,10 +131,16 @@ function GenerateInvoice() {
     }, [shouldFocusDueDate, shouldFocusProduct]);
 
     const handleUpdateInvoice = (e) => {
-        const {name, value} = e.target;
+        const {name, value, type, checked} = e.target;
+        let v = null;
+        if (type === 'checkbox') {
+            v = checked;
+        } else {
+            v = value;
+        }
         setFormData(prev => ({
             ...prev,
-            [name]: value
+            [name]: v
         }));
     };
 
@@ -150,6 +157,9 @@ function GenerateInvoice() {
         if (!formData.householdIds || formData.householdIds.length === 0) {
             newErrors.householdIds = t('generate_invoices.error.household_required');
         }
+        if (formData.sendEmail && !formData.emailSubject) {
+            newErrors.emailSubject = t('generate_invoices.error.email_subject_required');
+        }
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -163,7 +173,6 @@ function GenerateInvoice() {
 
         // Prepare invoice data for POST
         const invoice = {
-            status: Status.CREATED,
             due_date: formData.dueDate.toISOString(),
             total_price: formData.invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
             currency: 'EUR',
@@ -176,6 +185,10 @@ function GenerateInvoice() {
             })),
             household_ids: formData.householdIds,
             tags: formData.tags,
+            email: formData.sendEmail ? {
+                subject: formData.emailSubject,
+                text: formData.emailText,
+            } : null
         };
         try {
             // POST to backend
@@ -366,32 +379,49 @@ function GenerateInvoice() {
                                         {t('generate_invoices.clear_last_invoice_line')}
                                     </Button>
                                 </Grid>
+
                                 <Typography variant="h6" sx={{mb: 2, mt: 2}}>
                                     {t('generate_invoices.email_details')}
                                 </Typography>
                                 <Grid container mt={2}>
                                     <Grid size={{xs: 12, sm: 12}}>
-                                        <TextField
-                                            fullWidth
-                                            label={t('generate_invoices.email_title')}
-                                            type="text"
-                                            value={formData.emailTitle}
+                                        <Checkbox
+                                            name={'sendEmail'}
+                                            checked={formData.sendEmail}
                                             onChange={handleUpdateInvoice}
-                                            helperText={t('generate_invoices.email_title_help')}
-                                            disabled={!!loadError}
+                                            inputProps={{'aria-label': 'controlled'}}
                                         />
+                                        <Typography variant="body2" component="label" sx={{ml: 1}}>
+                                            {t('generate_invoices.send_email')}
+                                        </Typography>
                                     </Grid>
-                                    <Grid size={{xs: 12, sm: 12}} mt={2}>
-                                        <TextField
-                                            fullWidth
-                                            label={t('generate_invoices.email_text')}
-                                            type="text"
-                                            value={formData.emailText}
-                                            onChange={handleUpdateInvoice}
-                                            helperText={t('generate_invoices.email_text_help')}
-                                            disabled={!!loadError}
-                                        />
-                                    </Grid>
+                                    {formData.sendEmail ? (
+                                        <>
+                                            <Grid size={{xs: 12, sm: 12}}>
+                                                <TextField
+                                                    fullWidth
+                                                    label={t('generate_invoices.email_subject')}
+                                                    type="text"
+                                                    value={formData.emailSubject}
+                                                    onChange={handleUpdateInvoice}
+                                                    disabled={!!loadError || !formData.sendEmail}
+                                                    error={errors && errors.emailSubject}
+                                                    helperText={(errors && errors.emailSubject) ? errors.emailSubject : t('generate_invoices.email_subject_help')}
+                                                />
+                                            </Grid>
+                                            <Grid size={{xs: 12, sm: 12}} mt={2}>
+                                                <TextField
+                                                    fullWidth
+                                                    label={t('generate_invoices.email_text')}
+                                                    type="text"
+                                                    value={formData.emailText}
+                                                    onChange={handleUpdateInvoice}
+                                                    helperText={t('generate_invoices.email_text_help')}
+                                                    disabled={!!loadError || !formData.sendEmail}
+                                                />
+                                            </Grid>
+                                        </>
+                                    ) : (<></>)}
                                 </Grid>
                             </Paper>
                         </Grid>
