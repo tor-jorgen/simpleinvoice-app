@@ -255,6 +255,11 @@
       "city": "City",
       "tags": "Tags"
     },
+    "email_details": "E-mail details",
+    "email_title": "Title",
+    "email_title_help": "The e-mail title",
+    "email_text": "Text",
+    "email_text_help": "The e-mail text",
     "generate": "Generate",
     "error": {
       "missing_required_fields": "Cannot generate invoices because required fields are missing! Scroll up to se the errors.",
