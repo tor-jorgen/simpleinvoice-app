@@ -90,13 +90,18 @@ function GenerateInvoice() {
         invoiceLines: [initialInvoiceLine],
         householdIds: [],
         sendEmail: false,
-        emailSubject: '',
-        emailText: ''
+    };
+
+    // To slow when having this in 'formState', since typing requires a fast state
+    const initialEmail = {
+        subject: null,
+        text: null,
     };
 
     const [products, setProducts] = useState([]);
     const [households, setHouseholds] = useState([]);
     const [formData, setFormData] = useState(initialFormState);
+    const [email, setEmail] = useState(initialEmail);
 
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
@@ -148,6 +153,14 @@ function GenerateInvoice() {
         }));
     };
 
+    const handleUpdateEmail = (e) => {
+        const {name, value} = e.target;
+        setEmail(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
     const validate = () => {
         const newErrors = {};
         if (!formData.dueDate) {
@@ -161,7 +174,7 @@ function GenerateInvoice() {
         if (!formData.householdIds || formData.householdIds.length === 0) {
             newErrors.householdIds = t('generate_invoices.error.household_required');
         }
-        if (formData.sendEmail && !formData.emailSubject) {
+        if (formData.sendEmail && !email.emailSubject) {
             newErrors.emailSubject = t('generate_invoices.error.email_subject_required');
         }
         setErrors(newErrors);
@@ -189,8 +202,8 @@ function GenerateInvoice() {
             household_ids: formData.householdIds,
             tags: formData.tags,
             email: formData.sendEmail ? {
-                subject: formData.emailSubject,
-                text: formData.emailText,
+                subject: email.emailSubject,
+                text: email.emailText,
             } : null
         };
 
@@ -214,6 +227,7 @@ function GenerateInvoice() {
 
     const handleClearForm = () => {
         setFormData(initialFormState);
+        setEmail(initialEmail);
         setErrors({});
         setSubmitError('');
         setShouldFocusDueDate(true);
@@ -263,7 +277,7 @@ function GenerateInvoice() {
                     </Paper>
                 </Box>
                 <Box>
-                    <form autoComplete="off" onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit}>
                         <Grid sx={{mx: 'auto'}}>
                             <Paper sx={{
                                 p: 4,
@@ -384,11 +398,12 @@ function GenerateInvoice() {
                                             <Grid size={{xs: 12, sm: 12}}>
                                                 <TextField
                                                     fullWidth
+                                                    name={'emailSubject'}
                                                     label={t('generate_invoices.email_subject')}
                                                     type="text"
-                                                    value={formData.emailSubject}
-                                                    onChange={handleUpdateInvoice}
-                                                    disabled={disabled || !formData.sendEmail}
+                                                    value={email.emailSubject}
+                                                    onChange={handleUpdateEmail}
+                                                    disabled={disabled}
                                                     error={errors && errors.emailSubject}
                                                     helperText={(errors && errors.emailSubject) ? errors.emailSubject : t('generate_invoices.email_subject_help')}
                                                 />
@@ -396,12 +411,15 @@ function GenerateInvoice() {
                                             <Grid size={{xs: 12, sm: 12}} mt={2}>
                                                 <TextField
                                                     fullWidth
+                                                    multiline
+                                                    minRows={4}
+                                                    name={'emailText'}
                                                     label={t('generate_invoices.email_text')}
                                                     type="text"
-                                                    value={formData.emailText}
-                                                    onChange={handleUpdateInvoice}
+                                                    value={email.emailText}
+                                                    onChange={handleUpdateEmail}
+                                                    disabled={disabled}
                                                     helperText={t('generate_invoices.email_text_help')}
-                                                    disabled={disabled || !formData.sendEmail}
                                                 />
                                             </Grid>
                                         </>
