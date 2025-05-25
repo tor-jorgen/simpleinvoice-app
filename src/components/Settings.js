@@ -1,7 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
     Box,
-    Button,
     Container,
     FormControl,
     Grid,
@@ -66,7 +65,7 @@ const Settings = () => {
         setSettings((prev) => ({...prev, [field]: e.target.value}));
     };
 
-    const handleSave = async (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
         try {
@@ -107,90 +106,89 @@ const Settings = () => {
                 </Paper>
             </Box>
 
-            <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
-                {/* Hidden ID field */}
-                <input type="hidden" value={settings.id}/>
-                <Box sx={{mb: 4}}>
-                    <Typography variant="h5" gutterBottom sx={{mb: 4}}>
-                        {t('settings.invoice_settings', 'Invoice Settings')}
-                    </Typography>
-                    <Grid container gap={2}>
-                        <Grid>
-                            <TextField
-                                label={t('settings.default_due_days', 'Default Due Days')}
-                                type="number"
-                                value={settings.default_due_days}
-                                onChange={handleChange('default_due_days')}
-                                inputProps={{min: 1}}
-                                helperText={t('settings.default_due_days_help')}
-                                sx={{width: 200}}
-                                disabled={!isServerSettings}
-                                inputRef={dueDaysRef}
-                            />
-                        </Grid>
-                        <Grid>
-                            <TextField
-                                label={t('settings.last_invoice_number')}
-                                type="number"
-                                value={settings.last_invoice_number}
-                                onChange={handleChange('last_invoice_number')}
-                                inputProps={{min: 0}}
-                                helperText={t('settings.last_invoice_number_help')}
-                                sx={{width: 200}}
-                                disabled={!isServerSettings}
-                            />
-                        </Grid>
-                        <Grid>
-                            <FormControl sx={{minWidth: 200}} disabled={!isServerSettings}>
-                                <InputLabel>{t('settings.default_currency', 'Default Currency')}</InputLabel>
-                                <Select
-                                    value={settings.default_currency}
-                                    onChange={handleChange('default_currency')}
-                                    label={t('settings.default_currency')}
-                                    disabled={!isServerSettings}
-                                >
-                                    <MenuItem value="NOK">NOK</MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Grid>
-                        <Grid size={{xs: 12, sm: 12}}>
-                            <TextField
-                                fullWidth
-                                name={'default_email_subject'}
-                                label={t('settings.default_email_subject')}
-                                type="text"
-                                value={settings.default_email_subject}
-                                onChange={handleChange('default_email_subject')}
-                                disabled={!isServerSettings}
-                            />
-                        </Grid>
-                        <Grid size={{xs: 12, sm: 12}} mt={2}>
-                            <TextField
-                                fullWidth
-                                multiline
-                                minRows={4}
-                                name={'default_email_text'}
-                                label={t('settings.default_email_text')}
-                                type="text"
-                                value={settings.default_email_text}
-                                onChange={handleChange('default_email_text')}
-                                disabled={!isServerSettings}
-                            />
-                        </Grid>
+            <Box>
+                <form onSubmit={handleSubmit}>
+                    <Grid sx={{mx: 'auto'}}>
+                        <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
+                            <input type="hidden" value={settings.id}/>
+                            <Typography variant="h5" gutterBottom sx={{mb: 4}}>
+                                {t('settings.invoice_settings')}
+                            </Typography>
+                            <Grid container gap={2}>
+                                <Grid>
+                                    <TextField
+                                        label={t('settings.default_due_days', 'Default Due Days')}
+                                        type="number"
+                                        value={settings.default_due_days}
+                                        onChange={handleChange('default_due_days')}
+                                        inputProps={{min: 1}}
+                                        helperText={t('settings.default_due_days_help')}
+                                        sx={{width: 200}}
+                                        disabled={!isServerSettings}
+                                        inputRef={dueDaysRef}
+                                    />
+                                </Grid>
+                                <Grid>
+                                    <TextField
+                                        label={t('settings.last_invoice_number')}
+                                        type="number"
+                                        value={settings.last_invoice_number}
+                                        onChange={handleChange('last_invoice_number')}
+                                        inputProps={{min: 0}}
+                                        helperText={t('settings.last_invoice_number_help')}
+                                        sx={{width: 200}}
+                                        disabled={!isServerSettings}
+                                    />
+                                </Grid>
+                                <Grid>
+                                    <FormControl sx={{minWidth: 200}} disabled={!isServerSettings}>
+                                        <InputLabel>{t('settings.default_currency', 'Default Currency')}</InputLabel>
+                                        <Select
+                                            value={settings.default_currency}
+                                            onChange={handleChange('default_currency')}
+                                            label={t('settings.default_currency')}
+                                            disabled={!isServerSettings}
+                                        >
+                                            <MenuItem value="NOK">NOK</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                                    {t('settings.email_settings')}
+                                </Typography>
+                                <Grid size={{xs: 12, sm: 12}}>
+                                    <TextField
+                                        fullWidth
+                                        name={'default_email_subject'}
+                                        label={t('settings.default_email_subject')}
+                                        type="text"
+                                        value={settings.default_email_subject}
+                                        onChange={handleChange('default_email_subject')}
+                                        disabled={!isServerSettings}
+                                    />
+                                </Grid>
+                                <Grid size={{xs: 12, sm: 12}} mt={2}>
+                                    <TextField
+                                        fullWidth
+                                        multiline
+                                        minRows={4}
+                                        name={'default_email_text'}
+                                        label={t('settings.default_email_text')}
+                                        type="text"
+                                        value={settings.default_email_text}
+                                        onChange={handleChange('default_email_text')}
+                                        disabled={!isServerSettings}
+                                    />
+                                </Grid>
+                            </Grid>
+                            <Grid mt={2}>
+                                <SpinnerButton name={t('buttons.save')} busy={saving}
+                                               disabled={saving || !isServerSettings}/>
+                            </Grid>
+                        </Paper>
                     </Grid>
-                </Box>
-                <SpinnerButton name={t('buttons.save')} busy={saving}
-                               disabled={saving || !isServerSettings}/>
-
-                <Button
-                    variant="contained"
-                    onClick={handleSave}
-                    sx={{backgroundColor: 'primary.main'}}
-                    disabled={saving || !isServerSettings}
-                >
-                    {t('settings.save', 'Save')}
-                </Button>
-            </Paper>
+                </form>
+            </Box>
         </Container>
     );
 }
