@@ -1,26 +1,38 @@
 import {API_BASE_URL} from "../components/Const";
 
 const generateInvoices = async (invoice) => {
-    const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-        },
-        body: JSON.stringify(invoice),
-    });
-    if (response.ok) {
-        return await response.json();
-    } else {
-        let errorText = '';
-        try {
-            errorText = await response.text();
-        } catch (e) {
-            console.error('Could not retrieve error text')
+    let result = {
+        ok: true,
+        status: 0,
+        statusText: '',
+        invoiceIds: [],
+        errorText: '',
+    };
+    try {
+        const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            },
+            body: JSON.stringify(invoice),
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (response.ok) {
+            const json = await response.json();
+            result.invoiceIds = json.invoice_ids;
+        } else {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to generate invoices!: ', errorText)
         }
-        console.error('Failed to generate invoices!: ', errorText)
-        throw new Error('Failed to generate invoices!')
+    } catch (e) {
+        console.error('Failed to generate invoices!: ', e)
+        result.ok = false;
     }
+    return result;
 }
 
 export {generateInvoices};
