@@ -7,7 +7,6 @@ import {useTranslation} from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
 import TagControl from './TagControl';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
-import {API_BASE_URL} from "./Const";
 import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -19,6 +18,8 @@ import {getLocale} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
 import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
 import Checkbox from '@mui/material/Checkbox';
+import {generateInvoices} from "../api/invoice";
+import SpinnerButton from "./SpinnerButton";
 
 const columns = [
     {
@@ -97,8 +98,9 @@ function GenerateInvoice() {
     const [households, setHouseholds] = useState([]);
     const [formData, setFormData] = useState(initialFormState);
 
-    // const [checkedHouseholds, setCheckedHouseholds] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const [clearSelected, setClearSelected] = useState(false);
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
     const [loadError, setLoadError] = useState("");
@@ -107,6 +109,8 @@ function GenerateInvoice() {
     const [shouldFocusDueDate, setShouldFocusDueDate] = useState(true);
     const productInputRefs = useRef([]);
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+
+    const disabled = !!loadError || submitting;
 
     useEffect(() => {
         setLoading(true);
@@ -190,43 +194,47 @@ function GenerateInvoice() {
                 text: formData.emailText,
             } : null
         };
-        try {
-            // POST to backend
-            const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                },
-                body: JSON.stringify(invoice),
-            });
-            if (!response.ok) {
-                let errorText = '';
-                try {
-                    errorText = await response.text();
-                } catch (e) {
-                }
-                setSubmitError(t('generate_invoices.error.generate_failed') + (errorText ? ` (${errorText})` : ''));
-            } else {
-                const generatedInvoices = await response.json();
-                // After successful submission, focus product on the first line
-                setTimeout(() => {
-                    const input = productInputRefs.current[0];
-                    if (input) {
-                        input.focus();
-                        if (input.setSelectionRange) {
-                            input.setSelectionRange(0, 0);
-                        }
-                    }
-                }, 0);
-                let ids = generatedInvoices.invoice_ids
-                console.log('Response: ', ids)
-                // Display the generated invoices
-                navigate('/invoices2', {state: {ids}});
-            }
-        } catch (err) {
-            setSubmitError(t('common.error.server_unavailable'));
-        }
+        setSubmitting(true);
+        generateInvoices(invoice).then(() => {
+            handleClearForm();
+        }).catch(() => {
+        }).finally(() => {
+            // setClearSelected(true);
+            setSubmitting(false);
+        })
+
+        // try {
+        //     // POST to backend
+        //     setSubmitting(true);
+        //     const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
+        //         method: 'POST',
+        //         headers: {
+        //             'Content-Type': 'application/json',
+        //             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+        //         },
+        //         body: JSON.stringify(invoice),
+        //     });
+        //     if (!response.ok) {
+        //         let errorText = '';
+        //         try {
+        //             errorText = await response.text();
+        //         } catch (e) {
+        //             console.error('Could not retrieve error text')
+        //         }
+        //         setSubmitError(t('generate_invoices.error.generate_failed') + (errorText ? ` (${errorText})` : ''));
+        //     } else {
+        //         const generatedInvoices = await response.json();
+        //         focusItem(dueDateInputRef);
+        //         let ids = generatedInvoices.invoice_ids
+        //         console.log('Response: ', ids)
+        //         // Display the generated invoices
+        //         navigate('/invoices2', {state: {ids}});
+        //     }
+        // } catch (err) {
+        //     setSubmitError(t('common.error.server_unavailable'));
+        // } finally {
+        //     setSubmitting(false);
+        // }
     };
 
     const handleClearForm = () => {
@@ -286,8 +294,8 @@ function GenerateInvoice() {
                                 p: 4,
                                 mx: 'auto',
                                 mt: 2,
-                                opacity: !!loadError ? 0.5 : 1,
-                                pointerEvents: !!loadError ? 'none' : 'auto'
+                                opacity: disabled ? 0.5 : 1,
+                                pointerEvents: disabled ? 'none' : 'auto'
                             }}>
                                 <Typography variant="h5" gutterBottom sx={{mb: 2}}>
                                     {t('generate_invoices.details')}
@@ -298,21 +306,21 @@ function GenerateInvoice() {
                                                     label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
                                                     value={formData.dueDate}
                                                     onChange={handleUpdateInvoice}
-                                                    disabled={!!loadError}
+                                                    disabled={disabled}
                                                     slotProps={{
                                                         textField: {
                                                             fullWidth: true,
                                                             margin: 'normal',
                                                             error: errors && errors.dueDate,
                                                             helperText: errors && errors.dueDate,
-                                                            disabled: !!loadError,
+                                                            disabled: disabled,
                                                             inputRef: dueDateInputRef
                                                         }
                                                     }}
                                         />
                                     </Grid>
                                     <Grid size={{xs: 10, sm: 6}}>
-                                        <TagControl disabled={!!loadError}
+                                        <TagControl disabled={disabled}
                                                     label={t('generate_invoices.tags')}
                                                     selectedTags={formData.tags}
                                                     onChange={e => handleReplaceArray(setFormData, 'tags', e.target.value)}/>
@@ -339,7 +347,7 @@ function GenerateInvoice() {
                                                     value={line.productId}
                                                     onChange={val => handleUpdateArray(formData, setFormData, 'invoiceLines', 'productId', idx, val)}
                                                     label={t('generate_invoices.product')}
-                                                    disabled={!!loadError}
+                                                    disabled={disabled}
                                                     error={errors && !!errors[`product-${idx}`]}
                                                     helperText={errors && errors[`product-${idx}`]}
                                                     name={`product-${idx}`}
@@ -351,13 +359,13 @@ function GenerateInvoice() {
                                                            value={line.quantity}
                                                            onChange={e => handleUpdateArray(formData, setFormData, 'invoiceLines', 'quantity', idx, e.target.value)}
                                                            inputProps={{min: 1, required: false}} fullWidth
-                                                           disabled={!!loadError}/>
+                                                           disabled={disabled}/>
                                             </Grid>
                                             <Grid>
                                                 <IconButton
                                                     onClick={() => handleRemoveFromArray(setFormData, 'invoiceLines', idx)}
                                                     color="error"
-                                                    disabled={!!loadError}>
+                                                    disabled={disabled}>
                                                     <DeleteIcon/>
                                                 </IconButton>
                                             </Grid>
@@ -366,7 +374,7 @@ function GenerateInvoice() {
                                     <Button variant="outlined"
                                             onClick={_ => handleAddToArray(setFormData, 'invoiceLines', initialInvoiceLine)}
                                             sx={{mt: 1, mr: 1}}
-                                            disabled={!!loadError}>
+                                            disabled={disabled}>
                                         <AddIcon/> {t('generate_invoices.add_invoice_line')}
                                     </Button>
                                     <Button
@@ -374,7 +382,7 @@ function GenerateInvoice() {
                                         color="secondary"
                                         onClick={handleClearLastInvoiceLine}
                                         sx={{mt: 1}}
-                                        disabled={!!loadError || formData.invoiceLines.length === 0}
+                                        disabled={disabled || formData.invoiceLines.length === 0}
                                     >
                                         {t('generate_invoices.clear_last_invoice_line')}
                                     </Button>
@@ -389,6 +397,7 @@ function GenerateInvoice() {
                                             name={'sendEmail'}
                                             checked={formData.sendEmail}
                                             onChange={handleUpdateInvoice}
+                                            disabled={disabled}
                                             inputProps={{'aria-label': 'controlled'}}
                                         />
                                         <Typography variant="body2" component="label" sx={{ml: 1}}>
@@ -404,7 +413,7 @@ function GenerateInvoice() {
                                                     type="text"
                                                     value={formData.emailSubject}
                                                     onChange={handleUpdateInvoice}
-                                                    disabled={!!loadError || !formData.sendEmail}
+                                                    disabled={disabled || !formData.sendEmail}
                                                     error={errors && errors.emailSubject}
                                                     helperText={(errors && errors.emailSubject) ? errors.emailSubject : t('generate_invoices.email_subject_help')}
                                                 />
@@ -417,7 +426,7 @@ function GenerateInvoice() {
                                                     value={formData.emailText}
                                                     onChange={handleUpdateInvoice}
                                                     helperText={t('generate_invoices.email_text_help')}
-                                                    disabled={!!loadError || !formData.sendEmail}
+                                                    disabled={disabled || !formData.sendEmail}
                                                 />
                                             </Grid>
                                         </>
@@ -432,6 +441,7 @@ function GenerateInvoice() {
                                                columns={columns}
                                                rows={toHouseholdLines()}
                                                initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
+                                               disabled={disabled}
                                                canDeleteInHeader={false}
                                                canEdit={_ => {
                                                    return false;
@@ -449,7 +459,9 @@ function GenerateInvoice() {
                                                }}
                                                onSelected={selected => {
                                                    handleReplaceArray(setFormData, 'householdIds', selected);
-                                               }}/>
+                                               }}
+                                               clearSelected={clearSelected}
+                                />
                                 {Object.keys(errors).length > 0 && (
                                     <Typography color="error" sx={{mt: 1}}>
                                         {t('generate_invoices.error.missing_required_fields')}
@@ -457,19 +469,13 @@ function GenerateInvoice() {
                                 )}
                             </Box>
                             <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
-                                <Button
-                                    type="submit"
-                                    variant="contained"
-                                    color="primary"
-                                    disabled={!!loadError}
-                                >
-                                    {t('generate_invoices.generate')}
-                                </Button>
+                                <SpinnerButton name={t('generate_invoices.generate')} busy={submitting}
+                                               disabled={disabled}/>
                                 <Button
                                     variant="outlined"
                                     color="secondary"
                                     onClick={handleClearForm}
-                                    disabled={!!loadError}
+                                    disabled={disabled}
                                 >
                                     {t('buttons.clear')}
                                 </Button>

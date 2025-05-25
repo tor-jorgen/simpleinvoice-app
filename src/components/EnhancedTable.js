@@ -180,6 +180,7 @@ export default function EnhancedTable({
                                           rows,
                                           initialOrderBy,
                                           initialOrder,
+                                          disabled,
                                           canDeleteInHeader,
                                           canEdit,
                                           onEdit,
@@ -188,7 +189,7 @@ export default function EnhancedTable({
                                           canShowDoc,
                                           onShowDoc,
                                           onSelected,
-                                          loadError
+                                          clearSelected,
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -200,6 +201,10 @@ export default function EnhancedTable({
     const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
+
+    if (clearSelected && selected?.length > 0) {
+        setSelected([]);
+    }
 
     const toString = value => {
         if (Array.isArray(value)) {
@@ -256,6 +261,8 @@ export default function EnhancedTable({
     };
 
     const handleClick = (event, id) => {
+        if (disabled) return;
+
         if (clickHandled.current) {
             clickHandled.current = false;
             return
@@ -304,7 +311,7 @@ export default function EnhancedTable({
                 <>
                     {(cellValue.edit && canEdit(row.id)) ?
                         <Tooltip title={t('invoices.table.edit_tooltip')}>
-                            <IconButton size={"small"} onClick={() => {
+                            <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true
                                 onEdit(row.id)
                             }}>
@@ -314,14 +321,14 @@ export default function EnhancedTable({
                     }
                     {(cellValue.delete && canDelete(row.id)) ?
                         <Tooltip title={t('invoices.table.delete_tooltip')}>
-                            <IconButton size={"small"}>
+                            <IconButton size={"small"} disabled={disabled}>
                                 <DeleteIcon/>
                             </IconButton>
                         </Tooltip> : <></>
                     }
                     {(cellValue.doc && canShowDoc(row.id)) ?
                         <Tooltip title={t('invoices.table.doc_tooltip')}>
-                            <IconButton size={"small"} onClick={() => {
+                            <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true
                                 onShowDoc(row.id)
                             }}>
@@ -345,8 +352,8 @@ export default function EnhancedTable({
                 gap: 2,
                 alignItems: 'center',
                 flexWrap: 'wrap',
-                opacity: loadError ? 0.5 : 1,
-                pointerEvents: loadError ? 'none' : 'auto'
+                opacity: disabled ? 0.5 : 1,
+                pointerEvents: disabled ? 'none' : 'auto'
             }}>
                 <TextField
                     label={t('filter.field')}
@@ -355,7 +362,7 @@ export default function EnhancedTable({
                     value={filterText}
                     onChange={e => setFilterText(e.target.value)}
                     sx={{minWidth: 380, maxWidth: 500}}
-                    disabled={loadError}
+                    disabled={disabled}
                     inputRef={node => {
                         // Used to set focus
                         filterInputRef.current = node;
@@ -369,7 +376,7 @@ export default function EnhancedTable({
                         filterInputRef.current.focus()
                     }}
                     sx={{ml: 1}}
-                    disabled={loadError}
+                    disabled={disabled}
                 >
                     {t('filter.clear')}
                 </Button>
@@ -416,6 +423,7 @@ export default function EnhancedTable({
                                                         <Checkbox
                                                             color="primary"
                                                             checked={isItemSelected}
+                                                            disabled={disabled}
                                                             inputProps={{
                                                                 'aria-labelledby': labelId,
                                                             }}
