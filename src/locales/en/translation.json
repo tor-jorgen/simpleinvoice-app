@@ -219,11 +219,13 @@
   },
   "settings": {
     "title": "Settings",
+    "invoice_settings": "Invoice Settings",
     "default_due_days": "Default Due Days",
     "default_due_days_help": "Number of days until invoice is due",
     "last_invoice_number": "Last Invoice Number",
     "last_invoice_number_help": "Last used invoice number. First invoice will get this number + 1",
     "default_currency": "Default Currency",
+    "email_settings": "E-mail settings",
     "default_email_subject": "Default e-mail subject",
     "default_email_text": "Default e-mail text"
   },

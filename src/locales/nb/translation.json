@@ -219,11 +219,13 @@
   },
   "settings": {
     "title": "Innstillinger",
+    "invoice_settings": "Fakturainnstillinger",
     "default_due_days": "Standard forfallsdager",
     "default_due_days_help": "Antall dager til forfall",
     "last_invoice_number": "Siste fakturanummer",
     "last_invoice_number_help": "Sist brukte fakturanummer. Den første fakturaen vil få dette nummeret + 1",
     "default_currency": "Standard valuta",
+    "email_settings": "E-postinstillinger",
     "default_email_subject": "Default e-mail subject",
     "default_email_text": "Default e-mail text"
   },

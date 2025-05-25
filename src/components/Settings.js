@@ -112,7 +112,7 @@ const Settings = () => {
                         <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
                             <input type="hidden" value={settings.id}/>
                             <Typography variant="h5" gutterBottom sx={{mb: 4}}>
-                                {t('settings.invoice_settings', 'Invoice Settings')}
+                                {t('settings.invoice_settings')}
                             </Typography>
                             <Grid container gap={2}>
                                 <Grid>
@@ -153,6 +153,9 @@ const Settings = () => {
                                         </Select>
                                     </FormControl>
                                 </Grid>
+                                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                                    {t('settings.email_settings')}
+                                </Typography>
                                 <Grid size={{xs: 12, sm: 12}}>
                                     <TextField
                                         fullWidth
