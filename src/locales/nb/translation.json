@@ -220,9 +220,12 @@
   "settings": {
     "title": "Innstillinger",
     "default_due_days": "Standard forfallsdager",
+    "default_due_days_help": "Antall dager til forfall",
     "last_invoice_number": "Siste fakturanummer",
+    "last_invoice_number_help": "Sist brukte fakturanummer. Den neste fakturaen vil få et nummer høyere",
     "default_currency": "Standard valuta",
-    "save": "Lagre"
+    "default_email_subject": "Default e-mail subject",
+    "default_email_text": "Default e-mail text"
   },
   "maintenance": {
     "title": "Vedlikehold",
@@ -346,7 +349,8 @@
     "close": "Lukk",
     "yes": "Ja",
     "no": "Nei",
-    "clear": "Tøm"
+    "clear": "Tøm",
+    "save": "Lagre"
   },
   "filter": {
     "field": "Filtrer på tekst (bruk | for å skille)",

@@ -220,9 +220,12 @@
   "settings": {
     "title": "Settings",
     "default_due_days": "Default Due Days",
+    "default_due_days_help": "Number of days until invoice is due",
     "last_invoice_number": "Last Invoice Number",
+    "last_invoice_number_help": "Last used invoice number. First invoice will get one number higher",
     "default_currency": "Default Currency",
-    "save": "Save"
+    "default_email_subject": "Default e-mail subject",
+    "default_email_text": "Default e-mail text"
   },
   "maintenance": {
     "title": "Maintenance",
@@ -346,7 +349,8 @@
     "close": "Close",
     "yes": "Yes",
     "no": "No",
-    "clear": "Clear"
+    "clear": "Clear",
+    "save": "Save"
   },
   "filter": {
     "field": "Filter on any text (use | to separate)",
