@@ -169,7 +169,6 @@ function GenerateInvoice() {
     };
 
     const handleSubmit = async (e) => {
-        console.log('handleSubmit')
         e.preventDefault();
         setErrors({})
         setSubmitError('');
@@ -194,47 +193,23 @@ function GenerateInvoice() {
                 text: formData.emailText,
             } : null
         };
-        setSubmitting(true);
-        generateInvoices(invoice).then(() => {
-            handleClearForm();
-        }).catch(() => {
-        }).finally(() => {
-            // setClearSelected(true);
-            setSubmitting(false);
-        })
 
-        // try {
-        //     // POST to backend
-        //     setSubmitting(true);
-        //     const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
-        //         method: 'POST',
-        //         headers: {
-        //             'Content-Type': 'application/json',
-        //             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-        //         },
-        //         body: JSON.stringify(invoice),
-        //     });
-        //     if (!response.ok) {
-        //         let errorText = '';
-        //         try {
-        //             errorText = await response.text();
-        //         } catch (e) {
-        //             console.error('Could not retrieve error text')
-        //         }
-        //         setSubmitError(t('generate_invoices.error.generate_failed') + (errorText ? ` (${errorText})` : ''));
-        //     } else {
-        //         const generatedInvoices = await response.json();
-        //         focusItem(dueDateInputRef);
-        //         let ids = generatedInvoices.invoice_ids
-        //         console.log('Response: ', ids)
-        //         // Display the generated invoices
-        //         navigate('/invoices2', {state: {ids}});
-        //     }
-        // } catch (err) {
-        //     setSubmitError(t('common.error.server_unavailable'));
-        // } finally {
-        //     setSubmitting(false);
-        // }
+        try {
+            setSubmitting(true);
+            const {ok, invoiceIds} = await generateInvoices(invoice);
+            if (ok) {
+                // Display the generated invoices
+                navigate('/invoices2', {state: {ids: invoiceIds}});
+            } else {
+                setSubmitting(false);
+                focusItem(dueDateInputRef);
+                setSubmitError(t('generate_invoices.error.generate_failed'));
+            }
+        } catch (err) {
+            setSubmitting(false);
+            focusItem(dueDateInputRef);
+            setSubmitError(t('generate_invoices.error.generate_failed'));
+        }
     };
 
     const handleClearForm = () => {
