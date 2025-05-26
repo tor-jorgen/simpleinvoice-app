@@ -33,7 +33,7 @@ function SettingsProvider({children}) {
 
     return (
         <SettingsContext.Provider value={{
-            settings, loading, updateSettings: (update) => {
+            settings, loading, setSettingsFn: (update) => {
                 setSettings(update)
             }
         }}>
