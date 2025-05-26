@@ -1,32 +1,7 @@
 import React, {createContext, useEffect, useState} from "react";
-import {API_BASE_URL} from "../components/Const";
+import getSettings from "../api/settings";
 
 const SettingsContext = createContext(null);
-
-const toSettings = (json) => {
-    return {
-        id: json.id,
-        defaultDueDays: json.default_due_days,
-        lastInvoiceNumber: json.last_invoice_number,
-        defaultCurrency: json.default_currency,
-        defaultEmailSubject: json.default_email_subject,
-        defaultEmailText: json.default_email_text,
-    };
-}
-
-async function fetchSettings(setSettingsFn) {
-    try {
-        const res = await fetch(`${API_BASE_URL}/settings`);
-        const data = await res.json();
-        if (data) {
-            setSettingsFn(toSettings(data));
-        } else {
-            console.error('Failed to fetch settings. Data was not as expected: ', data)
-        }
-    } catch (err) {
-        console.error('Failed to fetch settings:', err);
-    }
-}
 
 /**
  * A provider for settings
@@ -46,12 +21,19 @@ function SettingsProvider({children}) {
     const [settings, setSettings] = useState(initialSettings);
 
     useEffect(() => {
-        fetchSettings(setSettings).then(_ => setLoading(false));
+        getSettings().then(result => {
+            setLoading(false);
+            if (result.ok) {
+                setSettings(result.settings)
+            } else {
+                // TODO: What to do?
+            }
+        });
     }, []);
 
     return (
         <SettingsContext.Provider value={{
-            settings, loading, updateSettings: (update) => {
+            settings, loading, setSettingsFn: (update) => {
                 setSettings(update)
             }
         }}>
