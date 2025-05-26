@@ -12,24 +12,14 @@ import {
     Typography,
 } from '@mui/material';
 import {useTranslation} from 'react-i18next';
-import {API_BASE_URL} from "./Const";
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "./SpinnerButton";
 import {SettingsContext} from "../settings/SettingsContext";
-
-const toJson = (settings) => {
-    return JSON.stringify({
-        default_due_days: parseInt(settings.defaultDueDays, 10),
-        last_invoice_number: parseInt(settings.lastInvoiceNumber, 10),
-        default_currency: settings.defaultCurrency,
-        default_email_subject: settings.defaultEmailSubject,
-        default_email_text: settings.defaultEmailText,
-    });
-}
+import {updateSettings} from "../api/settings";
 
 const Settings = () => {
     const {t} = useTranslation();
-    const {settings: initialSettings, loading, updateSettings} = useContext(SettingsContext)
+    const {settings: initialSettings, loading, setSettingsFn} = useContext(SettingsContext)
     const [settings, setSettings] = useState(initialSettings);
     const [saving, setSaving] = useState(false);
     const dueDaysRef = useRef(null);
@@ -45,20 +35,16 @@ const Settings = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
+        const response = await updateSettings(settings);
         try {
-            await fetch(`${API_BASE_URL}/settings/${settings.id}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                },
-                body: toJson(settings),
-            });
-            updateSettings(settings); // Update SettingsContext
-        } catch (err) {
-            // handle error
+            if (response) {
+                setSettingsFn(settings); // Update SettingsContext
+            }
+        } catch (e) {
+            console.error('Could not update settings context: ', e)
+        } finally {
+            setSaving(false);
         }
-        setSaving(false);
     };
 
     const isServerSettings = settings.id !== '';
