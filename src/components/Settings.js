@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {
     Box,
     Container,
@@ -11,58 +11,35 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
-import {useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "./SpinnerButton";
+import {SettingsContext} from "../settings/SettingsContext";
 
-const initialState = {
-    id: '',
-    default_due_days: 30,
-    last_invoice_number: 0,
-    default_currency: 'NOK',
-    default_email_subject: '',
-    default_email_text: null,
-};
+const toJson = (settings) => {
+    return JSON.stringify({
+        default_due_days: parseInt(settings.defaultDueDays, 10),
+        last_invoice_number: parseInt(settings.lastInvoiceNumber, 10),
+        default_currency: settings.defaultCurrency,
+        default_email_subject: settings.defaultEmailSubject,
+        default_email_text: settings.defaultEmailText,
+    });
+}
 
 const Settings = () => {
     const {t} = useTranslation();
-    const navigate = useNavigate();
-    const [settings, setSettings] = useState(initialState);
-    const [loading, setLoading] = useState(true);
+    const {settings: initialSettings, loading, updateSettings} = useContext(SettingsContext)
+    const [settings, setSettings] = useState(initialSettings);
     const [saving, setSaving] = useState(false);
-
     const dueDaysRef = useRef(null);
+
     useEffect(() => {
         focusItem(dueDaysRef);
     }, []);
 
-    useEffect(() => {
-        async function fetchSettings() {
-            setLoading(true);
-            try {
-                const res = await fetch(`${API_BASE_URL}/settings`);
-                const data = await res.json();
-                if (data && data.settings) {
-                    setSettings(data.settings);
-                } else if (data && typeof data === 'object' && 'id' in data && 'default_due_days' in data) {
-                    setSettings(data);
-                } else {
-                    setSettings(initialState);
-                }
-            } catch (err) {
-                console.error('Failed to fetch settings:', err);
-                setSettings(initialState);
-            }
-            setLoading(false);
-        }
-
-        fetchSettings();
-    }, []);
-
-    const handleChange = (field) => (e) => {
-        setSettings((prev) => ({...prev, [field]: e.target.value}));
+    const handleChange = (e) => {
+        setSettings((prev) => ({...prev, [e.target.name]: e.target.value}));
     };
 
     const handleSubmit = async (e) => {
@@ -75,14 +52,9 @@ const Settings = () => {
                     'Content-Type': 'application/json',
                     'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
                 },
-                body: JSON.stringify({
-                    default_due_days: parseInt(settings.default_due_days, 10),
-                    last_invoice_number: parseInt(settings.last_invoice_number, 10),
-                    default_currency: settings.default_currency,
-                    default_email_subject: settings.default_email_subject,
-                    default_email_text: settings.default_email_text,
-                }),
+                body: toJson(settings),
             });
+            updateSettings(settings); // Update SettingsContext
         } catch (err) {
             // handle error
         }
@@ -117,10 +89,11 @@ const Settings = () => {
                             <Grid container gap={2}>
                                 <Grid>
                                     <TextField
+                                        name={'defaultDueDays'}
                                         label={t('settings.default_due_days', 'Default Due Days')}
                                         type="number"
-                                        value={settings.default_due_days}
-                                        onChange={handleChange('default_due_days')}
+                                        value={settings.defaultDueDays}
+                                        onChange={handleChange}
                                         inputProps={{min: 1}}
                                         helperText={t('settings.default_due_days_help')}
                                         sx={{width: 200}}
@@ -130,10 +103,11 @@ const Settings = () => {
                                 </Grid>
                                 <Grid>
                                     <TextField
+                                        name={'lastInvoiceNumber'}
                                         label={t('settings.last_invoice_number')}
                                         type="number"
-                                        value={settings.last_invoice_number}
-                                        onChange={handleChange('last_invoice_number')}
+                                        value={settings.lastInvoiceNumber}
+                                        onChange={handleChange}
                                         inputProps={{min: 0}}
                                         helperText={t('settings.last_invoice_number_help')}
                                         sx={{width: 200}}
@@ -144,8 +118,9 @@ const Settings = () => {
                                     <FormControl sx={{minWidth: 200}} disabled={!isServerSettings}>
                                         <InputLabel>{t('settings.default_currency', 'Default Currency')}</InputLabel>
                                         <Select
-                                            value={settings.default_currency}
-                                            onChange={handleChange('default_currency')}
+                                            name={'defaultCurrency'}
+                                            value={settings.defaultCurrency}
+                                            onChange={handleChange}
                                             label={t('settings.default_currency')}
                                             disabled={!isServerSettings}
                                         >
@@ -159,11 +134,11 @@ const Settings = () => {
                                 <Grid size={{xs: 12, sm: 12}}>
                                     <TextField
                                         fullWidth
-                                        name={'default_email_subject'}
+                                        name={'defaultEmailSubject'}
                                         label={t('settings.default_email_subject')}
                                         type="text"
-                                        value={settings.default_email_subject}
-                                        onChange={handleChange('default_email_subject')}
+                                        value={settings.defaultEmailSubject}
+                                        onChange={handleChange}
                                         disabled={!isServerSettings}
                                     />
                                 </Grid>
@@ -172,11 +147,11 @@ const Settings = () => {
                                         fullWidth
                                         multiline
                                         minRows={4}
-                                        name={'default_email_text'}
+                                        name={'defaultEmailText'}
                                         label={t('settings.default_email_text')}
                                         type="text"
-                                        value={settings.default_email_text}
-                                        onChange={handleChange('default_email_text')}
+                                        value={settings.defaultEmailText}
+                                        onChange={handleChange}
                                         disabled={!isServerSettings}
                                     />
                                 </Grid>
