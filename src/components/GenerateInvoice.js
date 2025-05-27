@@ -11,8 +11,8 @@ import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {dateAddDays} from '../utils/dateUtils'
-import getHouseholds from "../api/household";
-import getProducts from "../api/product";
+import useHouseholds from "../api/household";
+import useProducts from "../api/product";
 import {DatePicker} from "@mui/x-date-pickers/DatePicker";
 import {getLocale} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
@@ -98,36 +98,23 @@ function GenerateInvoice() {
         text: null,
     };
 
-    const [products, setProducts] = useState([]);
-    const [households, setHouseholds] = useState([]);
     const [formData, setFormData] = useState(initialFormState);
     const [email, setEmail] = useState(initialEmail);
 
-    const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [clearSelected, setClearSelected] = useState(false);
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
-    const [loadError, setLoadError] = useState("");
 
     const dueDateInputRef = useRef(null)
     const [shouldFocusDueDate, setShouldFocusDueDate] = useState(true);
     const productInputRefs = useRef([]);
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+    const products = useProducts(true);
+    const households = useHouseholds(true);
 
-    const disabled = !!loadError || submitting;
-
-    useEffect(() => {
-        setLoading(true);
-        setLoadError('');
-        Promise.all([getHouseholds(true), getProducts(true)])
-            .then(([households, products]) => {
-                setHouseholds(households);
-                setProducts(products);
-                setLoading(false);
-            })
-            .catch(() => setLoadError(t('common.error.load_failed')));
-    }, []);
+    const loadError = !products || !products.list || !households || !households.list
+    const disabled = loadError || submitting;
 
     useEffect(() => {
         if (shouldFocusDueDate) {
@@ -243,7 +230,7 @@ function GenerateInvoice() {
     };
 
     const toHouseholdLines = () => {
-        return households.map(household => {
+        return households?.list ? households.list.map(household => {
             return {
                 id: household.id,
                 householdName: household.name,
@@ -252,10 +239,8 @@ function GenerateInvoice() {
                 city: household.city,
                 tags: household.tags ? household.tags.map(t => t.name) : []
             }
-        })
+        }) : []
     }
-
-    if (loadingSettings || loading) return <Typography>{t('common.loading')}</Typography>;
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
@@ -329,10 +314,10 @@ function GenerateInvoice() {
                                               sx={{mb: 2}}>
                                             <Grid size={{xs: 10, sm: 6}}>
                                                 <SearchableSelect
-                                                    options={products.map(product => ({
+                                                    options={products?.list ? products.list.map(product => ({
                                                         label: product.name,
                                                         value: product.id
-                                                    }))}
+                                                    })) : []}
                                                     value={line.productId}
                                                     onChange={val => handleUpdateArray(formData, setFormData, 'invoiceLines', 'productId', idx, val)}
                                                     label={t('generate_invoices.product')}

@@ -16,3 +16,4 @@
 14. ~~Possible to select and filter on tags when registering an invoice~~
 15. Possible to filter on tags when looking at open invoices
 16. Fix internationalization in all pages
+17. Create custom hooks for each api (GET only)?
