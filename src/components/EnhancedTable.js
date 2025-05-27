@@ -382,7 +382,11 @@ export default function EnhancedTable({
                 </Button>
             </Box>
 
-            <Paper sx={{width: '100%', mb: 2}}>
+            <Paper sx={{
+                mb: 2,
+                opacity: disabled ? 0.5 : 1,
+                pointerEvents: disabled ? 'none' : 'auto'
+            }}>
                 <EnhancedTableToolbar header={header} error={error} numSelected={selected.length}
                                       canDeleteInHeader={canDeleteInHeader}/>
                 <TableContainer>
