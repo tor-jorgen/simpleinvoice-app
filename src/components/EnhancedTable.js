@@ -353,7 +353,7 @@ export default function EnhancedTable({
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 opacity: disabled ? 0.5 : 1,
-                pointerEvents: disabled ? 'none' : 'auto'
+                pointerEvents: disabled ? 'none' : 'auto',
             }}>
                 <TextField
                     label={t('filter.field')}
@@ -381,8 +381,10 @@ export default function EnhancedTable({
                     {t('filter.clear')}
                 </Button>
             </Box>
-
             <Paper sx={{
+                ...(error && {
+                    border: '2px solid red',
+                }),
                 mb: 2,
                 opacity: disabled ? 0.5 : 1,
                 pointerEvents: disabled ? 'none' : 'auto'
