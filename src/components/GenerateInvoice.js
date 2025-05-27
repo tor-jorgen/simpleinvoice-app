@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, Button, Container, Grid, IconButton, Paper, TextField, Typography,} from '@mui/material';
+import {Box, Button, CircularProgress, Container, Grid, IconButton, Paper, TextField, Typography,} from '@mui/material';
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useNavigate} from 'react-router-dom';
 import {red} from '@mui/material/colors';
@@ -250,15 +250,26 @@ function GenerateInvoice() {
                         <Typography variant="h4"
                                     gutterBottom>{t('generate_invoices.title')}</Typography>
                         {loadError && (
-                            <Typography color="error" sx={{mb: 0}}>
-                                {t('common.error.load_failed')}
-                            </Typography>
+                            <CircularProgress
+                                size={48}
+                                sx={{
+                                    color: 'primary.main',
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: '50%',
+                                }}
+                            />
                         )}
-                        {submitError && (
-                            <Typography color="error" sx={{mb: 2}}>
-                                {submitError}
-                            </Typography>
-                        )}
+                        {/*{loadError && (*/}
+                        {/*    <Typography color="error" sx={{mb: 0}}>*/}
+                        {/*        {t('common.error.load_failed')}*/}
+                        {/*    </Typography>*/}
+                        {/*)}*/}
+                        {/*{submitError && (*/}
+                        {/*    <Typography color="error" sx={{mb: 2}}>*/}
+                        {/*        {submitError}*/}
+                        {/*    </Typography>*/}
+                        {/*)}*/}
                     </Paper>
                 </Box>
                 <Box>
