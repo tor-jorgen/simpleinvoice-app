@@ -22,3 +22,5 @@
 20. Highlight the chosen menu item in the sidebar 
 21. Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)
 22. Fix collapsing of sidebar (maybe the logo is too big?)
+23. The total always shows 0 on the Register Invoice page
+24. Show the invoice total in the Generate Invoices page
