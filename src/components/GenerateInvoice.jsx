@@ -1,5 +1,19 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, Button, CircularProgress, Container, Grid, IconButton, Paper, TextField, Typography,} from '@mui/material';
+import {
+    Box,
+    Button,
+    CircularProgress,
+    Container,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    Grid,
+    IconButton,
+    Paper,
+    TextField,
+    Typography,
+} from '@mui/material';
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useNavigate} from 'react-router-dom';
 import {red} from '@mui/material/colors';
@@ -105,16 +119,19 @@ function GenerateInvoice() {
     const [clearSelected, setClearSelected] = useState(false);
     const [errors, setErrors] = useState({});
     const [submitError, setSubmitError] = useState("");
+    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
     const dueDateInputRef = useRef(null)
     const [shouldFocusDueDate, setShouldFocusDueDate] = useState(true);
     const productInputRefs = useRef([]);
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+
     const products = useProducts(true);
     const households = useHouseholds(true);
 
-    const loadError = !products || !products.list || !households || !households.list
-    const disabled = loadError || submitting;
+    const loading = loadingSettings || !products?.list || !households?.list
+    const loadError = (products && !products.ok) || (households && !households.ok)
+    const disabled = loading || loadError || submitting;
 
     useEffect(() => {
         if (shouldFocusDueDate) {
@@ -159,7 +176,7 @@ function GenerateInvoice() {
             if (!line.quantity || Number(line.quantity) < 1) newErrors[`quantity-${idx}`] = t('generate_invoices.error.quantity_required');
         });
         if (!formData.householdIds || formData.householdIds.length === 0) {
-            newErrors.householdIds = t('generate_invoices.error.household_required');
+            newErrors.households = t('generate_invoices.error.household_required');
         }
         if (formData.sendEmail && !email.emailSubject) {
             newErrors.emailSubject = t('generate_invoices.error.email_subject_required');
@@ -202,12 +219,12 @@ function GenerateInvoice() {
                 navigate('/invoices2', {state: {ids: invoiceIds}});
             } else {
                 setSubmitting(false);
-                focusItem(dueDateInputRef);
+                // focusItem(dueDateInputRef);
                 setSubmitError(t('generate_invoices.error.generate_failed'));
             }
         } catch (err) {
             setSubmitting(false);
-            focusItem(dueDateInputRef);
+            // focusItem(dueDateInputRef);
             setSubmitError(t('generate_invoices.error.generate_failed'));
         }
     };
@@ -249,7 +266,7 @@ function GenerateInvoice() {
                     <Paper sx={{p: 3}}>
                         <Typography variant="h4"
                                     gutterBottom>{t('generate_invoices.title')}</Typography>
-                        {loadError && (
+                        {loading && (
                             <CircularProgress
                                 size={48}
                                 sx={{
@@ -260,16 +277,11 @@ function GenerateInvoice() {
                                 }}
                             />
                         )}
-                        {/*{loadError && (*/}
-                        {/*    <Typography color="error" sx={{mb: 0}}>*/}
-                        {/*        {t('common.error.load_failed')}*/}
-                        {/*    </Typography>*/}
-                        {/*)}*/}
-                        {/*{submitError && (*/}
-                        {/*    <Typography color="error" sx={{mb: 2}}>*/}
-                        {/*        {submitError}*/}
-                        {/*    </Typography>*/}
-                        {/*)}*/}
+                        {loadError && (
+                            <Typography color="error" sx={{mb: 0}}>
+                                {t('common.error.load_failed')}
+                            </Typography>
+                        )}
                     </Paper>
                 </Box>
                 <Box>
@@ -456,6 +468,11 @@ function GenerateInvoice() {
                                         {t('generate_invoices.error.missing_required_fields')}
                                     </Typography>
                                 )}
+                                {submitError && (
+                                    <Typography color="error" sx={{mb: 2}}>
+                                        {submitError}
+                                    </Typography>
+                                )}
                             </Box>
                             <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
                                 <SpinnerButton name={t('generate_invoices.generate')} busy={submitting}
@@ -472,6 +489,14 @@ function GenerateInvoice() {
                         </Box>
                     </form>
                 </Box>
+                <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
+                    <DialogTitle>{t('common.error.title', 'Error')}</DialogTitle>
+                    <DialogContent>{errorDialog.message}</DialogContent>
+                    <DialogActions>
+                        <Button onClick={() => setErrorDialog({open: false, message: ''})} color="primary"
+                                autoFocus>{t('buttons.ok', 'OK')}</Button>
+                    </DialogActions>
+                </Dialog>
             </Container>
         </LocalizationProvider>
     );
