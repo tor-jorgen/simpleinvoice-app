@@ -216,7 +216,7 @@ function GenerateInvoice() {
             const {ok, invoiceIds} = await generateInvoices(invoice);
             if (ok) {
                 // Display the generated invoices
-                navigate('/invoices2', {state: {ids: invoiceIds}});
+                navigate('/invoices', {state: {ids: invoiceIds}});
             } else {
                 setSubmitting(false);
                 // focusItem(dueDateInputRef);

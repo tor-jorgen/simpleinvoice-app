@@ -253,7 +253,7 @@ const loadInvoices = (selectedItems, setInvoices, setLoadError) => {
         });
 };
 
-function Invoices2() {
+function Invoices() {
     const {t} = useTranslation();
     const theme = useTheme();
     const location = useLocation();
@@ -917,4 +917,4 @@ function Invoices2() {
     )
 }
 
-export default Invoices2;
+export default Invoices;
