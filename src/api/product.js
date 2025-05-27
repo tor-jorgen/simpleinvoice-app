@@ -54,14 +54,11 @@ const getProducts = async (activeOnly) => {
     return result;
 }
 
-// Will this run in parallel if we use one more hook similar to this, e.g. useProducts and useHouseholds?
 const useProducts = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
-        console.log('useProducts start');
         getProducts(activeOnly).then(result => {
             setState(result);
-            console.log('useProducts end');
         });
     }, [activeOnly]);
     return state;

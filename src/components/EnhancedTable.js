@@ -66,7 +66,7 @@ function EnhancedTableHead({columns, onSelectAllClick, order, orderBy, numSelect
             <TableRow>
                 {columns.map((column) => (
                     column.type === CellType.CHECKBOX ? (
-                        <TableCell padding="checkbox">
+                        <TableCell padding="checkbox" key={column.id}>
                             <Checkbox
                                 color="primary"
                                 indeterminate={numSelected > 0 && numSelected < rowCount}

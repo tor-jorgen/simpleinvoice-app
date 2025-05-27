@@ -263,9 +263,9 @@
     "email_details": "E-postdetaljer",
     "send_email": "Send faktura på e-post (hvis mottaker(e) har e-postadresse)",
     "email_subject": "Tittel",
-    "email_subject_help": "Tittel på e-posten",
+    "email_subject_help": "Tittel på e-posten (standardteksten kan endres fra Innstillinger)",
     "email_text": "Tekst",
-    "email_text_help": "Følgetekst i e-posten",
+    "email_text_help": "Følgetekst i e-posten (standardteksten kan endres fra Innstillinger)",
     "generate": "Generer",
     "error": {
       "missing_required_fields": "Kan ikke generere fakturaer fordi påkrevde felt ikke er fylt ut! Scroll opp for å se feilene.",
