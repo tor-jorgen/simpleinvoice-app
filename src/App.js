@@ -4,7 +4,6 @@ import {Box, Button, Container, CssBaseline, Typography, useTheme,} from '@mui/m
 import Households from './components/Households';
 import Products from './components/Products';
 import Invoices from './components/Invoices';
-import Invoices2 from './components/Invoices2';
 import Settings from './components/Settings';
 import GenerateInvoice from './components/GenerateInvoice';
 import UserSettings from './components/UserSettings';
@@ -122,7 +121,6 @@ function AppContent() {
                         <Route path="/products" element={<Products/>}/>
                         <Route path="/invoices" element={<Invoices/>}/>
                         <Route path="/invoices/:id" element={<Invoices/>}/>
-                        <Route path="/invoices2" element={<Invoices2/>}/>
                         <Route path="/settings" element={<Settings/>}/>
                         <Route path="/generate-invoice" element={<GenerateInvoice/>}/>
                         <Route path="/user-settings" element={<UserSettings/>}/>
