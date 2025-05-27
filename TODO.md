@@ -17,3 +17,8 @@
 15. Possible to filter on tags when looking at open invoices
 16. Fix internationalization in all pages
 17. Create custom hooks for each api (GET only)?
+18. ~~How to reload changed settings into settings provider~~
+19. ~~Use settings provider in Settings?~~ 
+20. Highlight the chosen menu item in the sidebar 
+21. Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)
+22. Fix collapsing of sidebar (maybe the logo is too big?)
