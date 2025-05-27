@@ -263,9 +263,9 @@
     "email_details": "E-mail details",
     "send_email": "Send invoice on email (if recipient(s) has/have e-mail address)",
     "email_subject": "Subject",
-    "email_subject_help": "The e-mail subject",
+    "email_subject_help": "The e-mail subject (the default subject can be updated in Settings)",
     "email_text": "Text",
-    "email_text_help": "The e-mail text",
+    "email_text_help": "The e-mail text (the default text can be updated in Settings)",
     "generate": "Generate",
     "error": {
       "missing_required_fields": "Cannot generate invoices because required fields are missing! Scroll up to se the errors.",

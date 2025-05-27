@@ -108,8 +108,8 @@ function GenerateInvoice() {
 
     // To slow when having this in 'formState', since typing requires a fast state
     const initialEmail = {
-        subject: null,
-        text: null,
+        subject: settings.defaultEmailSubject,
+        text: settings.defaultEmailText,
     };
 
     const [formData, setFormData] = useState(initialFormState);
@@ -178,7 +178,7 @@ function GenerateInvoice() {
         if (!formData.householdIds || formData.householdIds.length === 0) {
             newErrors.households = t('generate_invoices.error.household_required');
         }
-        if (formData.sendEmail && !email.emailSubject) {
+        if (formData.sendEmail && !email.subject) {
             newErrors.emailSubject = t('generate_invoices.error.email_subject_required');
         }
         setErrors(newErrors);
@@ -206,8 +206,8 @@ function GenerateInvoice() {
             household_ids: formData.householdIds,
             tags: formData.tags,
             email: formData.sendEmail ? {
-                subject: email.emailSubject,
-                text: email.emailText,
+                subject: email.subject,
+                text: email.text,
             } : null
         };
 
@@ -409,7 +409,7 @@ function GenerateInvoice() {
                                                     name={'emailSubject'}
                                                     label={t('generate_invoices.email_subject')}
                                                     type="text"
-                                                    value={email.emailSubject}
+                                                    value={email.subject}
                                                     onChange={handleUpdateEmail}
                                                     disabled={disabled}
                                                     error={errors && errors.emailSubject}
@@ -424,7 +424,7 @@ function GenerateInvoice() {
                                                     name={'emailText'}
                                                     label={t('generate_invoices.email_text')}
                                                     type="text"
-                                                    value={email.emailText}
+                                                    value={email.text}
                                                     onChange={handleUpdateEmail}
                                                     disabled={disabled}
                                                     helperText={t('generate_invoices.email_text_help')}
