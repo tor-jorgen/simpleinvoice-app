@@ -24,19 +24,54 @@ const fromJson = (json) => {
         })),
     };
 }
+const toJson = (household) => {
+    return JSON.stringify({
+        name: household.name,
+        address: household.address,
+        zip_code: household.zipCode,
+        city: household.city,
+        country: household.country,
+        inactive: household.inactive,
+        persons: household.persons.map(person => ({
+            id: person.id,
+            first_name: person.firstName,
+            last_name: person.lastName,
+            email_address: person.email,
+            phone_number: person.phone,
+        })),
+        tags: household.tags.map(tag => ({
+            id: tag.id,
+            name: tag.name,
+            inactive: tag.inactive,
+        })),
+    });
+}
 
-let result = {
-    ok: true,
-    status: 0,
-    statusText: '',
-    list: [],
-    errorText: '',
+const getResult = () => {
+    return {
+        ok: true,
+        status: 0,
+        statusText: '',
+        item: {},
+        errorText: '',
+    }
 };
 
-const getHouseholds = async (activeOnly) => {
-    const queryParams = activeOnly ? '?active_only=true' : '';
+const getHouseholds = async (activeOnly = false, ids = []) => {
+    let queryParams = [];
+    if (activeOnly) {
+        queryParams.push('active_only=true')
+    }
+    if (ids?.length > 0) {
+        queryParams.push(`ids=${ids.join(',')}`);
+    }
+    let url = `${API_BASE_URL}/households`
+    if (queryParams) {
+        url = `${url}?${queryParams.join('&')}`
+    }
+    const result = getResult();
     try {
-        const response = await fetch(`${API_BASE_URL}/households${queryParams}`);
+        const response = await fetch(url);
         result.status = response.status;
         result.statusText = response.statusText;
         if (response.ok) {
@@ -62,6 +97,68 @@ const getHouseholds = async (activeOnly) => {
     return result;
 }
 
+const upsertHousehold = async (household, id) => {
+    const pathParam = id ? `/${household.id}` : '';
+    const result = getResult();
+    const method = id ? 'PUT' : 'POST';
+    try {
+        const response = await fetch(`${API_BASE_URL}/households${pathParam}`, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Origin': window.location.origin,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            },
+            body: toJson(household),
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (response.ok) {
+            const json = await response.json();
+            if (json) {
+                result.item = fromJson(json);
+            } else {
+                console.error('Failed to ', method, ' households!: ', response)
+                result.ok = false;
+            }
+        } else {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to ', method, ' households!: ', errorText)
+        }
+    } catch (e) {
+        console.error('Failed to ', method, ' households!: ', e)
+        result.ok = false;
+        result.errorText = `Failed to ${method} households`;
+    }
+    return result;
+}
+
+// const createHousehold = async (household) => {
+//     const response = await fetch(`${API_BASE_URL}/households`, {
+//         method: 'POST',
+//         headers: {
+//             'Content-Type': 'application/json',
+//             'Origin': window.location.origin,
+//             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+//         },
+//         body: toJson(household),
+//     });
+// }
+//
+// const updateHousehold = async (household) => {
+//     const response = await fetch(`${API_BASE_URL}/households/${household.id}`, {
+//         method: 'PUT',
+//         headers: {
+//             'Content-Type': 'application/json',
+//             'Origin': window.location.origin,
+//             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+//         },
+//         body: toJson(household),
+//     });
+// }
+
 const useHouseholds = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
@@ -73,4 +170,4 @@ const useHouseholds = (activeOnly) => {
 }
 
 export default useHouseholds;
-export {getHouseholds};
+export {getHouseholds, upsertHousehold};
