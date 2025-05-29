@@ -19,7 +19,7 @@ import Tooltip from '@mui/material/Tooltip';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
-import {Button, TextField} from "@mui/material";
+import {Button, FormControl, InputLabel, MenuItem, Select, TextField} from "@mui/material";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -475,3 +475,59 @@ export default function EnhancedTable({
         </Box>
     );
 }
+
+// <TableCell>
+//     {hh.persons.map((p, i) => (
+//         <div key={p.id}>{p.firstName} {p.lastName}</div>
+//     ))}
+// </TableCell>
+
+
+// {/* FILTER BAR FOR HOUSEHOLDS LIST */}
+// <Box sx={{
+//     mb: 2,
+//     mt: 2,
+//     display: 'flex',
+//     gap: 2,
+//     alignItems: 'center',
+//     flexWrap: 'wrap',
+//     minWidth: 1200,
+//     // mx: 'auto',
+//     opacity: householdsLoadError ? 0.5 : 1,
+//     pointerEvents: householdsLoadError ? 'none' : 'auto'
+// }}>
+//     <TextField
+//         label={t('households.filter.search', 'Filter households')}
+//         variant="outlined"
+//         size="small"
+//         value={filterText}
+//         onChange={e => setFilterText(e.target.value)}
+//         sx={{minWidth: 380, maxWidth: 500}}
+//         disabled={householdsLoadError}
+//     />
+//     <FormControl sx={{minWidth: 120, mr: 2}} size="small" disabled={householdsLoadError}>
+//         <InputLabel
+//             id="inactive-filter-label">{t('households.filter.status', 'Status')}</InputLabel>
+//         <Select
+//             labelId="inactive-filter-label"
+//             id="inactive-filter"
+//             value={filterInactive}
+//             label={t('households.filter.status', 'Status')}
+//             onChange={e => setFilterInactive(e.target.value)}
+//         >
+//             <MenuItem value="">{t('households.filter.all', 'All')}</MenuItem>
+//             <MenuItem value="false">{t('households.filter.active', 'Active')}</MenuItem>
+//             <MenuItem value="true">{t('households.filter.inactive', 'Inactive')}</MenuItem>
+//         </Select>
+//     </FormControl>
+//     <Button
+//         variant="outlined"
+//         size="small"
+//         onClick={() => setFilterText('')}
+//         sx={{ml: 1}}
+//         disabled={householdsLoadError}
+//     >
+//         {t('households.filter.clear', 'Clear Filter')}
+//     </Button>
+// </Box>
+// {/* END FILTER BAR */}

@@ -64,9 +64,10 @@
       "name": "Name",
       "address": "Address",
       "address2": "Address 2",
-      "zip": "Zip Code",
+      "zip_code": "Zip Code",
       "city": "City",
       "country": "Country",
+      "persons": "Persons",
       "tags": "Tags",
       "inactive": "Inactive"
     },

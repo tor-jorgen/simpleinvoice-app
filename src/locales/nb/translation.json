@@ -62,11 +62,12 @@
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "table": {
       "name": "Navn",
-      "address": "adresse",
+      "address": "Adresse",
       "address2": "Adresse 2",
-      "zip": "Postkode",
+      "zip_code": "Postnummer",
       "city": "Sted",
       "country": "Land",
+      "persons": "Personer",
       "tags": "Merkelapper",
       "inactive": "Deaktivert"
     },
