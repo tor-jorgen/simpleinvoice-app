@@ -19,7 +19,8 @@ import Tooltip from '@mui/material/Tooltip';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
-import {Button, Switch, TextField} from "@mui/material";
+import {Button, TextField} from "@mui/material";
+import SpinnerSwitch from "./SpinnerSwitch";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -181,7 +182,8 @@ export default function EnhancedTable({
                                           rows,
                                           initialOrderBy,
                                           initialOrder,
-                                          disabled,
+                                          isDisabled,
+                                          isBusy,
                                           canDeleteInHeader,
                                           canEdit,
                                           onEdit,
@@ -203,6 +205,8 @@ export default function EnhancedTable({
     const [filterText, setFilterText] = useState('');
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
+
+    const disabled = isDisabled || isBusy;
 
     if (clearSelected && selected?.length > 0) {
         setSelected([]);
@@ -345,7 +349,7 @@ export default function EnhancedTable({
         }
     }
 
-    const tableCell = (columns, col, index, row, isItemSelected, disabled, onActivateToggle) => {
+    const tableCell = (columns, col, index, row, isItemSelected) => {
         const labelId = `enhanced-table-checkbox-${index}`;
         switch (col.type) {
             case CellType.CHECKBOX:
@@ -366,17 +370,14 @@ export default function EnhancedTable({
                     <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
                         <Tooltip
                             title={row.inactive ? t(col.tooltips.off) : t(col.tooltips.on)}>
-                            <IconButton size={"small"} disabled={disabled} onClick={() => {
-                                clickHandled.current = true;
-                                onActivateToggle(row.id);
-                            }}>
-                                <Switch
-                                    checked={!row.inactive}
-                                    color="primary"
-                                    disabled={disabled}
-                                    size="small"
-                                />
-                            </IconButton>
+                            <SpinnerSwitch id={row.id}
+                                           active={!row.inactive}
+                                           busy={isBusy === row.id}
+                                           disabled={disabled}
+                                           onClick={() => {
+                                               clickHandled.current = true;
+                                               onActivateToggle(row.id);
+                                           }}/>
                         </Tooltip>
                     </TableCell>
                 );
@@ -474,7 +475,7 @@ export default function EnhancedTable({
                                     >
                                         {columns.map((col, index) => {
                                             // return (<div>Hey</div>)
-                                            return tableCell(columns, col, index, row, isItemSelected, disabled, onActivateToggle);
+                                            return tableCell(columns, col, index, row, isItemSelected);
                                         })}
                                     </TableRow>
                                 );

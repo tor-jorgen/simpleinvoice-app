@@ -154,6 +154,7 @@ function Households() {
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
+    const [isSubmitting, setIsSubmitting] = useState(null);
 
     const nameInputRef = useRef(null)
     const [shouldFocusName, setShouldFocusName] = useState(true);
@@ -243,6 +244,7 @@ function Households() {
     };
 
     const upsert = async (household, id, cleanup) => {
+        setIsSubmitting(id);
         try {
             const response = await upsertHousehold(household, id);
             if (!response.ok) {
@@ -272,7 +274,10 @@ function Households() {
             }
         } catch (err) {
             if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
+        } finally {
+            setIsSubmitting(null);
         }
+
     }
 
     const handleSubmit = async (e) => {
@@ -544,9 +549,13 @@ function Households() {
             </Box>
 
             <Box sx={{mx: 'auto', mt: 2}}>
-                <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
+                <EnhancedTable header={t('invoices.table.header.title')}
+                               columns={columns}
                                rows={toHouseholdList()}
-                               initialOrderBy={'name'} initialOrder={Order.DESCENDING}
+                               initialOrderBy={'name'}
+                               initialOrder={Order.DESCENDING}
+                               isDisabled={householdsLoadError}
+                               isBusy={isSubmitting}
                                canEdit={(_) => {
                                    return true;
                                }}
