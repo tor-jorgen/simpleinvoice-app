@@ -30,6 +30,7 @@ import {useLocation, useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
+import {getHouseholds, upsertHousehold} from "../api/household";
 
 const initialPerson = () => ({
     id: null, // Always null when registering new person
@@ -57,31 +58,6 @@ const requiredFields = {
     person: ['firstName', 'lastName'],
 };
 
-function mapApiHousehold(hh) {
-    return {
-        id: hh.id,
-        name: hh.name,
-        address: hh.address,
-        address2: hh.address2,
-        zipCode: hh.zip_code,
-        city: hh.city,
-        country: hh.country,
-        persons: (hh.persons || []).map(person => ({
-            id: person.id,
-            firstName: person.first_name,
-            lastName: person.last_name,
-            email: person.email_address,
-            phone: person.phone_number,
-        })),
-        tags: (hh.tags || []).map(tag => ({
-            id: tag.id,
-            name: tag.name,
-            inactive: tag.inactive,
-        })),
-        inactive: !!hh.inactive,
-    };
-}
-
 function Households() {
     const {t} = useTranslation();
     const navigate = useNavigate();
@@ -91,17 +67,20 @@ function Households() {
         return saved ? JSON.parse(saved) : [];
     });
     const [formData, setFormData] = useState(initialHousehold);
-    const [errors, setErrors] = useState({});
+    const [validationErrors, setValidationErrors] = useState({});
     const [editingId, setEditingId] = useState(null);
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
     const [sortConfig, setSortConfig] = useState({key: 'name', direction: 'asc'});
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
-    const [registerError, setRegisterError] = useState('');
+    const [submitError, setSubmitError] = useState('');
     const [filterText, setFilterText] = useState('');
     const [filterInactive, setFilterInactive] = useState('');
-    const [shouldFocusName, setShouldFocusName] = useState(true); // true so initial mount focuses
-    const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState(false);
     const [selectedItems, setSelectedItems] = useState([]);
+
+    const nameInputRef = useRef(null)
+    const [shouldFocusName, setShouldFocusName] = useState(true);
+    const personFirstNameInputRef = useRef([])
+    const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState(true);
 
     const sortableColumns = [
         {key: 'name', label: t('households.table.name', 'Name')},
@@ -135,48 +114,6 @@ function Households() {
         return sorted;
     }
 
-    useEffect(() => {
-        localStorage.setItem('households', JSON.stringify(households));
-    }, [households]);
-
-    useEffect(() => {
-        if (formData.persons.length > 0) {
-            const lastIdx = formData.persons.length - 1;
-            if (personFirstNameRefs.current[lastIdx]) {
-                personFirstNameRefs.current[lastIdx].focus();
-            }
-        }
-    }, [formData.persons.length]);
-
-    function fetchHouseholds() {
-        let queryParam = '';
-        if (selectedItems.length > 0) {
-            queryParam = `?ids=${selectedItems.join(',')}`;
-        }
-
-        fetch(`${API_BASE_URL}/households${queryParam}`)
-            .then(res => res.json())
-            .then(data => {
-                let arr = [];
-                if (data && Array.isArray(data.households)) {
-                    arr = data.households.map(mapApiHousehold);
-                } else if (Array.isArray(data)) {
-                    arr = data.map(mapApiHousehold);
-                }
-                setHouseholds(arr);
-                localStorage.setItem('households', JSON.stringify(arr));
-                setHouseholdsLoadError(false);
-            })
-            .catch(() => {
-                setHouseholds([]);
-                setHouseholdsLoadError(true);
-            });
-    }
-
-    useEffect(() => {
-        fetchHouseholds();
-    }, []);
-
     const location = useLocation();
     const householdsIds = location.state?.ids || [];
     if (householdsIds.length > 0) {
@@ -185,44 +122,22 @@ function Households() {
         }
     }
 
-    const nameInputCallbackRef = node => {
-        if (node && shouldFocusName) {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    node.focus();
-                    try {
-                        if (node.value.length === 0) {
-                            node.setSelectionRange(0, 0);
-                        } else {
-                            node.setSelectionRange(node.value.length, node.value.length);
-                        }
-                    } catch {
-                    }
-                    setShouldFocusName(false);
-                });
-            });
-        }
-    };
+    useEffect(() => {
+        getHouseholds(false, selectedItems).then(result => {
+            result.ok ? setHouseholds(result.list) : setHouseholdsLoadError(true);
+        })
+    }, []);
 
-    const personFirstNameCallbackRef = (idx) => (el) => {
-        personFirstNameRefs.current[idx] = el;
-        if (el && idx === 0 && shouldFocusPersonFirstName) {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    el.focus();
-                    try {
-                        if (el.value.length === 0) {
-                            el.setSelectionRange(0, 0);
-                        } else {
-                            el.setSelectionRange(el.value.length, el.value.length);
-                        }
-                    } catch {
-                    }
-                    setShouldFocusPersonFirstName(false);
-                });
-            });
+    // Set focus if field is ready
+    useEffect(() => {
+        if (shouldFocusName && nameInputRef.current) {
+            nameInputRef.current.focus();
+            setShouldFocusName(false);
+        } else if (shouldFocusPersonFirstName && personFirstNameInputRef.current[personFirstNameInputRef.current.length - 1]) {
+            personFirstNameInputRef.current[personFirstNameInputRef.current.length - 1].focus();
+            setShouldFocusPersonFirstName(false)
         }
-    };
+    }, [shouldFocusName, shouldFocusPersonFirstName]);
 
     const handleHouseholdChange = (e) => {
         const {name, value} = e.target;
@@ -264,111 +179,43 @@ function Households() {
                 }
             });
         });
-        setErrors(newErrors);
+        setValidationErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setRegisterError("");
+        setSubmitError('');
         if (!validate()) return;
 
-        const payload = {
-            name: formData.name,
-            address: formData.address,
-            zip_code: formData.zipCode,
-            city: formData.city,
-            country: formData.country,
-            inactive: formData.inactive,
-            persons: formData.persons.map(p => ({
-                id: editingId ? p.id : null, // Use existing id for PUT, null for POST
-                first_name: p.firstName,
-                last_name: p.lastName,
-                email_address: p.email,
-                phone_number: p.phone,
-            })),
-            tags: formData.tags.map(tag => ({
-                id: tag.id,
-                name: tag.name,
-                inactive: tag.inactive,
-            })),
-        };
-
         try {
-            let response;
-            if (editingId) {
-                // Update existing household
-                response = await fetch(`${API_BASE_URL}/households/${editingId}`, {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Origin': window.location.origin,
-                        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                    },
-                    body: JSON.stringify(payload),
-                });
-            } else {
-                // Create new household
-                response = await fetch(`${API_BASE_URL}/households`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Origin': window.location.origin,
-                        'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                    },
-                    body: JSON.stringify(payload),
-                });
-            }
-
+            const response = await upsertHousehold(formData, editingId);
             if (!response.ok) {
-                const errorText = await response.text();
-                console.error('Household API error:', response.status, response.statusText, errorText);
-                setRegisterError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
-                throw new Error(editingId ? 'Failed to update household' : 'Failed to register household'); // TODO: Show in error dialog
+                // TODO: Show dialog er error above button
+                setSubmitError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
+                return;
             }
 
-            const savedHousehold = await response.json();
-            if (householdsIds.length > 0 && savedHousehold) {
+            if (selectedItems.length > 0 && !editingId) {
                 // A new household was saved and the households to show were restricted initially, so add to the restricted list
-                selectedItems.push(householdsIds.id)
+                selectedItems.push(response.item.id)
             }
-
-            // Transform the API response to match our local data structure
-            const transformedHousehold = {
-                id: savedHousehold.id,
-                name: savedHousehold.name,
-                address: savedHousehold.address,
-                zipCode: savedHousehold.zip_code,
-                city: savedHousehold.city,
-                country: savedHousehold.country,
-                inactive: !!savedHousehold.inactive,
-                persons: (savedHousehold.persons || []).map(p => ({
-                    id: p.id, // Always set from server
-                    firstName: p.first_name,
-                    lastName: p.last_name,
-                    email: p.email_address,
-                    phone: p.phone_number,
-                })),
-                tags: (savedHousehold.tags || []).map(tag => ({
-                    id: tag.id, // Always set from server
-                    name: tag.name,
-                    inactive: tag.inactive
-                })),
-            };
 
             if (editingId) {
-                setHouseholds(households.map(h => h.id === editingId ? transformedHousehold : h));
+                // Handle updated household
+                setHouseholds(households.map(household => household.id === editingId ? response.item : household));
                 setEditingId(null);
                 setFormData(initialHousehold);
-                setShouldFocusName(true); // Focus Name after update
+                setShouldFocusName(true);
             } else {
-                setHouseholds([...households, transformedHousehold]);
-                setFormData(initialHousehold); // Clear form after registering
-                setShouldFocusName(true); // Focus Name after register
+                // Handle new househoold
+                setHouseholds([...households, response.item]);
+                setFormData(initialHousehold);
+                setShouldFocusName(true);
             }
-            setErrors({});
+            setValidationErrors({});
         } catch (err) {
-            if (!registerError) setRegisterError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
+            if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         }
     };
 
@@ -460,7 +307,8 @@ function Households() {
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Box sx={{minWidth: 1200, mx: 'auto', mt: 4, mb: 2}}>
                 <Paper sx={{p: 3}}>
-                    <Typography variant="h4" gutterBottom>{t('households.title', 'Register Households')}</Typography>
+                    <Typography variant="h4"
+                                gutterBottom>{t('households.title', 'Register Households')}</Typography>
                     {householdsLoadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
@@ -476,9 +324,9 @@ function Households() {
             }}>
                 <Typography variant="h5" gutterBottom
                             sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register_household', 'Register New Household')}</Typography>
-                {registerError && (
+                {submitError && (
                     <Typography color="error" sx={{mb: 2}}>
-                        {registerError}
+                        {submitError}
                     </Typography>
                 )}
                 <form onSubmit={handleSubmit}>
@@ -486,7 +334,7 @@ function Households() {
                         <Grid item xs={12} md={6}>
                             <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name}
                                        onChange={handleHouseholdChange} fullWidth margin="normal"
-                                       disabled={householdsLoadError} inputRef={nameInputCallbackRef}/>
+                                       disabled={householdsLoadError} inputRef={nameInputRef}/>
                         </Grid>
                         <Grid item xs={12} md={6}>
                             <TextField
@@ -497,8 +345,8 @@ function Households() {
                                 onChange={handleHouseholdChange}
                                 fullWidth
                                 margin="normal"
-                                error={!!errors.address}
-                                helperText={!!errors.address ? t('households.form.required', 'Required') : ''}
+                                error={!!validationErrors.address}
+                                helperText={!!validationErrors.address ? t('households.form.required', 'Required') : ''}
                                 disabled={householdsLoadError}
                             />
                         </Grid>
@@ -515,15 +363,15 @@ function Households() {
                         </Grid>
                         <Grid item xs={12} md={3}>
                             <TextField
-                                label={<span>{t('households.form.zip', 'Zip Code')}<span
+                                label={<span>{t('households.form.zip_code')}<span
                                     style={{color: '#d32f2f'}}> *</span></span>}
                                 name="zipCode"
                                 value={formData.zipCode}
                                 onChange={handleHouseholdChange}
                                 fullWidth
                                 margin="normal"
-                                error={!!errors.zipCode}
-                                helperText={!!errors.zipCode ? t('households.form.required', 'Required') : ''}
+                                error={!!validationErrors.zipCode}
+                                helperText={!!validationErrors.zipCode ? t('households.form.required', 'Required') : ''}
                                 disabled={householdsLoadError}
                             />
                         </Grid>
@@ -536,8 +384,8 @@ function Households() {
                                 onChange={handleHouseholdChange}
                                 fullWidth
                                 margin="normal"
-                                error={!!errors.city}
-                                helperText={!!errors.city ? t('households.form.required', 'Required') : ''}
+                                error={!!validationErrors.city}
+                                helperText={!!validationErrors.city ? t('households.form.required', 'Required') : ''}
                                 disabled={householdsLoadError}
                             />
                         </Grid>
@@ -569,7 +417,7 @@ function Households() {
                     {/* Add extra space above the list of households */}
                     <Box sx={{mt: 4}}/>
                     <Typography variant="h6"
-                                sx={{mb: 2}}>{t('households.persons.title', 'Persons in Household')}</Typography>
+                                sx={{mb: 2}}>{t('households.form.persons.header')}</Typography>
                     {formData.persons.length === 0 ? null : (
                         formData.persons.map((person, idx) => (
                             <Box key={person.id || idx} sx={{display: 'flex', gap: 2, mb: 2, alignItems: 'center'}}>
@@ -579,11 +427,11 @@ function Households() {
                                     name="firstName"
                                     value={person.firstName}
                                     onChange={e => handlePersonChange(idx, e)}
-                                    error={!!errors[`person-${idx}-firstName`]}
-                                    helperText={!!errors[`person-${idx}-firstName`] ? t('households.form.required', 'Required') : ''}
+                                    error={!!validationErrors[`person-${idx}-firstName`]}
+                                    helperText={!!validationErrors[`person-${idx}-firstName`] ? t('households.form.required', 'Required') : ''}
                                     sx={{flex: 1}}
                                     disabled={householdsLoadError}
-                                    inputRef={personFirstNameCallbackRef(idx)}
+                                    inputRef={el => personFirstNameInputRef.current[idx] = el}
                                 />
                                 <TextField
                                     label={<span>{t('households.persons.last_name', 'Last Name')}<span
@@ -591,8 +439,8 @@ function Households() {
                                     name="lastName"
                                     value={person.lastName}
                                     onChange={e => handlePersonChange(idx, e)}
-                                    error={!!errors[`person-${idx}-lastName`]}
-                                    helperText={!!errors[`person-${idx}-lastName`] ? t('households.form.required', 'Required') : ''}
+                                    error={!!validationErrors[`person-${idx}-lastName`]}
+                                    helperText={!!validationErrors[`person-${idx}-lastName`] ? t('households.form.required', 'Required') : ''}
                                     sx={{flex: 1}}
                                     disabled={householdsLoadError}
                                 />
@@ -617,7 +465,7 @@ function Households() {
                         sx={{mb: 2}}
                         disabled={householdsLoadError}
                     >
-                        {t('households.persons.add', 'ADD PERSON')}
+                        {t('households.form.persons.add', 'ADD PERSON')}
                     </Button>
                     <Button
                         variant="outlined"
@@ -626,7 +474,7 @@ function Households() {
                         onClick={handleClearPersons}
                         disabled={formData.persons.length === 0 || householdsLoadError}
                     >
-                        {t('households.persons.clear', 'CLEAR')}
+                        {t('households.form.persons.clear', 'CLEAR')}
                     </Button>
                     <Box sx={{mt: 4}}>
                         <Button type="submit" variant="contained" disabled={householdsLoadError}>
@@ -639,7 +487,7 @@ function Households() {
                             onClick={handleClear}
                             disabled={householdsLoadError}
                         >
-                            {t('households.form.clear', 'CLEAR')}
+                            {t('buttons.clear')}
                         </Button>
                         {editingId && (
                             <Button sx={{ml: 2}} onClick={() => {

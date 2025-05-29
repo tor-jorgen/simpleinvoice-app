@@ -55,10 +55,10 @@
     "no_results": "Ingen åpne fakturaer funnet."
   },
   "households": {
-    "title": "Registrer Husstander",
-    "register_household": "Register Ny Husstand",
-    "edit_household": "Rediger Husstand",
-    "delete_household": "Slett Husstand",
+    "title": "Registrer husstander",
+    "register_household": "Register ny husstand",
+    "edit_household": "Rediger husstand",
+    "delete_household": "Slett husstand",
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "table": {
       "name": "Navn",
@@ -73,6 +73,7 @@
     "form": {
       "name": "Navn",
       "address": "Adresse",
+      "address2": "Adresse 2",
       "zip_code": "Postnummer",
       "city": "By",
       "country": "Land",
@@ -81,8 +82,13 @@
       "add_person": "Legg til person",
       "remove_person": "Fjern person",
       "required": "Påkrevd",
-      "register": "Registrer Husstand",
-      "clear": "Clear"
+      "register": "Registrer husstand",
+      "clear": "Clear",
+      "persons": {
+        "header": "Personer i husstanden",
+        "add": "Legg til person",
+        "clear": "Tøm siste person"
+      }
     },
     "persons": {
       "first_name": "Fornavn",

@@ -6,6 +6,10 @@
  * @param iteration how many times we have iterated
  */
 const focusItem = (itemRef, iteration) => {
+    if (itemRef.current) {
+        itemRef.current.focus();
+        return;
+    }
     if (iteration && iteration === 5) return;
 
     let i = iteration ? iteration : 0;
@@ -19,3 +23,13 @@ const focusItem = (itemRef, iteration) => {
 }
 
 export {focusItem};
+
+// Set cursor at the end of the text
+// try {
+//     if (el.value.length === 0) {
+//         el.setSelectionRange(0, 0);
+//     } else {
+//         el.setSelectionRange(el.value.length, el.value.length);
+//     }
+// } catch {
+// }

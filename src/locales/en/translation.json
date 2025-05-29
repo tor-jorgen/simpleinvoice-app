@@ -73,6 +73,7 @@
     "form": {
       "name": "Name",
       "address": "Address",
+      "address2": "Address 2",
       "zip_code": "Zip Code",
       "city": "City",
       "country": "Country",
@@ -82,7 +83,12 @@
       "remove_person": "Remove Person",
       "required": "Required",
       "register": "Register Household",
-      "clear": "Clear"
+      "clear": "Clear",
+      "persons": {
+        "header": "Persons in Household",
+        "add": "Add Person",
+        "clear": "Clear last Person"
+      }
     },
     "persons": {
       "first_name": "First Name",
