@@ -19,7 +19,7 @@ import Tooltip from '@mui/material/Tooltip';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
-import {Button, FormControl, InputLabel, MenuItem, Select, TextField} from "@mui/material";
+import {Button, Switch, TextField} from "@mui/material";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -30,7 +30,8 @@ export const Align = Object.freeze({
 export const CellType = Object.freeze({
     TEXT: 'text',
     CHECKBOX: 'checkbox',
-    ACTIONS: 'actions'
+    ACTIONS: 'actions',
+    SWITCH: 'switch'
 });
 
 export const Order = Object.freeze({
@@ -343,6 +344,50 @@ export default function EnhancedTable({
         }
     }
 
+    const tableCell = (columns, col, index, row, isItemSelected, disabled) => {
+        const labelId = `enhanced-table-checkbox-${index}`;
+        switch (col.type) {
+            case CellType.CHECKBOX:
+                return (
+                    <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
+                        <Checkbox
+                            color="primary"
+                            checked={isItemSelected}
+                            disabled={disabled}
+                            inputProps={{
+                                'aria-labelledby': labelId,
+                            }}
+                        />
+                    </TableCell>
+                );
+            case CellType.SWITCH:
+                return (
+                    <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
+                        <Switch
+                            checked={!row.inactive}
+                            onChange={_ => {
+                            }}
+                            color="primary"
+                            disabled={disabled}
+                            size="small"
+                        />
+                    </TableCell>
+                );
+            default:
+                return (
+                    <TableCell align={col.align}
+                               key={`${row.id}-${col.id}`}
+                               component="th"
+                               id={labelId}
+                               scope="row"
+                               padding={padding(columns[index])}
+                    >
+                        {column(row, col.id)}
+                    </TableCell>
+                )
+        }
+    }
+
     // TODO: Use Grid?
     return (
         <Box sx={{width: '100%'}}>
@@ -409,8 +454,6 @@ export default function EnhancedTable({
                         <TableBody>
                             {visibleRows.map((row, index) => {
                                 const isItemSelected = selected.includes(row.id);
-                                const labelId = `enhanced-table-checkbox-${index}`;
-
                                 return (
                                     <TableRow
                                         hover
@@ -423,29 +466,8 @@ export default function EnhancedTable({
                                         sx={{cursor: 'pointer'}}
                                     >
                                         {columns.map((col, index) => {
-                                            return (
-                                                col.type === CellType.CHECKBOX ? (
-                                                    <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
-                                                        <Checkbox
-                                                            color="primary"
-                                                            checked={isItemSelected}
-                                                            disabled={disabled}
-                                                            inputProps={{
-                                                                'aria-labelledby': labelId,
-                                                            }}
-                                                        />
-                                                    </TableCell>
-                                                ) : (
-                                                    <TableCell align={col.align}
-                                                               key={`${row.id}-${col.id}`}
-                                                               component="th"
-                                                               id={labelId}
-                                                               scope="row"
-                                                               padding={padding(columns[index])}
-                                                    >
-                                                        {column(row, col.id)}
-                                                    </TableCell>
-                                                ))
+                                            // return (<div>Hey</div>)
+                                            return tableCell(columns, col, index, row, isItemSelected, disabled);
                                         })}
                                     </TableRow>
                                 );
