@@ -372,10 +372,6 @@ export default function EnhancedTable({
                             }}>
                                 <Switch
                                     checked={!row.inactive}
-                                    // onChange={() => {
-                                    //     clickHandled.current = true;
-                                    //     onActivateToggle(row.id);
-                                    // }}
                                     color="primary"
                                     disabled={disabled}
                                     size="small"
