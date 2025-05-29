@@ -560,20 +560,15 @@ function Households() {
                                    return true;
                                }}
                                onEdit={handleEdit}
-                               canDelete={(invoiceId) => {
-                                   // return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
+                               canDelete={(id) => {
                                    return true;
                                }}
-                               onDelete={invoiceId => {
+                               onDelete={id => {
                                }}
-                               canShowDoc={(invoiceId) => {
-                                   // return !!getInvoice(invoiceId).invoice_file_path;
+                               canShowDoc={(id) => {
                                    return false;
                                }}
-                               onShowDoc={(invoiceId) => {
-                                   // fetchPdfDocument(getInvoice(invoiceId).id, () => {
-                                   //     setErrorDialog({open: true, messageKey: 'invoices.error.document'})
-                                   // }).then(url => setPdfDocumentUrl(url))
+                               onShowDoc={(id) => {
                                }}
                                onActivateToggle={handleActivateToggle}
                 />
