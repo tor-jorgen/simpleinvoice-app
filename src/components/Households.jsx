@@ -100,7 +100,7 @@ const columns = [
     },
     {
         id: 'active',
-        type: CellType.TEXT,
+        type: CellType.SWITCH,
         disablePadding: false,
         label: 'households.table.active',
         align: Align.LEFT,
