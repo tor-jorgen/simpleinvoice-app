@@ -56,9 +56,8 @@
   },
   "households": {
     "title": "Register Households",
-    "register_household": "Register new Household",
-    "edit_household": "Edit Household",
-    "delete_household": "Delete Household",
+    "register": "Register new Household",
+    "edit": "Edit Household",
     "confirm_delete": "Are you sure you want to delete this household?",
     "table": {
       "name": "Name",

@@ -56,9 +56,8 @@
   },
   "households": {
     "title": "Registrer husstander",
-    "register_household": "Register ny husstand",
+    "register": "Register ny husstand",
     "edit": "Rediger husstand",
-    "delete_household": "Slett husstand",
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "table": {
       "name": "Navn",

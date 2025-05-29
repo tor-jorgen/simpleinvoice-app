@@ -143,38 +143,6 @@ const requiredFields = {
     person: ['firstName', 'lastName'],
 };
 
-const xx = async (formData, editingId, setSubmitError, t, selectedItems, setHouseholds, households, setEditingId, setFormData, setShouldFocusName, setValidationErrors, submitError) => {
-    try {
-        const response = await upsertHousehold(formData, editingId);
-        if (!response.ok) {
-            // TODO: Show dialog er error above button
-            setSubmitError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
-            return;
-        }
-
-        if (selectedItems.length > 0 && !editingId) {
-            // A new household was saved and the households to show were restricted initially, so add to the restricted list
-            selectedItems.push(response.item.id)
-        }
-
-        if (editingId) {
-            // Handle updated household
-            setHouseholds(households.map(household => household.id === editingId ? response.item : household));
-            setEditingId(null);
-            setFormData(initialHousehold);
-            setShouldFocusName(true);
-        } else {
-            // Handle new househoold
-            setHouseholds([...households, response.item]);
-            setFormData(initialHousehold);
-            setShouldFocusName(true);
-        }
-        setValidationErrors({});
-    } catch (err) {
-        if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
-    }
-}
-
 function Households() {
     const {t} = useTranslation();
     const [households, setHouseholds] = useState([]);
@@ -323,8 +291,8 @@ function Households() {
     const handleActivateToggle = (id) => {
         const household = households.find(i => i.id === id);
         const updated = {...household, inactive: !household.inactive};
-        upsert(updated, id, false);
-        console.log('handleActivateToggle');
+        // Cleanup if we updated the one we are editing
+        upsert(updated, id, editingId === id);
     }
 
     const handleDelete = async (id) => {
@@ -394,7 +362,7 @@ function Households() {
                     pointerEvents: householdsLoadError ? 'none' : 'auto'
                 }}>
                     <Typography variant="h5" gutterBottom
-                                sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register_household', 'Register New Household')}</Typography>
+                                sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register', 'Register New Household')}</Typography>
                     {submitError && (
                         <Typography color="error" sx={{mb: 2}}>
                             {submitError}
