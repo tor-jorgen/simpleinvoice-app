@@ -5,20 +5,20 @@ import React from "react";
 /**
  * A switch that spins while busy.
  *
- * @param id
- * @param active
- * @param busy
- * @param disabled
- * @param onClick
- * @returns {Element}
- * @constructor
+ * @param id id of the object shown
+ * @param on true if switch should be on
+ * @param busy true if object is busy
+ * @param disabled true if component is disabled
+ * @param tooltipOn tooltip while switch is on
+ * @param tooltipOff tooltip while switch is off
+ * @param onClick on click handler
  */
-const SpinnerSwitch = ({id, active, busy, disabled, tooltipOn, tooltipOff, onClick}) => {
+const SpinnerSwitch = ({id, on, busy, disabled, tooltipOn, tooltipOff, onClick}) => {
     return (
-        <Tooltip title={active ? tooltipOn : tooltipOff}>
+        <Tooltip title={on ? tooltipOn : tooltipOff}>
             <IconButton size={"small"} disabled={disabled} onClick={() => onClick(id)}>
                 <Switch
-                    checked={active}
+                    checked={on}
                     color="primary"
                     disabled={disabled}
                     size="small"

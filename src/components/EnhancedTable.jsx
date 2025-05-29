@@ -370,7 +370,7 @@ export default function EnhancedTable({
                 return (
                     <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
                         <SpinnerSwitch id={row.id}
-                                       active={!row.inactive}
+                                       on={!row.inactive}
                                        busy={disabledRow === row.id}
                                        disabled={disabled}
                                        tooltipOn={t(col.tooltips.on)}
