@@ -154,7 +154,7 @@ function Households() {
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
-    const [isSubmitting, setIsSubmitting] = useState(null);
+    const [disabledRow, setDisabledRow] = useState(null);
 
     const nameInputRef = useRef(null)
     const [shouldFocusName, setShouldFocusName] = useState(true);
@@ -244,7 +244,7 @@ function Households() {
     };
 
     const upsert = async (household, id, cleanup) => {
-        setIsSubmitting(id);
+        setDisabledRow(id);
         try {
             const response = await upsertHousehold(household, id);
             if (!response.ok) {
@@ -275,7 +275,7 @@ function Households() {
         } catch (err) {
             if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         } finally {
-            setIsSubmitting(null);
+            setDisabledRow(null);
         }
 
     }
@@ -555,7 +555,8 @@ function Households() {
                                initialOrderBy={'name'}
                                initialOrder={Order.DESCENDING}
                                isDisabled={householdsLoadError}
-                               isBusy={isSubmitting}
+                               disabledRow={disabledRow}
+                               isRowSelectable={false}
                                canEdit={(_) => {
                                    return true;
                                }}
@@ -571,6 +572,8 @@ function Households() {
                                onShowDoc={(id) => {
                                }}
                                onActivateToggle={handleActivateToggle}
+                               onSelected={(id) => {
+                               }}
                 />
             </Box>
 

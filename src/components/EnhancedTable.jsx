@@ -183,7 +183,8 @@ export default function EnhancedTable({
                                           initialOrderBy,
                                           initialOrder,
                                           isDisabled,
-                                          isBusy,
+                                          disabledRow,
+                                          isRowSelectable,
                                           canDeleteInHeader,
                                           canEdit,
                                           onEdit,
@@ -206,7 +207,7 @@ export default function EnhancedTable({
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
 
-    const disabled = isDisabled || isBusy;
+    const disabled = isDisabled || disabledRow;
 
     if (clearSelected && selected?.length > 0) {
         setSelected([]);
@@ -267,7 +268,7 @@ export default function EnhancedTable({
     };
 
     const handleClick = (event, id) => {
-        if (disabled) return;
+        if (disabled || !isRowSelectable) return;
 
         if (clickHandled.current) {
             clickHandled.current = false;
@@ -372,7 +373,7 @@ export default function EnhancedTable({
                             title={row.inactive ? t(col.tooltips.off) : t(col.tooltips.on)}>
                             <SpinnerSwitch id={row.id}
                                            active={!row.inactive}
-                                           busy={isBusy === row.id}
+                                           busy={disabledRow === row.id}
                                            disabled={disabled}
                                            onClick={() => {
                                                clickHandled.current = true;
