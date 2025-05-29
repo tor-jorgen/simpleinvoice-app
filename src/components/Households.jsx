@@ -273,7 +273,7 @@ function Households() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const upsert = async (household, id) => {
+    const upsert = async (household, id, cleanup) => {
         try {
             const response = await upsertHousehold(household, id);
             if (!response.ok) {
@@ -296,9 +296,11 @@ function Households() {
                 // setHouseholds([...households, response.item]);
             }
             upsertArray(setHouseholds, response.item);
-            setFormData(initialHousehold);
-            setShouldFocusName(true);
-            setValidationErrors({});
+            if (cleanup) {
+                setFormData(initialHousehold);
+                setShouldFocusName(true);
+                setValidationErrors({});
+            }
         } catch (err) {
             if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         }
@@ -308,7 +310,7 @@ function Households() {
         e.preventDefault();
         setSubmitError('');
         if (!validate()) return;
-        await upsert(formData, editingId);
+        await upsert(formData, editingId, true);
     };
 
     const handleEdit = (id) => {
@@ -321,8 +323,7 @@ function Households() {
     const handleActivateToggle = (id) => {
         const household = households.find(i => i.id === id);
         const updated = {...household, inactive: !household.inactive};
-        // upsertArray(setHouseholds, updated);
-        upsert(updated, id);
+        upsert(updated, id, false);
         console.log('handleActivateToggle');
     }
 
