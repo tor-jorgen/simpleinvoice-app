@@ -154,6 +154,7 @@ function Households() {
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
+    const [disabledRow, setDisabledRow] = useState(null);
 
     const nameInputRef = useRef(null)
     const [shouldFocusName, setShouldFocusName] = useState(true);
@@ -243,6 +244,7 @@ function Households() {
     };
 
     const upsert = async (household, id, cleanup) => {
+        setDisabledRow(id);
         try {
             const response = await upsertHousehold(household, id);
             if (!response.ok) {
@@ -272,7 +274,10 @@ function Households() {
             }
         } catch (err) {
             if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
+        } finally {
+            setDisabledRow(null);
         }
+
     }
 
     const handleSubmit = async (e) => {
@@ -544,29 +549,31 @@ function Households() {
             </Box>
 
             <Box sx={{mx: 'auto', mt: 2}}>
-                <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
+                <EnhancedTable header={t('invoices.table.header.title')}
+                               columns={columns}
                                rows={toHouseholdList()}
-                               initialOrderBy={'name'} initialOrder={Order.DESCENDING}
+                               initialOrderBy={'name'}
+                               initialOrder={Order.DESCENDING}
+                               isDisabled={householdsLoadError}
+                               disabledRow={disabledRow}
+                               isRowSelectable={false}
                                canEdit={(_) => {
                                    return true;
                                }}
                                onEdit={handleEdit}
-                               canDelete={(invoiceId) => {
-                                   // return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
+                               canDelete={(id) => {
                                    return true;
                                }}
-                               onDelete={invoiceId => {
+                               onDelete={id => {
                                }}
-                               canShowDoc={(invoiceId) => {
-                                   // return !!getInvoice(invoiceId).invoice_file_path;
+                               canShowDoc={(id) => {
                                    return false;
                                }}
-                               onShowDoc={(invoiceId) => {
-                                   // fetchPdfDocument(getInvoice(invoiceId).id, () => {
-                                   //     setErrorDialog({open: true, messageKey: 'invoices.error.document'})
-                                   // }).then(url => setPdfDocumentUrl(url))
+                               onShowDoc={(id) => {
                                }}
                                onActivateToggle={handleActivateToggle}
+                               onSelected={(id) => {
+                               }}
                 />
             </Box>
 
