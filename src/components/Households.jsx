@@ -29,7 +29,8 @@ import {
     handleReplaceArray,
     handleReplaceArrayItem,
     handleUpdate,
-    handleUpdateArray2
+    handleUpdateArray2,
+    upsertArray
 } from "../utils/stateUtils";
 import {focusItem} from "../utils/domUtil";
 
@@ -105,6 +106,7 @@ const columns = [
         label: 'households.table.active',
         align: Align.LEFT,
         filterable: true,
+        tooltips: {on: 'households.table.active_tooltip', off: 'households.table.inactive_tooltip'},
     },
     {
         id: 'actions',
@@ -120,18 +122,18 @@ const initialPerson = {
     id: null, // Always null when registering new person
     firstName: '',
     lastName: '',
-    email: null,
-    phone: null,
+    email: '',
+    phone: '',
 };
 
 const initialHousehold = {
     id: null, // Always null when registering new household
     name: '',
     address: '',
-    address2: null,
+    address2: '',
     zipCode: '',
     city: '',
-    country: null,
+    country: '',
     persons: [],
     tags: [],
     inactive: false,
@@ -240,40 +242,44 @@ function Households() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setSubmitError('');
-        if (!validate()) return;
-
+    const upsert = async (household, id, cleanup) => {
         try {
-            const response = await upsertHousehold(formData, editingId);
+            const response = await upsertHousehold(household, id);
             if (!response.ok) {
                 // TODO: Show dialog er error above button
-                setSubmitError(editingId ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
+                setSubmitError(id ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
                 return;
             }
 
-            if (selectedItems.length > 0 && !editingId) {
+            if (selectedItems.length > 0 && !id) {
                 // A new household was saved and the households to show were restricted initially, so add to the restricted list
                 selectedItems.push(response.item.id)
             }
 
-            if (editingId) {
+            if (id) {
                 // Handle updated household
-                setHouseholds(households.map(household => household.id === editingId ? response.item : household));
+                // setHouseholds(households.map(household => household.id === editingId ? response.item : household));
                 setEditingId(null);
-                setFormData(initialHousehold);
-                setShouldFocusName(true);
             } else {
                 // Handle new househoold
-                setHouseholds([...households, response.item]);
+                // setHouseholds([...households, response.item]);
+            }
+            upsertArray(setHouseholds, response.item);
+            if (cleanup) {
                 setFormData(initialHousehold);
                 setShouldFocusName(true);
+                setValidationErrors({});
             }
-            setValidationErrors({});
         } catch (err) {
             if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         }
+    }
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSubmitError('');
+        if (!validate()) return;
+        await upsert(formData, editingId, true);
     };
 
     const handleEdit = (id) => {
@@ -282,6 +288,13 @@ function Households() {
         setEditingId(household.id);
         setShouldFocusName(true);
     };
+
+    const handleActivateToggle = (id) => {
+        const household = households.find(i => i.id === id);
+        const updated = {...household, inactive: !household.inactive};
+        // Cleanup if we updated the one we are editing
+        upsert(updated, id, editingId === id);
+    }
 
     const handleDelete = async (id) => {
         setDeleteDialog({open: true, id});
@@ -350,7 +363,7 @@ function Households() {
                     pointerEvents: householdsLoadError ? 'none' : 'auto'
                 }}>
                     <Typography variant="h5" gutterBottom
-                                sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register_household', 'Register New Household')}</Typography>
+                                sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register', 'Register New Household')}</Typography>
                     {submitError && (
                         <Typography color="error" sx={{mb: 2}}>
                             {submitError}
@@ -358,12 +371,12 @@ function Households() {
                     )}
                     <form onSubmit={handleSubmit}>
                         <Grid container spacing={2}>
-                            <Grid item xs={12} md={6}>
+                            <Grid size={{xs: 8, sm: 4}}>
                                 <TextField label={t('households.form.name', 'Name')} name="name" value={formData.name}
                                            onChange={handleHouseholdChange} fullWidth margin="normal"
                                            disabled={householdsLoadError} inputRef={nameInputRef}/>
                             </Grid>
-                            <Grid item xs={12} md={6}>
+                            <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
                                     label={<span>{t('households.form.address', 'Address')}<span
                                         style={{color: '#d32f2f'}}> *</span></span>}
@@ -377,7 +390,7 @@ function Households() {
                                     disabled={householdsLoadError}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={6}>
+                            <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
                                     label={<span>{t('households.form.address2', 'Address 2')}</span>}
                                     name="address2"
@@ -388,7 +401,7 @@ function Households() {
                                     disabled={householdsLoadError}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{xs: 4, sm: 2}}>
                                 <TextField
                                     label={<span>{t('households.form.zip_code')}<span
                                         style={{color: '#d32f2f'}}> *</span></span>}
@@ -402,7 +415,7 @@ function Households() {
                                     disabled={householdsLoadError}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={3}>
+                            <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
                                     label={<span>{t('households.form.city', 'City')}<span
                                         style={{color: '#d32f2f'}}> *</span></span>}
@@ -416,16 +429,19 @@ function Households() {
                                     disabled={householdsLoadError}
                                 />
                             </Grid>
-                            <Grid item xs={12} md={6}>
-                                <TextField label={t('households.form.country', 'Country')} name="country"
-                                           value={formData.country} onChange={handleHouseholdChange} fullWidth
-                                           margin="normal" disabled={householdsLoadError}/>
+                            <Grid size={{xs: 8, sm: 4}}>
+                                <TextField label={t('households.form.country', 'Country')}
+                                           name="country"
+                                           fullWidth
+                                           value={formData.country} onChange={handleHouseholdChange}
+                                           margin="normal"
+                                           disabled={householdsLoadError}/>
                             </Grid>
 
                             <TagControl disabled={householdsLoadError} label={t('households.form.tags', 'Tags')}
                                         selectedTags={formData.tags} onChange={handleTagsChanged}/>
 
-                            <Grid item xs={12} md={3} sx={{display: 'flex', alignItems: 'center'}}>
+                            <Grid size={{xs: 4, sm: 2}} sx={{display: 'flex', alignItems: 'center'}}>
                                 <FormControlLabel
                                     control={
                                         <Switch
@@ -531,8 +547,7 @@ function Households() {
                 <EnhancedTable header={t('invoices.table.header.title')} columns={columns}
                                rows={toHouseholdList()}
                                initialOrderBy={'name'} initialOrder={Order.DESCENDING}
-                               canEdit={(invoiceId) => {
-                                   // return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
+                               canEdit={(_) => {
                                    return true;
                                }}
                                onEdit={handleEdit}
@@ -551,6 +566,7 @@ function Households() {
                                    //     setErrorDialog({open: true, messageKey: 'invoices.error.document'})
                                    // }).then(url => setPdfDocumentUrl(url))
                                }}
+                               onActivateToggle={handleActivateToggle}
                 />
             </Box>
 
@@ -559,9 +575,9 @@ function Households() {
                 <DialogContent>{t('households.delete.confirm', 'Are you sure you want to delete this household?')}</DialogContent>
                 <DialogActions>
                     <Button onClick={cancelDelete}
-                            disabled={householdsLoadError}>{t('households.delete.cancel', 'Cancel')}</Button>
+                            disabled={householdsLoadError}>{t('buttons.cancel', 'Cancel')}</Button>
                     <Button onClick={confirmDelete} color="error"
-                            disabled={householdsLoadError}>{t('households.delete.confirm_button', 'Delete')}</Button>
+                            disabled={householdsLoadError}>{t('buttons.delete')}</Button>
                 </DialogActions>
             </Dialog>
             {/*</Paper>*/}

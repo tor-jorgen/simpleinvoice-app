@@ -56,9 +56,8 @@
   },
   "households": {
     "title": "Registrer husstander",
-    "register_household": "Register ny husstand",
-    "edit_household": "Rediger husstand",
-    "delete_household": "Slett husstand",
+    "register": "Register ny husstand",
+    "edit": "Rediger husstand",
     "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "table": {
       "name": "Navn",
@@ -69,7 +68,9 @@
       "country": "Land",
       "persons": "Personer",
       "tags": "Merkelapper",
-      "active": "Aktiv"
+      "active": "Aktiv",
+      "active_tooltip": "Deaktiver",
+      "inactive_tooltip": "Aktiver"
     },
     "form": {
       "name": "Navn",
