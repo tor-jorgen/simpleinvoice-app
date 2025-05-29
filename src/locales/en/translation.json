@@ -69,7 +69,7 @@
       "country": "Country",
       "persons": "Persons",
       "tags": "Tags",
-      "inactive": "Inactive"
+      "active": "Active"
     },
     "form": {
       "name": "Name",

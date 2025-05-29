@@ -32,6 +32,7 @@ import {useLocation} from "react-router-dom";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
+import {handleAddToArray, handleUpdate} from "../utils/stateUtils";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -326,11 +327,7 @@ function Invoices() {
     }, [shouldFocusHousehold, householdInputRef.current, formData.household, formData.invoice_number]);
 
     const handleInputChange = (e) => {
-        const {name, value} = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        handleUpdate(setFormData, e.target.name, e.target.value);
     };
 
     const handleDateChange = (name, value) => {
@@ -364,6 +361,7 @@ function Invoices() {
     };
 
     const addProductLine = () => {
+        handleAddToArray(setFormData, );
         setFormData(prev => ({
             ...prev,
             lines: [...prev.lines, {...initialProductLine}]

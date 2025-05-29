@@ -69,7 +69,7 @@
       "country": "Land",
       "persons": "Personer",
       "tags": "Merkelapper",
-      "inactive": "Deaktivert"
+      "active": "Aktiv"
     },
     "form": {
       "name": "Navn",
