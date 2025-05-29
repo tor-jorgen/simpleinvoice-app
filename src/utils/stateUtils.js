@@ -58,6 +58,27 @@ const handleUpdateArray2 = (stateFn, array, index, property, value) => {
 };
 
 /**
+ * Add or update object in array
+ *
+ * @param stateFn the function to set the state
+ * @param object the of the object to add/update
+ */
+const upsertArray = (stateFn, object) => {
+    stateFn(prev => {
+        const idx = prev.findIndex(p => p.id === object.id);
+        if (idx !== -1) {
+            // Replace existing
+            const existing = [...prev];
+            existing[idx] = object;
+            return existing;
+        } else {
+            // Add new
+            return [...prev, object];
+        }
+    });
+};
+
+/**
  * Replace all the values in an array
  *
  * @param stateFn the function to set the state
@@ -104,6 +125,7 @@ export {
     handleUpdate,
     handleAddToArray,
     handleUpdateArray,
+    upsertArray,
     handleReplaceArray,
     handleReplaceArrayItem,
     handleRemoveFromArray,

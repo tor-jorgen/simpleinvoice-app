@@ -108,6 +108,10 @@
       "active": "Active",
       "inactive": "Inactive",
       "clear": "Clear Filters"
+    },
+    "delete": {
+      "title": "Slett husholding",
+      "confirm": "Er du sikker på at du vil slette husholdningen?"
     }
   },
   "products": {

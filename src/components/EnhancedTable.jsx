@@ -191,6 +191,7 @@ export default function EnhancedTable({
                                           onShowDoc,
                                           onSelected,
                                           clearSelected,
+                                          onActivateToggle,
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -344,7 +345,7 @@ export default function EnhancedTable({
         }
     }
 
-    const tableCell = (columns, col, index, row, isItemSelected, disabled) => {
+    const tableCell = (columns, col, index, row, isItemSelected, disabled, onActivateToggle) => {
         const labelId = `enhanced-table-checkbox-${index}`;
         switch (col.type) {
             case CellType.CHECKBOX:
@@ -363,14 +364,23 @@ export default function EnhancedTable({
             case CellType.SWITCH:
                 return (
                     <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
-                        <Switch
-                            checked={!row.inactive}
-                            onChange={_ => {
-                            }}
-                            color="primary"
-                            disabled={disabled}
-                            size="small"
-                        />
+                        <Tooltip title={t('invoices.table.doc_tooltip')}>
+                            <IconButton size={"small"} disabled={disabled} onClick={() => {
+                                clickHandled.current = true;
+                                onActivateToggle(row.id);
+                            }}>
+                                <Switch
+                                    checked={!row.inactive}
+                                    // onChange={() => {
+                                    //     clickHandled.current = true;
+                                    //     onActivateToggle(row.id);
+                                    // }}
+                                    color="primary"
+                                    disabled={disabled}
+                                    size="small"
+                                />
+                            </IconButton>
+                        </Tooltip>
                     </TableCell>
                 );
             default:
@@ -467,7 +477,7 @@ export default function EnhancedTable({
                                     >
                                         {columns.map((col, index) => {
                                             // return (<div>Hey</div>)
-                                            return tableCell(columns, col, index, row, isItemSelected, disabled);
+                                            return tableCell(columns, col, index, row, isItemSelected, disabled, onActivateToggle);
                                         })}
                                     </TableRow>
                                 );
