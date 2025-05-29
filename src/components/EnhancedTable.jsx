@@ -364,7 +364,8 @@ export default function EnhancedTable({
             case CellType.SWITCH:
                 return (
                     <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
-                        <Tooltip title={t('invoices.table.doc_tooltip')}>
+                        <Tooltip
+                            title={row.inactive ? t(col.tooltips.off) : t(col.tooltips.on)}>
                             <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true;
                                 onActivateToggle(row.id);

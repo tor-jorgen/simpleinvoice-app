@@ -106,6 +106,7 @@ const columns = [
         label: 'households.table.active',
         align: Align.LEFT,
         filterable: true,
+        tooltips: {on: 'households.table.active_tooltip', off: 'households.table.inactive_tooltip'},
     },
     {
         id: 'actions',

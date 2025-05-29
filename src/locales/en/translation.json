@@ -68,7 +68,9 @@
       "country": "Country",
       "persons": "Persons",
       "tags": "Tags",
-      "active": "Active"
+      "active": "Active",
+      "active_tooltip": "Deactivate",
+      "inactive_tooltip": "Activate"
     },
     "form": {
       "name": "Name",
