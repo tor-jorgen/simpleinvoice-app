@@ -369,17 +369,16 @@ export default function EnhancedTable({
             case CellType.SWITCH:
                 return (
                     <TableCell padding="checkbox" key={`${row.id}-checkbox`}>
-                        <Tooltip
-                            title={row.inactive ? t(col.tooltips.off) : t(col.tooltips.on)}>
-                            <SpinnerSwitch id={row.id}
-                                           active={!row.inactive}
-                                           busy={disabledRow === row.id}
-                                           disabled={disabled}
-                                           onClick={() => {
-                                               clickHandled.current = true;
-                                               onActivateToggle(row.id);
-                                           }}/>
-                        </Tooltip>
+                        <SpinnerSwitch id={row.id}
+                                       on={!row.inactive}
+                                       busy={disabledRow === row.id}
+                                       disabled={disabled}
+                                       tooltipOn={t(col.tooltips.on)}
+                                       tooltipOff={t(col.tooltips.off)}
+                                       onClick={() => {
+                                           clickHandled.current = true;
+                                           onActivateToggle(row.id);
+                                       }}/>
                     </TableCell>
                 );
             default:
