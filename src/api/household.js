@@ -4,19 +4,19 @@ import {useEffect, useState} from "react";
 const fromJson = (json) => {
     return {
         id: json.id,
-        name: json.name,
+        name: json.name || '',
         address: json.address,
-        address2: json.address2,
+        address2: json.address2 || '',
         zipCode: json.zip_code,
         city: json.city,
-        country: json.country,
+        country: json.country || '',
         inactive: json.inactive,
         persons: (json.persons || []).map(person => ({
             id: person.id,
             firstName: person.first_name,
             lastName: person.last_name,
-            email: person.email_address,
-            phone: person.phone_number,
+            email: person.email_address || '',
+            phone: person.phone_number || '',
         })),
         tags: (json.tags || []).map(tag => ({
             id: tag.id,
@@ -24,20 +24,22 @@ const fromJson = (json) => {
         })),
     };
 }
+
 const toJson = (household) => {
     return JSON.stringify({
-        name: household.name,
+        name: stripEmpty(household.name),
         address: household.address,
+        address2: stripEmpty(household.address2),
         zip_code: household.zipCode,
         city: household.city,
-        country: household.country,
+        country: stripEmpty(household.country),
         inactive: household.inactive,
         persons: household.persons.map(person => ({
             id: person.id,
             first_name: person.firstName,
             last_name: person.lastName,
-            email_address: person.email,
-            phone_number: person.phone,
+            email_address: stripEmpty(person.email),
+            phone_number: stripEmpty(person.phone),
         })),
         tags: household.tags.map(tag => ({
             id: tag.id,
@@ -46,6 +48,8 @@ const toJson = (household) => {
         })),
     });
 }
+
+const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
 const getResult = () => {
     return {
