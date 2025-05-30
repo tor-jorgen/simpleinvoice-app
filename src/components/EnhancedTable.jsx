@@ -198,6 +198,8 @@ export default function EnhancedTable({
                                           onSelected,
                                           clearSelected,
                                           onActivateToggle,
+                                          defaultRowPerPage = 50,
+                                          onChangedDefaultRowsPerPage,
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -205,7 +207,7 @@ export default function EnhancedTable({
     const [selected, setSelected] = useState([]);
     const [page, setPage] = useState(0);
     const [dense, setDense] = useState(false);
-    const [rowsPerPage, setRowsPerPage] = useState(50);
+    const [rowsPerPage, setRowsPerPage] = useState(defaultRowPerPage);
     const [filterText, setFilterText] = useState('');
     const [filterActive, setFilterActive] = useState(ACTIVE_ALL);
     const clickHandled = useRef(false)
@@ -307,8 +309,10 @@ export default function EnhancedTable({
     };
 
     const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value, 10));
+        const rowsPerPage = parseInt(event.target.value, 10);
+        setRowsPerPage(rowsPerPage);
         setPage(0);
+        onChangedDefaultRowsPerPage(rowsPerPage)
     };
 
     // Avoid a layout jump when reaching the last page with empty rows.
