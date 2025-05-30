@@ -24,7 +24,8 @@
     }
   },
   "enhanced_table": {
-    "selected": "Valgt"
+    "selected": "Valgt",
+    "rows_per_page": "Rader per side"
   },
   "sidebar": {
     "open_invoices": "Åpne fakturaer",

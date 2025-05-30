@@ -553,6 +553,7 @@ function Households() {
                                columns={columns}
                                rows={toHouseholdList()}
                                shouldFilterActive={true}
+                               activeColumnNane={'inactive'}
                                initialOrderBy={'name'}
                                initialOrder={Order.DESCENDING}
                                isDisabled={householdsLoadError}

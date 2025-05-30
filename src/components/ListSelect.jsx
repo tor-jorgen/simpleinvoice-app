@@ -7,12 +7,10 @@ const ListSelect = ({label, items, value, disabled, onChange}) => {
             <InputLabel>{label}</InputLabel>
             <Select
                 fullWidth
-                labelId="inactive-filter-label"
-                id="inactive-filter"
                 value={value}
                 label={label}
                 onChange={e => onChange(e.target.value)}
-                variant={"filled"}>
+            >
                 {items.map(item => (
                     <MenuItem value={item.value}>{item.label}</MenuItem>
                 ))}

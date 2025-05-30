@@ -24,7 +24,8 @@
     }
   },
   "enhanced_table": {
-    "selected": "Selected"
+    "selected": "Selected",
+    "rows_per_page": "Row per page"
   },
   "sidebar": {
     "open_invoices": "Open Invoices",

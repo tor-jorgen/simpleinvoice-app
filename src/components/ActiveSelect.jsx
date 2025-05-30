@@ -2,11 +2,13 @@ import React from "react";
 import {useTranslation} from "react-i18next";
 import ListSelect from "./ListSelect";
 
+const ACTIVE_ALL = '';
+
 const ActiveSelect = ({label, value, disabled, onChange}) => {
     const {t} = useTranslation();
 
     const items = [
-        {value: 'all', label: t('active.all')},
+        {value: '', label: t('active.all')},
         {value: 'true', label: t('active.true')},
         {value: 'false', label: t('active.false')}
     ]
@@ -17,3 +19,4 @@ const ActiveSelect = ({label, value, disabled, onChange}) => {
 }
 
 export default ActiveSelect;
+export {ACTIVE_ALL};

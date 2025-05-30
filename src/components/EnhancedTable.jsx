@@ -21,7 +21,7 @@ import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-m
 import {useTranslation} from "react-i18next";
 import {Button, Grid, TextField} from "@mui/material";
 import SpinnerSwitch from "./SpinnerSwitch";
-import ActiveSelect from "./ActiveSelect";
+import ActiveSelect, {ACTIVE_ALL} from "./ActiveSelect";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -182,6 +182,7 @@ export default function EnhancedTable({
                                           columns,
                                           rows,
                                           shouldFilterActive = false,
+                                          activeColumnNane,
                                           initialOrderBy,
                                           initialOrder,
                                           isDisabled,
@@ -206,7 +207,7 @@ export default function EnhancedTable({
     const [dense, setDense] = useState(false);
     const [rowsPerPage, setRowsPerPage] = useState(50);
     const [filterText, setFilterText] = useState('');
-    const [filterActive, setFilterActive] = useState('all');
+    const [filterActive, setFilterActive] = useState(ACTIVE_ALL);
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
 
@@ -226,7 +227,11 @@ export default function EnhancedTable({
         }
     }
 
-    const containsFilterText = (row, filter) => {
+    const keepItem = (row, filter) => {
+        if (filterActive !== '' && (filterActive === 'true') === row[activeColumnNane]) {
+            return false;
+        }
+
         for (const column of columns) {
             if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
                 return true;
@@ -240,19 +245,19 @@ export default function EnhancedTable({
             [...rows]
                 .sort(getComparator(order, orderBy))
                 .filter(row => {
-                    if (!filterText) {
+                    if (!filterText && !filterActive) {
                         return true;
                     }
 
                     for (const filter of filterText.split('|')) {
-                        if (!containsFilterText(row, filter)) {
+                        if (!keepItem(row, filter)) {
                             return false;
                         }
                     }
                     return true;
                 })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
+        [rows, order, orderBy, page, rowsPerPage, columns, filterText, filterActive],
     );
 
     const handleRequestSort = (event, property) => {
@@ -399,7 +404,6 @@ export default function EnhancedTable({
         }
     }
 
-    // TODO: Use Grid?
     return (
         <Box>
             <Box sx={{
@@ -411,7 +415,7 @@ export default function EnhancedTable({
                 pointerEvents: disabled ? 'none' : 'auto',
             }}>
                 <Grid container spacing={2}>
-                    <Grid size={{xs: 8, sm: 4}}>
+                    <Grid size={{xs: 12, sm: 6}}>
                         <TextField
                             fullWidth
                             label={t('filter.field')}
@@ -515,6 +519,7 @@ export default function EnhancedTable({
                     page={page}
                     onPageChange={handleChangePage}
                     onRowsPerPageChange={handleChangeRowsPerPage}
+                    labelRowsPerPage={t('enhanced_table.rows_per_page')}
                 />
             </Paper>
         </Box>
