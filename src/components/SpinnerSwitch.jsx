@@ -7,7 +7,7 @@ import React from "react";
  *
  * @param id id of the object shown
  * @param on true if switch should be on
- * @param busy true if object is busy
+ * @param busy true if switch is busy
  * @param disabled true if component is disabled
  * @param tooltipOn tooltip while switch is on
  * @param tooltipOff tooltip while switch is off

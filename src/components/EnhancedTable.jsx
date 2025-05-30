@@ -19,8 +19,9 @@ import Tooltip from '@mui/material/Tooltip';
 import {visuallyHidden} from '@mui/utils';
 import {Delete as DeleteIcon, Edit as EditIcon, EditDocument} from '@mui/icons-material';
 import {useTranslation} from "react-i18next";
-import {Button, TextField} from "@mui/material";
+import {Button, Grid, TextField} from "@mui/material";
 import SpinnerSwitch from "./SpinnerSwitch";
+import ActiveSelect, {ACTIVE_ALL} from "./ActiveSelect";
 
 export const Align = Object.freeze({
     LEFT: 'left',
@@ -180,6 +181,8 @@ export default function EnhancedTable({
                                           error,
                                           columns,
                                           rows,
+                                          shouldFilterActive = false,
+                                          activeColumnNane,
                                           initialOrderBy,
                                           initialOrder,
                                           isDisabled,
@@ -204,6 +207,7 @@ export default function EnhancedTable({
     const [dense, setDense] = useState(false);
     const [rowsPerPage, setRowsPerPage] = useState(50);
     const [filterText, setFilterText] = useState('');
+    const [filterActive, setFilterActive] = useState(ACTIVE_ALL);
     const clickHandled = useRef(false)
     const filterInputRef = useRef(null);
 
@@ -223,7 +227,11 @@ export default function EnhancedTable({
         }
     }
 
-    const containsFilterText = (row, filter) => {
+    const keepItem = (row, filter) => {
+        if (filterActive !== '' && (filterActive === 'true') === row[activeColumnNane]) {
+            return false;
+        }
+
         for (const column of columns) {
             if (column.filterable && toString(row[column.id])?.toLowerCase()?.includes(filter.toLowerCase())) {
                 return true;
@@ -237,19 +245,19 @@ export default function EnhancedTable({
             [...rows]
                 .sort(getComparator(order, orderBy))
                 .filter(row => {
-                    if (!filterText) {
+                    if (!filterText && !filterActive) {
                         return true;
                     }
 
                     for (const filter of filterText.split('|')) {
-                        if (!containsFilterText(row, filter)) {
+                        if (!keepItem(row, filter)) {
                             return false;
                         }
                     }
                     return true;
                 })
                 .slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage),
-        [rows, order, orderBy, page, rowsPerPage, columns, filterText],
+        [rows, order, orderBy, page, rowsPerPage, columns, filterText, filterActive],
     );
 
     const handleRequestSort = (event, property) => {
@@ -396,44 +404,56 @@ export default function EnhancedTable({
         }
     }
 
-    // TODO: Use Grid?
     return (
-        <Box sx={{width: '100%'}}>
+        <Box>
             <Box sx={{
+                mx: 'auto',
+                width: '100%',
                 mb: 2,
-                display: 'flex',
                 gap: 2,
-                alignItems: 'center',
-                flexWrap: 'wrap',
                 opacity: disabled ? 0.5 : 1,
                 pointerEvents: disabled ? 'none' : 'auto',
             }}>
-                <TextField
-                    label={t('filter.field')}
-                    variant="outlined"
-                    size="small"
-                    value={filterText}
-                    onChange={e => setFilterText(e.target.value)}
-                    sx={{minWidth: 380, maxWidth: 500}}
-                    disabled={disabled}
-                    inputRef={node => {
-                        // Used to set focus
-                        filterInputRef.current = node;
-                    }}
-                />
-                <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={() => {
-                        setFilterText('');
-                        filterInputRef.current.focus()
-                    }}
-                    sx={{ml: 1}}
-                    disabled={disabled}
-                >
-                    {t('filter.clear')}
-                </Button>
+                <Grid container spacing={2}>
+                    <Grid size={{xs: 12, sm: 6}}>
+                        <TextField
+                            fullWidth
+                            label={t('filter.field')}
+                            variant="outlined"
+                            size="small"
+                            value={filterText}
+                            onChange={e => setFilterText(e.target.value)}
+                            disabled={disabled}
+                            inputRef={node => {
+                                // Used to set focus
+                                filterInputRef.current = node;
+                            }}
+                        />
+                    </Grid>
+                    {shouldFilterActive ? (
+                        <Grid size={{xs: 4, sm: 2}}>
+                            <ActiveSelect label={t('filter.active')} value={filterActive} disabled={disabled}
+                                          onChange={setFilterActive}/>
+                        </Grid>
+                    ) : (<></>
+                    )}
+                    <Grid>
+                        <Button
+                            variant="outlined"
+                            size="small"
+                            onClick={() => {
+                                setFilterText('');
+                                filterInputRef.current.focus()
+                            }}
+                            sx={{ml: 1}}
+                            disabled={disabled}
+                        >
+                            {t('filter.clear')}
+                        </Button>
+                    </Grid>
+                </Grid>
             </Box>
+
             <Paper sx={{
                 ...(error && {
                     border: '2px solid red',
@@ -474,7 +494,6 @@ export default function EnhancedTable({
                                         sx={{cursor: 'pointer'}}
                                     >
                                         {columns.map((col, index) => {
-                                            // return (<div>Hey</div>)
                                             return tableCell(columns, col, index, row, isItemSelected);
                                         })}
                                     </TableRow>
@@ -500,64 +519,9 @@ export default function EnhancedTable({
                     page={page}
                     onPageChange={handleChangePage}
                     onRowsPerPageChange={handleChangeRowsPerPage}
+                    labelRowsPerPage={t('enhanced_table.rows_per_page')}
                 />
             </Paper>
         </Box>
     );
 }
-
-// <TableCell>
-//     {hh.persons.map((p, i) => (
-//         <div key={p.id}>{p.firstName} {p.lastName}</div>
-//     ))}
-// </TableCell>
-
-
-// {/* FILTER BAR FOR HOUSEHOLDS LIST */}
-// <Box sx={{
-//     mb: 2,
-//     mt: 2,
-//     display: 'flex',
-//     gap: 2,
-//     alignItems: 'center',
-//     flexWrap: 'wrap',
-//     minWidth: 1200,
-//     // mx: 'auto',
-//     opacity: householdsLoadError ? 0.5 : 1,
-//     pointerEvents: householdsLoadError ? 'none' : 'auto'
-// }}>
-//     <TextField
-//         label={t('households.filter.search', 'Filter households')}
-//         variant="outlined"
-//         size="small"
-//         value={filterText}
-//         onChange={e => setFilterText(e.target.value)}
-//         sx={{minWidth: 380, maxWidth: 500}}
-//         disabled={householdsLoadError}
-//     />
-//     <FormControl sx={{minWidth: 120, mr: 2}} size="small" disabled={householdsLoadError}>
-//         <InputLabel
-//             id="inactive-filter-label">{t('households.filter.status', 'Status')}</InputLabel>
-//         <Select
-//             labelId="inactive-filter-label"
-//             id="inactive-filter"
-//             value={filterInactive}
-//             label={t('households.filter.status', 'Status')}
-//             onChange={e => setFilterInactive(e.target.value)}
-//         >
-//             <MenuItem value="">{t('households.filter.all', 'All')}</MenuItem>
-//             <MenuItem value="false">{t('households.filter.active', 'Active')}</MenuItem>
-//             <MenuItem value="true">{t('households.filter.inactive', 'Inactive')}</MenuItem>
-//         </Select>
-//     </FormControl>
-//     <Button
-//         variant="outlined"
-//         size="small"
-//         onClick={() => setFilterText('')}
-//         sx={{ml: 1}}
-//         disabled={householdsLoadError}
-//     >
-//         {t('households.filter.clear', 'Clear Filter')}
-//     </Button>
-// </Box>
-// {/* END FILTER BAR */}
