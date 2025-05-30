@@ -144,6 +144,8 @@ const requiredFields = {
     person: ['firstName', 'lastName'],
 };
 
+const NO_OF_ROWS_PER_PAGE = 'households.noOfRowsPerPage';
+
 function Households() {
     const {t} = useTranslation();
     const [households, setHouseholds] = useState([]);
@@ -168,6 +170,8 @@ function Households() {
             setSelectedItems(householdsIds)
         }
     }
+
+    const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
     useEffect(() => {
         getHouseholds(false, selectedItems).then(result => {
@@ -346,6 +350,10 @@ function Households() {
     const handleClearLastPerson = () => {
         handleReplaceArrayItem(setFormData, 'persons', formData.persons.length - 1, initialPerson)
     };
+
+    const handleChangedDefaultNoOfRows = (rows) => {
+        localStorage.setItem(NO_OF_ROWS_PER_PAGE, rows);
+    }
 
     return (
         <Container maxWidth="lg">
@@ -576,6 +584,8 @@ function Households() {
                                onActivateToggle={handleActivateToggle}
                                onSelected={(id) => {
                                }}
+                               defaultRowPerPage={noOfRosPerPage}
+                               onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
                 />
             </Box>
 
