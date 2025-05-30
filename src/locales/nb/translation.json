@@ -364,6 +364,12 @@
   },
   "filter": {
     "field": "Filtrer på tekst (bruk | for å skille)",
+    "active": "Aktiv",
     "clear": "Tøm filter"
+  },
+  "active": {
+    "all": "Alle",
+    "true": "Aktive",
+    "false": "Deaktiverte"
   }
 }

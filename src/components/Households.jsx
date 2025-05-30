@@ -552,6 +552,7 @@ function Households() {
                 <EnhancedTable header={t('invoices.table.header.title')}
                                columns={columns}
                                rows={toHouseholdList()}
+                               shouldFilterActive={true}
                                initialOrderBy={'name'}
                                initialOrder={Order.DESCENDING}
                                isDisabled={householdsLoadError}
