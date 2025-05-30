@@ -125,6 +125,10 @@ const initialPerson = {
     email: '',
     phone: '',
 };
+const initialTag = {
+    id: null,
+    name: '',
+};
 
 const initialHousehold = {
     id: null, // Always null when registering new household
@@ -134,8 +138,8 @@ const initialHousehold = {
     zipCode: '',
     city: '',
     country: '',
-    persons: [],
-    tags: [],
+    persons: [initialPerson],
+    tags: [initialTag],
     inactive: false,
 };
 
@@ -545,12 +549,6 @@ function Households() {
                             >
                                 {t('buttons.clear')}
                             </Button>
-                            {editingId && (
-                                <Button sx={{ml: 2}} onClick={() => {
-                                    setEditingId(null);
-                                    setFormData(initialHousehold);
-                                }} disabled={householdsLoadError}>{t('households.form.cancel', 'Cancel')}</Button>
-                            )}
                         </Box>
                     </form>
                 </Paper>

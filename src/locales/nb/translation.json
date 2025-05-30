@@ -86,6 +86,7 @@
       "remove_person": "Fjern person",
       "required": "Påkrevd",
       "register": "Registrer husstand",
+      "update": "Oppdater husstand",
       "clear": "Clear",
       "persons": {
         "header": "Personer i husstanden",

@@ -86,6 +86,7 @@
       "remove_person": "Remove Person",
       "required": "Required",
       "register": "Register Household",
+      "update": "Update Household",
       "clear": "Clear",
       "persons": {
         "header": "Persons in Household",

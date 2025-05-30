@@ -24,4 +24,5 @@
 22. Fix collapsing of sidebar (maybe the logo is too big?)
 23. The total always shows 0 on the Register Invoice page
 24. Show the invoice total in the Generate Invoices page
-25. Add enabled/disabled toggle to filter
+25. ~~Add enabled/disabled toggle to filter~~
+26. Add and strip blanks when converting from/to JSON
