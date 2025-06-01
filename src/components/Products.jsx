@@ -9,6 +9,7 @@ import {
     DialogTitle,
     FormControl,
     FormControlLabel,
+    Grid,
     IconButton,
     InputLabel,
     MenuItem,
@@ -31,6 +32,75 @@ import {ColorModeContext} from '../theme/ThemeContext';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
+import {Align, CellType} from "./EnhancedTable";
+
+const columns = [
+    // {
+    //     id: 'checkbox',
+    //     type: CellType.CHECKBOX,
+    //     disablePadding: false,
+    //     label: '',
+    //     align: Align.NONE,
+    //     filterable: false,
+    // },
+    {
+        id: 'code',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.code',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'name',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.name',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'price',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.price',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'quantity',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.quantity',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'tags',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.tags',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'active',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'products.table.active',
+        align: Align.LEFT,
+        filterable: true,
+        tooltips: {on: 'products.table.active_tooltip', off: 'products.table.inactive_tooltip'},
+    },
+    {
+        id: 'actions',
+        type: CellType.ACTIONS,
+        disablePadding: false,
+        label: 'invoices.table.actions',
+        align: Align.LEFT,
+        filterable: false,
+    },
+];
 
 const initialFormState = {
     id: null,
@@ -314,9 +384,8 @@ function Products() {
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
     return (
-        <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
-            {/* FORM CONTAINER - make as wide as list */}
-            <Box sx={{maxWidth: 1000, mx: 'auto', mt: 4, mb: 2}}>
+        <Container maxWidth="lg">
+            <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('products.title', 'Register Products')}</Typography>
                     {productsLoadError && (
@@ -326,116 +395,132 @@ function Products() {
                     )}
                 </Paper>
             </Box>
-            <Paper sx={{p: 4, maxWidth: 1000, mx: 'auto', mt: 2}}>
-                <form onSubmit={handleSubmit}>
+
+            <Grid sx={{mx: 'auto', mb: 2}}>
+                <Paper sx={{
+                    p: 4, mx: 'auto', mt: 2,
+                    opacity: productsLoadError ? 0.5 : 1,
+                    pointerEvents: productsLoadError ? 'none' : 'auto'
+                }}>
                     <Typography variant="h5" sx={{mb: 4}}
                                 gutterBottom>{editingId !== null ? t('products.edit_product', 'Edit Product') : t('products.register_product', 'Register New Product')}</Typography>
-                    <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)'}}>
-                        <TextField
-                            name="code"
-                            label={<span>{t('products.form.code', 'Product Code')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
-                            value={formData.code}
-                            onChange={handleInputChange}
-                            fullWidth
-                            error={!!errors.code}
-                            helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
-                            disabled={productsLoadError}
-                            inputRef={codeInputCallbackRef}
-                        />
-                        <TextField
-                            name="name"
-                            label={<span>{t('products.form.name', 'Product Name')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
-                            value={formData.name}
-                            onChange={handleInputChange}
-                            fullWidth
-                            error={!!errors.name}
-                            helperText={!!errors.name ? t('products.form.required', 'Required') : ''}
-                            disabled={productsLoadError}
-                        />
-                        <TextField
-                            name="price"
-                            label={<span>{t('products.form.price', 'Price')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
-                            value={formData.price}
-                            onChange={handleInputChange}
-                            type="text"
-                            inputProps={{
-                                inputMode: 'decimal',
-                                pattern: '[0-9]*\\.?[0-9]*'
-                            }}
-                            fullWidth
-                            error={!!errors.price}
-                            helperText={!!errors.price ? t('products.form.required', 'Required') : ''}
-                            sx={{flex: 1}}
-                            disabled={productsLoadError}
-                        />
-                        <TextField
-                            name="quantity"
-                            label={<span>{t('products.form.quantity', 'Quantity')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
-                            value={formData.quantity}
-                            onChange={e => {
-                                let val = e.target.value.replace(/[^0-9]/g, '');
-                                if (val === '' || parseInt(val, 10) < 1) val = '1';
-                                setFormData(prev => ({...prev, quantity: val}));
-                            }}
-                            type="number"
-                            inputProps={{min: 1, maxLength: 5}}
-                            fullWidth={false}
-                            sx={{width: 160}}
-                            disabled={productsLoadError}
-                        />
-                        <TagControl disabled={productsLoadError} label={t('products.form.tags', 'Tags')}
-                                    selectedTags={formData.tags} onChange={handleTagsChanged}/>
-                        <FormControlLabel
-                            control={
-                                <Switch
-                                    checked={!!formData.inactive}
-                                    onChange={e => setFormData(prev => ({...prev, inactive: e.target.checked}))}
-                                    color="primary"
+                    <form onSubmit={handleSubmit}>
+                        <Grid container spacing={2}>
+                            <Grid size={{xs: 4, sm: 2}}>
+                                <TextField
+                                    name="code"
+                                    label={<span>{t('products.form.code', 'Product Code')}<span
+                                        style={{color: '#d32f2f'}}> *</span></span>}
+                                    value={formData.code}
+                                    onChange={handleInputChange}
+                                    fullWidth
+                                    error={!!errors.code}
+                                    helperText={!!errors.code ? t('products.form.required', 'Required') : ''}
+                                    disabled={productsLoadError}
+                                    inputRef={codeInputCallbackRef}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 10, sm: 5}}>
+                                <TextField
+                                    name="name"
+                                    label={<span>{t('products.form.name', 'Product Name')}<span
+                                        style={{color: '#d32f2f'}}> *</span></span>}
+                                    value={formData.name}
+                                    onChange={handleInputChange}
+                                    fullWidth
+                                    error={!!errors.name}
+                                    helperText={!!errors.name ? t('products.form.required', 'Required') : ''}
                                     disabled={productsLoadError}
                                 />
-                            }
-                            label={t('products.form.inactive', 'Inactive')}
-                            sx={{ml: 2, flexShrink: 0}}
-                        />
-                    </Box>
-                    <Box sx={{height: 24}}/>
-                    <Box sx={{display: 'flex', gap: 2}}>
-                        <Button
-                            variant="contained"
-                            color="primary"
-                            type="submit"
-                            sx={{mr: 2}}
-                            disabled={productsLoadError}
-                        >
-                            {editingId !== null ? t('products.form.update', 'Update Product') : t('products.form.add', 'Add Product')}
-                        </Button>
-                        <Button
-                            variant="outlined"
-                            color="secondary"
-                            onClick={handleAddOrClear}
-                            disabled={productsLoadError}
-                        >
-                            {t('products.form.clear', 'CLEAR')}
-                        </Button>
-                        {editingId !== null && (
+                            </Grid>
+                            <Grid size={{xs: 4, sm: 2}}>
+                                <TextField
+                                    name="price"
+                                    label={<span>{t('products.form.price', 'Price')}<span
+                                        style={{color: '#d32f2f'}}> *</span></span>}
+                                    value={formData.price}
+                                    onChange={handleInputChange}
+                                    type="text"
+                                    inputProps={{
+                                        inputMode: 'decimal',
+                                        pattern: '[0-9]*\\.?[0-9]*'
+                                    }}
+                                    fullWidth
+                                    error={!!errors.price}
+                                    helperText={!!errors.price ? t('products.form.required', 'Required') : ''}
+                                    sx={{flex: 1}}
+                                    disabled={productsLoadError}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 4, sm: 2}}>
+                                <TextField
+                                    name="quantity"
+                                    label={<span>{t('products.form.quantity', 'Quantity')}<span
+                                        style={{color: '#d32f2f'}}> *</span></span>}
+                                    value={formData.quantity}
+                                    onChange={e => {
+                                        let val = e.target.value.replace(/[^0-9]/g, '');
+                                        if (val === '' || parseInt(val, 10) < 1) val = '1';
+                                        setFormData(prev => ({...prev, quantity: val}));
+                                    }}
+                                    type="number"
+                                    inputProps={{min: 1, maxLength: 5}}
+                                    disabled={productsLoadError}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 14, sm: 7}} mt={-2}>
+                                <TagControl disabled={productsLoadError} label={t('products.form.tags', 'Tags')}
+                                            selectedTags={formData.tags} onChange={handleTagsChanged}/>
+                            </Grid>
+                            <Grid>
+                                <FormControlLabel
+                                    control={
+                                        <Switch
+                                            checked={!!formData.inactive}
+                                            onChange={e => setFormData(prev => ({...prev, inactive: e.target.checked}))}
+                                            color="primary"
+                                            disabled={productsLoadError}
+                                        />
+                                    }
+                                    label={t('products.form.inactive', 'Inactive')}
+                                />
+                            </Grid>
+                        </Grid>
+
+                        <Grid mt={2} gap={2}>
                             <Button
-                                sx={{mt: 2, ml: 2}}
-                                onClick={() => {
-                                    setEditingId(null);
-                                    setFormData(initialFormState);
-                                }}
+                                variant="contained"
+                                color="primary"
+                                type="submit"
+                                sx={{mr: 2}}
                                 disabled={productsLoadError}
                             >
-                                {t('products.form.cancel', 'Cancel')}
+                                {editingId !== null ? t('products.form.update', 'Update Product') : t('products.form.add', 'Add Product')}
                             </Button>
-                        )}
-                    </Box>
-                </form>
-            </Paper>
+                            <Button
+                                variant="outlined"
+                                color="secondary"
+                                onClick={handleAddOrClear}
+                                disabled={productsLoadError}
+                            >
+                                {t('products.form.clear', 'CLEAR')}
+                            </Button>
+                            {editingId !== null && (
+                                <Button
+                                    sx={{mt: 2, ml: 2}}
+                                    onClick={() => {
+                                        setEditingId(null);
+                                        setFormData(initialFormState);
+                                    }}
+                                    disabled={productsLoadError}
+                                >
+                                    {t('products.form.cancel', 'Cancel')}
+                                </Button>
+                            )}
+                        </Grid>
+                    </form>
+                </Paper>
+            </Grid>
 
             {/* FILTER BAR FOR PRODUCTS LIST */}
             <Box sx={{
