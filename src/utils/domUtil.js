@@ -36,12 +36,13 @@ const focusItem = (itemRef) => {
 
 export {focusItem};
 
-// Set cursor at the end of the text
 // try {
-//     if (el.value.length === 0) {
-//         el.setSelectionRange(0, 0);
+//     // If empty, set caret to start
+//     if (node.value.length === 0) {
+//         node.setSelectionRange(0, 0);
 //     } else {
-//         el.setSelectionRange(el.value.length, el.value.length);
+//         // Otherwise, select end
+//         node.setSelectionRange(node.value.length, node.value.length);
 //     }
 // } catch {
 // }

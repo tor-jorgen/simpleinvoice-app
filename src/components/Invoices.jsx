@@ -362,7 +362,7 @@ function Invoices() {
     };
 
     const addProductLine = () => {
-        handleAddToArray(setFormData, );
+        handleAddToArray(setFormData,);
         setFormData(prev => ({
             ...prev,
             lines: [...prev.lines, {...initialProductLine}]
@@ -648,10 +648,7 @@ function Invoices() {
                                             error={!!validationErrors.household}
                                             helperText={validationErrors.household}
                                             name="household"
-                                            inputRef={node => {
-                                                // Used to set focus
-                                                householdInputRef.current = node;
-                                            }}
+                                            inputRef={node => householdInputRef.current = node}
                                         />
                                     </FormControl>
                                 </Grid>
