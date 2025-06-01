@@ -37,6 +37,10 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
         onChange(event);
     };
 
+    const stripEmpty = (array) => {
+        return array.filter((value, i) => value.name !== '')
+    };
+
     return (
         <FormControl sx={{sx}} fullWidth margin="normal" disabled={disabled}>
             <InputLabel>{label}</InputLabel>
@@ -44,7 +48,7 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
                 sx={{padding: 0, mb: 0, mt: 0}}
                 multiple
                 name="tags"
-                value={selectedTags}
+                value={stripEmpty(selectedTags)}
                 onChange={handleTagsChanged}
                 input={<OutlinedInput label={label}/>}
                 renderValue={(selected) => (
