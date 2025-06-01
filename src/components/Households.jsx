@@ -285,7 +285,6 @@ function Households() {
         } finally {
             setDisabledRow(null);
         }
-
     }
 
     const handleSubmit = async (e) => {

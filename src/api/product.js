@@ -17,16 +17,36 @@ const fromJson = (json) => {
     };
 }
 
-let result = {
-    ok: true,
-    status: 0,
-    statusText: '',
-    list: [],
-    errorText: '',
-};
+const toJson = (product) => {
+    return JSON.stringify({
+        code: product.code,
+        name: product.name,
+        quantity: parseInt(product.quantity, 10),
+        price: parseFloat(product.price),
+        currency: stripEmpty(product.country),
+        inactive: product.inactive,
+        tags: product.tags.map(tag => ({
+            id: tag.id,
+            name: tag.name,
+        })),
+    });
+}
+
+const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
+
+let getResult = () => {
+    return {
+        ok: true,
+        status: 0,
+        statusText: '',
+        list: [],
+        errorText: ''
+    };
+}
 
 const getProducts = async (activeOnly) => {
     const queryParams = activeOnly ? '?active_only=true' : '';
+    const result = getResult();
     try {
         const response = await fetch(`${API_BASE_URL}/products${queryParams}`);
         result.status = response.status;
@@ -54,6 +74,44 @@ const getProducts = async (activeOnly) => {
     return result;
 }
 
+const upsertProducts = async (product, id) => {
+    const pathParam = id ? `/${product.id}` : '';
+    const result = getResult();
+    const method = id ? 'PUT' : 'POST';
+    try {
+        const response = await fetch(`${API_BASE_URL}/products${pathParam}`, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'Origin': window.location.origin,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            },
+            body: toJson(product),
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (response.ok) {
+            const json = await response.json();
+            if (json) {
+                result.item = fromJson(json);
+            } else {
+                console.error('Failed to ', method, ' products!: ', response)
+                result.ok = false;
+            }
+        } else {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to ', method, ' products!: ', errorText)
+        }
+    } catch (e) {
+        console.error('Failed to ', method, ' products!: ', e)
+        result.ok = false;
+        result.errorText = `Failed to ${method} products`;
+    }
+    return result;
+}
+
 const useProducts = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
@@ -65,4 +123,4 @@ const useProducts = (activeOnly) => {
 }
 
 export default useProducts;
-export {getProducts};
+export {getProducts, upsertProducts};
