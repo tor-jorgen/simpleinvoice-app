@@ -21,7 +21,7 @@ import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
-import {upsertArray} from "../utils/stateUtils";
+import {handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
 import {upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
@@ -213,29 +213,29 @@ function Products() {
         setShouldFocusCode(true);
     };
 
-    const handleInputChange = (e) => {
-        const {name, value} = e.target;
-        if (name === 'price') {
-            // Only allow numbers and decimal point
-            const numericValue = value.replace(/[^0-9.]/g, '');
-            // Ensure only one decimal point
-            const parts = numericValue.split('.');
-            const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
-            setFormData(prev => ({
-                ...prev,
-                [name]: formattedValue
-            }));
-        } else if (name === 'quantity') {
-            let val = value.replace(/[^0-9]/g, '');
-            if (val === '' || parseInt(val, 10) < 1) val = '1';
-            setFormData(prev => ({...prev, quantity: val}));
-        } else {
-            setFormData(prev => ({
-                ...prev,
-                [name]: value
-            }));
-        }
-    };
+    // const handleInputChange = (e) => {
+    //     const {name, value} = e.target;
+    //     if (name === 'price') {
+    //         // Only allow numbers and decimal point
+    //         const numericValue = value.replace(/[^0-9.]/g, '');
+    //         // Ensure only one decimal point
+    //         const parts = numericValue.split('.');
+    //         const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
+    //         setFormData(prev => ({
+    //             ...prev,
+    //             [name]: formattedValue
+    //         }));
+    //     } else if (name === 'quantity') {
+    //         let val = value.replace(/[^0-9]/g, '');
+    //         if (val === '' || parseInt(val, 10) < 1) val = '1';
+    //         setFormData(prev => ({...prev, quantity: val}));
+    //     } else {
+    //         setFormData(prev => ({
+    //             ...prev,
+    //             [name]: value
+    //         }));
+    //     }
+    // };
 
     const validate = () => {
         const newErrors = {};
@@ -286,6 +286,10 @@ function Products() {
         await upsert(formData, editingId, true);
     };
 
+    const handleInputChange = (e) => {
+        handleUpdate(setFormData, e.target.name, e.target.value);
+    };
+
     const handleEdit = (product) => {
         setFormData({
             ...product,
@@ -334,7 +338,8 @@ function Products() {
     };
 
     const handleTagsChanged = (event) => {
-        setFormData(prev => ({...prev, tags: event.target.value}));
+        handleReplaceArray(setFormData, 'tags', event.target.value);
+        // setFormData(prev => ({...prev, tags: event.target.value}));
     };
 
     // --- ERROR DIALOG STATE ---
@@ -402,7 +407,7 @@ function Products() {
                                             style={{color: '#d32f2f'}}> *</span></span>}
                                         value={formData.price}
                                         onChange={handleInputChange}
-                                        type="text"
+                                        type="number"
                                         inputProps={{
                                             inputMode: 'decimal',
                                             pattern: '[0-9]*\\.?[0-9]*'
@@ -420,13 +425,33 @@ function Products() {
                                         label={<span>{t('products.form.quantity', 'Quantity')}<span
                                             style={{color: '#d32f2f'}}> *</span></span>}
                                         value={formData.quantity}
-                                        onChange={e => {
-                                            let val = e.target.value.replace(/[^0-9]/g, '');
-                                            if (val === '' || parseInt(val, 10) < 1) val = '1';
-                                            setFormData(prev => ({...prev, quantity: val}));
-                                        }}
+                                        onChange={handleInputChange}
+                                        // onChange={e => {
+                                        //     let val = e.target.value.replace(/[^0-9]/g, '');
+                                        //     if (val === '' || parseInt(val, 10) < 1) val = '1';
+                                        //     setFormData(prev => ({...prev, quantity: val}));
+                                        // }}
                                         type="number"
-                                        inputProps={{min: 1, maxLength: 5}}
+                                        slotProps={{
+                                            input: {
+                                                inputMode: 'numeric',
+                                                pattern: '[0-9]*',
+                                                step: 1,
+                                                min: 1,
+                                                // maxLength: 5,
+                                                onInput: (e) => {
+                                                    if (e.target.value.length > 5) {
+                                                        e.target.value = e.target.value.slice(0, 5);
+                                                    }
+                                                },
+                                                onKeyDown: (e) => {
+                                                    if (['e', 'E', '.', '+', '-'].includes(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                }
+                                            }
+                                        }}
+                                        // inputProps={{min: 1, maxLength: 5}}
                                         disabled={productsLoadError}
                                     />
                                 </Grid>
@@ -438,11 +463,13 @@ function Products() {
                                     <FormControlLabel
                                         control={
                                             <Switch
+                                                name={'inactive'}
                                                 checked={!!formData.inactive}
-                                                onChange={e => setFormData(prev => ({
-                                                    ...prev,
-                                                    inactive: e.target.checked
-                                                }))}
+                                                onChange={handleInputChange}
+                                                // onChange={e => setFormData(prev => ({
+                                                //     ...prev,
+                                                //     inactive: e.target.checked
+                                                // }))}
                                                 color="primary"
                                                 disabled={productsLoadError}
                                             />
