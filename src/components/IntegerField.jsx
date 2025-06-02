@@ -2,7 +2,18 @@ import {TextField} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
 
-const IntegerField = ({name, labelKey, required, value, disabled, minValue, maxLength, onChange}) => {
+const IntegerField = ({
+                          name,
+                          labelKey,
+                          required,
+                          value,
+                          disabled,
+                          minValue,
+                          maxLength,
+                          error,
+                          helperText,
+                          onChange
+                      }) => {
     const {t} = useTranslation();
     const label = (<span>
         {t(labelKey)} {required ? <span style={{color: '#d32f2f'}}> *</span> : <></>}
@@ -12,6 +23,8 @@ const IntegerField = ({name, labelKey, required, value, disabled, minValue, maxL
             name={name}
             label={label}
             value={value}
+            error={error}
+            helperText={helperText}
             onChange={onChange}
             type="text"
             slotProps={{

@@ -26,6 +26,8 @@ import {upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import IntegerField from "./IntegerField";
+import {getLocale} from "../utils/localUtils";
+import DecimalField from "./DecimalField";
 
 const columns = [
     // {
@@ -351,7 +353,7 @@ function Products() {
     }
 
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
             <Container maxWidth="lg">
                 <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                     <Paper sx={{p: 3}}>
@@ -383,7 +385,7 @@ function Products() {
                                         onChange={handleInputChange}
                                         fullWidth
                                         error={!!validationErrors.code}
-                                        helperText={!!validationErrors.code ? t('products.form.required', 'Required') : ''}
+                                        helperText={!!validationErrors.code ? t('common.required') : ''}
                                         disabled={productsLoadError}
                                         inputRef={node => codeInputRef.current = node}
                                     />
@@ -397,27 +399,21 @@ function Products() {
                                         onChange={handleInputChange}
                                         fullWidth
                                         error={!!validationErrors.name}
-                                        helperText={!!validationErrors.name ? t('products.form.required', 'Required') : ''}
+                                        helperText={!!validationErrors.name ? t('common.required') : ''}
                                         disabled={productsLoadError}
                                     />
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
-                                    <TextField
-                                        name="price"
-                                        label={<span>{t('products.form.price', 'Price')}<span
-                                            style={{color: '#d32f2f'}}> *</span></span>}
+                                    <DecimalField
+                                        name='price'
+                                        labelKey={'products.form.price'}
+                                        required={true}
                                         value={formData.price}
-                                        onChange={handleInputChange}
-                                        type="number"
-                                        inputProps={{
-                                            inputMode: 'decimal',
-                                            pattern: '[0-9]*\\.?[0-9]*'
-                                        }}
-                                        fullWidth
-                                        error={!!validationErrors.price}
-                                        helperText={!!validationErrors.price ? t('products.form.required', 'Required') : ''}
-                                        sx={{flex: 1}}
                                         disabled={productsLoadError}
+                                        maxLength={10}
+                                        error={!!validationErrors.price}
+                                        helperText={!!validationErrors.code ? t('common.required') : ''}
+                                        onChange={handleInputChange}
                                     />
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
@@ -429,6 +425,8 @@ function Products() {
                                         disabled={productsLoadError}
                                         minValue={1}
                                         maxLength={6}
+                                        error={!!validationErrors.price}
+                                        helperText={!!validationErrors.code ? t('common.required') : ''}
                                         onChange={handleInputChange}
                                     />
                                 </Grid>

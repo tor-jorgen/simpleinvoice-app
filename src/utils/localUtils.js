@@ -34,4 +34,10 @@ const getLocale = () => {
     return toLocale(getLanguage());
 }
 
-export {supportedLocales, getLanguage, getLocale};
+const getDecimalSeparator = (localeCode = null) => {
+    const code = localeCode === null ? getLocale().locale.code : localeCode
+    const numberWithDecimal = 1.1;
+    return Intl.NumberFormat(code).formatToParts(numberWithDecimal).find(part => part.type === 'decimal').value;
+};
+
+export {supportedLocales, getLanguage, getLocale, getDecimalSeparator};
