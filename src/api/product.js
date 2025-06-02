@@ -23,7 +23,7 @@ const toJson = (product) => {
         name: product.name,
         quantity: parseInt(product.quantity, 10),
         price: parseFloat(product.price),
-        currency: stripEmpty(product.country),
+        currency: stripEmpty(product.country) || 'NOK', // TODO: Fix,
         inactive: product.inactive,
         tags: product.tags.map(tag => ({
             id: tag.id,

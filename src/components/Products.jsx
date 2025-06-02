@@ -149,6 +149,7 @@ function Products() {
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
+    const [shouldFocusCode, setShouldFocusCode] = useState(true);
 
     const navigate = useNavigate();
     const theme = useTheme();
@@ -187,8 +188,15 @@ function Products() {
         localStorage.setItem('products', JSON.stringify(products));
     }, [products]);
 
-    // --- FOCUS MANAGEMENT (BULLETPROOF, DOUBLE RAF, CARET FIX) ---
-    const [shouldFocusCode, setShouldFocusCode] = useState(true);
+    const focusCode = () => {
+        codeInputRef.current.focus();
+    }
+    useEffect(() => {
+        if (shouldFocusCode && codeInputRef.current) {
+            focusCode();
+            setShouldFocusCode(false);
+        }
+    }, [shouldFocusCode]);
 
     const toProductList = () => {
         return products ? products.map(product => {
@@ -269,7 +277,7 @@ function Products() {
                 setEditingId(null);
             }
 
-            upsertArray(setProducts(), response.item);
+            upsertArray(setProducts, response.item);
             if (cleanup) {
                 setFormData(initialProduct);
                 setShouldFocusCode(true);
