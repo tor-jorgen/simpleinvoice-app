@@ -25,6 +25,7 @@ import {handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils
 import {upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
+import IntegerField from "./IntegerField";
 
 const columns = [
     // {
@@ -420,39 +421,15 @@ function Products() {
                                     />
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
-                                    <TextField
-                                        name="quantity"
-                                        label={<span>{t('products.form.quantity', 'Quantity')}<span
-                                            style={{color: '#d32f2f'}}> *</span></span>}
+                                    <IntegerField
+                                        name='quantity'
+                                        labelKey={'products.form.quantity'}
+                                        required={true}
                                         value={formData.quantity}
-                                        onChange={handleInputChange}
-                                        // onChange={e => {
-                                        //     let val = e.target.value.replace(/[^0-9]/g, '');
-                                        //     if (val === '' || parseInt(val, 10) < 1) val = '1';
-                                        //     setFormData(prev => ({...prev, quantity: val}));
-                                        // }}
-                                        type="number"
-                                        slotProps={{
-                                            input: {
-                                                inputMode: 'numeric',
-                                                pattern: '[0-9]*',
-                                                step: 1,
-                                                min: 1,
-                                                // maxLength: 5,
-                                                onInput: (e) => {
-                                                    if (e.target.value.length > 5) {
-                                                        e.target.value = e.target.value.slice(0, 5);
-                                                    }
-                                                },
-                                                onKeyDown: (e) => {
-                                                    if (['e', 'E', '.', '+', '-'].includes(e.key)) {
-                                                        e.preventDefault();
-                                                    }
-                                                }
-                                            }
-                                        }}
-                                        // inputProps={{min: 1, maxLength: 5}}
                                         disabled={productsLoadError}
+                                        minValue={1}
+                                        maxLength={6}
+                                        onChange={handleInputChange}
                                     />
                                 </Grid>
                                 <Grid size={{xs: 14, sm: 7}} mt={-2}>
