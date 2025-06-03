@@ -22,7 +22,7 @@ import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
-import {upsertProducts} from "../api/product";
+import {deleteProduct, upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import IntegerField from "./IntegerField";
@@ -108,6 +108,9 @@ const initialProduct = {
     inactive: false,
 };
 
+const initialDeleteDialog = {open: false, id: null, name: null}
+
+
 const NO_OF_ROWS_PER_PAGE = 'products.noOfRowsPerPage';
 
 function Products() {
@@ -147,7 +150,7 @@ function Products() {
     const [editingId, setEditingId] = useState(null);
     const [validationErrors, setValidationErrors] = useState({});
     const [productsLoadError, setProductsLoadError] = useState(false);
-    const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
+    const [deleteDialog, setDeleteDialog] = useState(initialDeleteDialog);
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
@@ -300,30 +303,24 @@ function Products() {
 
     const handleDelete = async () => {
         if (!deleteDialog.id) return;
-        try {
-            const response = await fetch(`${API_BASE_URL}/products/${deleteDialog.id}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                },
-            });
-            if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete product');
+        const response = await deleteProduct(deleteDialog.id);
+        if (response.ok) {
             setProducts(products.filter((product) => product.id !== deleteDialog.id));
             setFormData(initialProduct);
             setEditingId(null);
             setShouldFocusCode(true);
-        } catch (err) {
+        } else {
             setErrorDialog({open: true, message: 'Failed to delete product.'});
         }
-        setDeleteDialog({open: false, id: null});
+        setDeleteDialog(initialDeleteDialog);
     };
 
-    const openDeleteDialog = (id) => {
-        setDeleteDialog({open: true, id});
+    const openDeleteDialog = (id, name) => {
+        setDeleteDialog({open: true, id, name});
     };
 
     const closeDeleteDialog = () => {
-        setDeleteDialog({open: false, id: null});
+        setDeleteDialog(initialDeleteDialog);
     };
 
     const handleTagsChanged = (event) => {
@@ -477,8 +474,7 @@ function Products() {
                                    canDelete={(id) => {
                                        return true;
                                    }}
-                                   onDelete={id => {
-                                   }}
+                                   onDelete={openDeleteDialog}
                                    canShowDoc={(id) => {
                                        return false;
                                    }}
@@ -493,14 +489,14 @@ function Products() {
                 </Grid>
 
                 <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
-                    <DialogTitle>{t('products.delete.title', 'Confirm Delete')}</DialogTitle>
-                    <DialogContent>{t('products.delete.message', 'Are you sure you want to delete this product?')}</DialogContent>
+                    <DialogTitle>{t('products.delete.title')}</DialogTitle>
+                    <DialogContent>{t('products.delete.message') + deleteDialog.name}</DialogContent>
                     <DialogActions>
                         <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
-                            {t('buttons.cancel', 'Cancel')}
+                            {t('buttons.cancel')}
                         </Button>
                         <Button onClick={handleDelete} color="error" variant="contained" disabled={productsLoadError}>
-                            {t('buttons.delete', 'Delete')}
+                            {t('buttons.delete')}
                         </Button>
                     </DialogActions>
                 </Dialog>
