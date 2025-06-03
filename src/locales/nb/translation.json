@@ -121,8 +121,6 @@
     "title": "Registrer produkter",
     "register_product": "Rediger Nytt Produkt",
     "edit_product": "Rediger Produkt",
-    "delete_product": "Slett Produkt",
-    "confirm_delete": "Er du sikker på at du vil slette dette produktet?",
     "form": {
       "code": "Kode",
       "name": "Produkt",
@@ -154,7 +152,8 @@
     },
     "delete": {
       "title": "Bekreft sletting",
-      "message": "Er du sikker på at du vil slette dette produktet?"
+      "message": "Er du sikker på at du vil slette: ",
+      "failed": "Kunne ikke slette produktet. Dette skyldes mest sannsynlig at produktet forekommer i en eller flere fakturaer."
     },
     "filter": {
       "search": "Søk på produktkode eller navn",

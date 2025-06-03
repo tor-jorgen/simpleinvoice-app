@@ -340,7 +340,10 @@ export default function EnhancedTable({
                     }
                     {(cellValue.delete && canDelete(row.id)) ?
                         <Tooltip title={t('invoices.table.delete_tooltip')}>
-                            <IconButton size={"small"} disabled={disabled}>
+                            <IconButton size={"small"} disabled={disabled} onClick={() => {
+                                clickHandled.current = true
+                                onDelete(row.id, row.name)
+                            }}>
                                 <DeleteIcon/>
                             </IconButton>
                         </Tooltip> : <></>

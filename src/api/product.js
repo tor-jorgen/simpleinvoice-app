@@ -112,6 +112,31 @@ const upsertProducts = async (product, id) => {
     return result;
 }
 
+const deleteProduct = async (id) => {
+    const result = getResult();
+    try {
+        const response = await fetch(`${API_BASE_URL}/products/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            },
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (!response.ok) {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to delete product!: ', errorText)
+        }
+    } catch (e) {
+        result.ok = false;
+        result.errorText = 'Failed to delete product';
+        console.error('Failed to fetch product!: ', e)
+    }
+    return result;
+}
+
 const useProducts = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
@@ -123,4 +148,4 @@ const useProducts = (activeOnly) => {
 }
 
 export default useProducts;
-export {getProducts, upsertProducts};
+export {getProducts, upsertProducts, deleteProduct};

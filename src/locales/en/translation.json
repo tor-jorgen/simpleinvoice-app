@@ -121,8 +121,6 @@
     "title": "Register Products",
     "register_product": "Register New Product",
     "edit_product": "Edit Product",
-    "delete_product": "Delete Product",
-    "confirm_delete": "Are you sure you want to delete this product?",
     "form": {
       "code": "Code",
       "name": "Product",
@@ -154,7 +152,8 @@
     },
     "delete": {
       "title": "Confirm deletion",
-      "message": "Are you sure you want to delete this product?"
+      "message": "Are you sure you want to delete: ",
+      "failed": "Failed to delete product. This is most probably caused by the product being used in one or more invoices."
     },
     "filter": {
       "search": "Filter by any text field",
