@@ -218,6 +218,10 @@ function Households() {
         handleUpdate(setFormData, e.target.name, e.target.value)
     };
 
+    const handleInactiveToggle = (e) => {
+        handleUpdate(setFormData, e.target.name, e.target.checked)
+    }
+
     const updatePerson = (idx, e) => {
         handleUpdateArray2(setFormData, 'persons', idx, e.target.name, e.target.value);
     };
@@ -297,11 +301,11 @@ function Households() {
     const handleEdit = (id) => {
         const household = households.find(i => i.id === id);
         setFormData(household);
-        setEditingId(household.id);
+        setEditingId(id);
         setShouldFocusName(true);
     };
 
-    const handleActivateToggle = (id) => {
+    const handleListActiveToggle = (id) => {
         const household = households.find(i => i.id === id);
         const updated = {...household, inactive: !household.inactive};
         // Cleanup if we updated the one we are editing
@@ -347,6 +351,7 @@ function Households() {
     const handleClear = () => {
         setFormData(initialHousehold);
         setEditingId(null);
+        setValidationErrors({});
         setShouldFocusName(true);
     };
 
@@ -461,9 +466,10 @@ function Households() {
                                 <FormControlLabel
                                     control={
                                         <Switch
+                                            name={'inactive'}
                                             checked={!!formData.inactive}
-                                            onChange={e => setFormData(prev => ({...prev, inactive: e.target.checked}))}
-                                            color="primary"
+                                            onChange={e => handleInactiveToggle(e)}
+                                            color='primary'
                                             disabled={householdsLoadError}
                                         />
                                     }
@@ -578,7 +584,7 @@ function Households() {
                                }}
                                onShowDoc={(id) => {
                                }}
-                               onActivateToggle={handleActivateToggle}
+                               onActivateToggle={handleListActiveToggle}
                                onSelected={(id) => {
                                }}
                                defaultRowPerPage={noOfRosPerPage}

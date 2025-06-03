@@ -28,6 +28,7 @@ import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import IntegerField from "./IntegerField";
 import {getLocale} from "../utils/localUtils";
 import DecimalField from "./DecimalField";
+import {SettingsContext} from "../settings/SettingsContext";
 
 const columns = [
     // {
@@ -111,6 +112,7 @@ const NO_OF_ROWS_PER_PAGE = 'products.noOfRowsPerPage';
 
 function Products() {
     const {t} = useTranslation();
+    const {settings, loading: loadingSettings} = useContext(SettingsContext);
     const codeInputRef = useRef(null);
 
     // // Callback ref for Code field
@@ -206,6 +208,7 @@ function Products() {
                 name: product.name,
                 price: product.price,
                 quantity: product.quantity,
+                inactive: product.inactive,
                 tags: product.tags.map(tag => tag.name),
                 actions: {
                     edit: true,
@@ -216,37 +219,12 @@ function Products() {
         }) : [];
     }
 
-    // Set flag after add/clear
-    const handleAddOrClear = (...args) => {
+    const handleClear = (...args) => {
         setFormData(initialProduct);
         setEditingId(null);
         setValidationErrors({});
         setShouldFocusCode(true);
     };
-
-    // const handleInputChange = (e) => {
-    //     const {name, value} = e.target;
-    //     if (name === 'price') {
-    //         // Only allow numbers and decimal point
-    //         const numericValue = value.replace(/[^0-9.]/g, '');
-    //         // Ensure only one decimal point
-    //         const parts = numericValue.split('.');
-    //         const formattedValue = parts.length > 2 ? parts[0] + '.' + parts.slice(1).join('') : numericValue;
-    //         setFormData(prev => ({
-    //             ...prev,
-    //             [name]: formattedValue
-    //         }));
-    //     } else if (name === 'quantity') {
-    //         let val = value.replace(/[^0-9]/g, '');
-    //         if (val === '' || parseInt(val, 10) < 1) val = '1';
-    //         setFormData(prev => ({...prev, quantity: val}));
-    //     } else {
-    //         setFormData(prev => ({
-    //             ...prev,
-    //             [name]: value
-    //         }));
-    //     }
-    // };
 
     const validate = () => {
         const newErrors = {};
@@ -261,7 +239,7 @@ function Products() {
     const upsert = async (product, id, cleanup) => {
         setDisabledRow(id);
         try {
-            const response = await upsertProducts(product, id);
+            const response = await upsertProducts(product, id, settings);
             if (!response.ok) {
                 // TODO: Show dialog er error above button
                 setSubmitError(id ? t('products.error.update', 'Failed to update household. Server unavailable.') : t('products.error.register', 'Failed to register household. Server unavailable.'));
@@ -294,6 +272,7 @@ function Products() {
         e.preventDefault();
         setSubmitError('');
         if (!validate()) return;
+        formData.currency = settings.defaultCurrency;
         await upsert(formData, editingId, true);
     };
 
@@ -301,21 +280,20 @@ function Products() {
         handleUpdate(setFormData, e.target.name, e.target.value);
     };
 
-    const handleEdit = (product) => {
-        setFormData({
-            ...product,
-            price: product.price.toString(),
-            quantity: product.quantity !== undefined ? product.quantity : 1,
-            tags: product.tags,
-            inactive: !!product.inactive
-        });
-        setEditingId(product.id);
+    const handleInactiveToggle = (e) => {
+        handleUpdate(setFormData, e.target.name, e.target.checked)
+    }
+
+    const handleEdit = (id) => {
+        const product = products.find(i => i.id === id);
+        setFormData(product);
+        setEditingId(id);
         setShouldFocusCode(true);
     };
 
-    const handleActivateToggle = (id) => {
+    const handleListActiveToggle = (id) => {
         const product = products.find(i => i.id === id);
-        const updated = {...products, inactive: !products.inactive};
+        const updated = {...product, inactive: !product.inactive};
         // Cleanup if we updated the one we are editing
         upsert(updated, id, editingId === id);
     }
@@ -448,11 +426,7 @@ function Products() {
                                             <Switch
                                                 name={'inactive'}
                                                 checked={!!formData.inactive}
-                                                onChange={handleInputChange}
-                                                // onChange={e => setFormData(prev => ({
-                                                //     ...prev,
-                                                //     inactive: e.target.checked
-                                                // }))}
+                                                onChange={handleInactiveToggle}
                                                 color="primary"
                                                 disabled={productsLoadError}
                                             />
@@ -475,23 +449,11 @@ function Products() {
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    onClick={handleAddOrClear}
+                                    onClick={handleClear}
                                     disabled={productsLoadError}
                                 >
                                     {t('products.form.clear', 'CLEAR')}
                                 </Button>
-                                {editingId !== null && (
-                                    <Button
-                                        sx={{mt: 2, ml: 2}}
-                                        onClick={() => {
-                                            setEditingId(null);
-                                            setFormData(initialProduct);
-                                        }}
-                                        disabled={productsLoadError}
-                                    >
-                                        {t('products.form.cancel', 'Cancel')}
-                                    </Button>
-                                )}
                             </Grid>
                         </form>
                     </Paper>
@@ -522,7 +484,7 @@ function Products() {
                                    }}
                                    onShowDoc={(id) => {
                                    }}
-                                   onActivateToggle={handleActivateToggle}
+                                   onActivateToggle={handleListActiveToggle}
                                    onSelected={(id) => {
                                    }}
                                    defaultRowPerPage={noOfRosPerPage}

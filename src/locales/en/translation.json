@@ -113,8 +113,8 @@
       "clear": "Clear Filters"
     },
     "delete": {
-      "title": "Slett husholding",
-      "confirm": "Er du sikker på at du vil slette husholdningen?"
+      "title": "Delete Household",
+      "confirm": "Are you sure you want to delete this household?"
     }
   },
   "products": {
@@ -128,6 +128,7 @@
       "name": "Product",
       "price": "Price",
       "quantity": "Quantity",
+      "tags": "Tags",
       "inactive": "Inactive",
       "required": "Required",
       "update": "Update Product",
@@ -147,6 +148,8 @@
       "active": "Active",
       "tags": "Tags",
       "inactive": "Inactive",
+      "active_tooltip": "Deactivate",
+      "inactive_tooltip": "Activate",
       "actions": "Actions"
     },
     "delete": {

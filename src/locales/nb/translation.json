@@ -111,6 +111,10 @@
       "active": "Aktive",
       "inactive": "Deaktiverte",
       "clear": "Tøm filtere"
+    },
+    "delete": {
+      "title": "Slett husholding",
+      "confirm": "Er du sikker på at du vil slette husholdningen?"
     }
   },
   "products": {
@@ -124,6 +128,7 @@
       "name": "Produkt",
       "price": "Pris",
       "quantity": "Antall",
+      "tags": "Merkelapper",
       "inactive": "Deaktivert",
       "required": "Påkrevd",
       "update": "Oppdater product",
@@ -143,6 +148,8 @@
       "active": "Aktiv",
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
+      "active_tooltip": "Deaktiver",
+      "inactive_tooltip": "Aktiver",
       "actions": "Handlinger"
     },
     "delete": {
