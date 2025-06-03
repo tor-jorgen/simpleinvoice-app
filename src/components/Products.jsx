@@ -188,9 +188,12 @@ function Products() {
         localStorage.setItem('products', JSON.stringify(products));
     }, [products]);
 
+    const focusCode = () => {
+        codeInputRef.current.focus();
+    }
     useEffect(() => {
         if (shouldFocusCode && codeInputRef.current) {
-            codeInputRef.current.focus();
+            focusCode();
             setShouldFocusCode(false);
         }
     }, [shouldFocusCode]);
@@ -274,7 +277,7 @@ function Products() {
                 setEditingId(null);
             }
 
-            upsertArray(setProducts(), response.item);
+            upsertArray(setProducts, response.item);
             if (cleanup) {
                 setFormData(initialProduct);
                 setShouldFocusCode(true);
