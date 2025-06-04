@@ -152,7 +152,8 @@
     },
     "delete": {
       "title": "Bekreft sletting",
-      "message": "Er du sikker på at du vil slette: "
+      "message": "Er du sikker på at du vil slette: ",
+      "failed": "Kunne ikke slette produktet. Dette skyldes mest sannsynlig at produktet forekommer i en eller flere fakturaer."
     },
     "filter": {
       "search": "Søk på produktkode eller navn",

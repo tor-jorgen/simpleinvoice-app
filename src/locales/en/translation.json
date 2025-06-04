@@ -152,7 +152,8 @@
     },
     "delete": {
       "title": "Confirm deletion",
-      "message": "Are you sure you want to delete: "
+      "message": "Are you sure you want to delete: ",
+      "failed": "Failed to delete product. This is most probably caused by the product being used in one or more invoices."
     },
     "filter": {
       "search": "Filter by any text field",

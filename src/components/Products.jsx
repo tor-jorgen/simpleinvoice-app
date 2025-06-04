@@ -310,7 +310,7 @@ function Products() {
             setEditingId(null);
             setShouldFocusCode(true);
         } else {
-            setErrorDialog({open: true, message: 'Failed to delete product.'});
+            setErrorDialog({open: true, message: t('products.delete.failed')});
         }
         setDeleteDialog(initialDeleteDialog);
     };
