@@ -12,17 +12,13 @@ import {
     Paper,
     Switch,
     TextField,
-    Typography,
-    useTheme
+    Typography
 } from '@mui/material';
-import {useNavigate} from 'react-router-dom';
-import {ColorModeContext} from '../theme/ThemeContext';
 import {useTranslation} from 'react-i18next';
-import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
-import {deleteProduct, upsertProducts} from "../api/product";
+import {deleteProduct, getProducts, upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import IntegerField from "./IntegerField";
@@ -110,42 +106,13 @@ const initialProduct = {
 
 const initialDeleteDialog = {open: false, id: null, name: null}
 
-
 const NO_OF_ROWS_PER_PAGE = 'products.noOfRowsPerPage';
 
 function Products() {
     const {t} = useTranslation();
     const {settings, loading: loadingSettings} = useContext(SettingsContext);
     const codeInputRef = useRef(null);
-
-    // // Callback ref for Code field
-    // const codeInputCallbackRef = node => {
-    //     codeInputRef.current = node;
-    //     if (node && shouldFocusCode) {
-    //         // Double requestAnimationFrame to ensure browser paint
-    //         requestAnimationFrame(() => {
-    //             requestAnimationFrame(() => {
-    //                 node.focus();
-    //                 try {
-    //                     // If empty, set caret to start
-    //                     if (node.value.length === 0) {
-    //                         node.setSelectionRange(0, 0);
-    //                     } else {
-    //                         // Otherwise, select end
-    //                         node.setSelectionRange(node.value.length, node.value.length);
-    //                     }
-    //                 } catch {
-    //                 }
-    //                 setShouldFocusCode(false);
-    //             });
-    //         });
-    //     }
-    // };
-
-    const [products, setProducts] = useState(() => {
-        const savedProducts = localStorage.getItem('products');
-        return savedProducts ? JSON.parse(savedProducts) : [];
-    });
+    const [products, setProducts] = useState([]);
     const [formData, setFormData] = useState(initialProduct);
     const [editingId, setEditingId] = useState(null);
     const [validationErrors, setValidationErrors] = useState({});
@@ -156,46 +123,18 @@ function Products() {
     const [disabledRow, setDisabledRow] = useState(null);
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
 
-    const navigate = useNavigate();
-    const theme = useTheme();
-    const colorMode = useContext(ColorModeContext);
-
     const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
     useEffect(() => {
-        fetch(`${API_BASE_URL}/products`)
-            .then(res => {
-                if (!res.ok) throw new Error('Failed to fetch products');
-                return res.json();
-            })
-            .then(data => {
-                if (Array.isArray(data.products)) {
-                    setProducts(data.products.map(p => ({
-                        ...p,
-                        inactive: !!p.inactive,
-                        quantity: p.quantity !== undefined ? p.quantity : 1
-                    })));
-                    setProductsLoadError(false);
-                } else {
-                    setProducts([]);
-                    setProductsLoadError(true);
-                }
-            })
-            .catch(err => {
-                setProducts([]);
-                setProductsLoadError(true);
-                // Optionally, show an error or fallback to localStorage
-                // console.error(err);
-            });
+        getProducts(false).then(result => {
+            result.ok ? setProducts(result.list) : setProductsLoadError(true);
+        })
     }, []);
-
-    useEffect(() => {
-        localStorage.setItem('products', JSON.stringify(products));
-    }, [products]);
 
     const focusCode = () => {
         codeInputRef.current.focus();
     }
+
     useEffect(() => {
         if (shouldFocusCode && codeInputRef.current) {
             focusCode();
@@ -244,8 +183,8 @@ function Products() {
         try {
             const response = await upsertProducts(product, id, settings);
             if (!response.ok) {
-                // TODO: Show dialog er error above button
-                setSubmitError(id ? t('products.error.update', 'Failed to update household. Server unavailable.') : t('products.error.register', 'Failed to register household. Server unavailable.'));
+                // TODO: Show dialog or error above button
+                setSubmitError(id ? t('products.error.update') : t('products.error.register'));
                 return;
             }
 

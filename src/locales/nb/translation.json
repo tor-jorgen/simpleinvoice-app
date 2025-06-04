@@ -161,6 +161,10 @@
       "inactive": "Deaktiverte produkter",
       "all": "Alle",
       "clear": "Tøm filtere"
+    },
+    "error": {
+      "update": "Kunne ikke oppdatere produktet.",
+      "register": "Kunnne ikke lagre produktet."
     }
   },
   "invoices": {
