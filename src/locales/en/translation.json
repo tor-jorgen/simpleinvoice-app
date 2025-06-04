@@ -161,6 +161,10 @@
       "inactive": "Inactive",
       "all": "All",
       "clear": "Clear Filters"
+    },
+    "error": {
+      "update": "Failed to update household.",
+      "register": "Failed to register household."
     }
   },
   "invoices": {
