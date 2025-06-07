@@ -98,3 +98,23 @@ test('handleAddToStateArray adds an object to state array', () => {
     const prev = [{id: 0}];
     expect(updater(prev)).toEqual([{id: 0}, {id: 1}]);
 });
+
+test('handleAddToStateArray adds a string to state array', () => {
+    const setState = jest.fn();
+    handleAddToStateArray(setState, '1');
+    expect(setState).toHaveBeenCalledWith(expect.any(Function));
+
+    const updater = setState.mock.calls[0][0];
+    const prev = ['0'];
+    expect(updater(prev)).toEqual(['0', '1']);
+});
+
+test('handleAddToStateArray adds an array to state array', () => {
+    const setState = jest.fn();
+    handleAddToStateArray(setState, ['1', '2']);
+    expect(setState).toHaveBeenCalledWith(expect.any(Function));
+
+    const updater = setState.mock.calls[0][0];
+    const prev = ['0'];
+    expect(updater(prev)).toEqual(['0', '1', '2']);
+});

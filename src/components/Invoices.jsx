@@ -32,7 +32,7 @@ import {useLocation} from "react-router-dom";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
-import {handleAddToArray, handleUpdate} from "../utils/stateUtils";
+import {handleAddToArray, handleAddToStateArray, handleUpdate} from "../utils/stateUtils";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -579,7 +579,7 @@ function Invoices() {
             const savedInvoice = await response.json();
             if (invoiceIds.length > 0 && savedInvoice) {
                 // A new invoice was saved and the invoices to show were restricted initially, so add to the restricted list
-                selectedItems.push(savedInvoice.id)
+                handleAddToStateArray(setSelectedItems, savedInvoice.id);
             }
 
             updateInvoices(mapInvoice(savedInvoice));

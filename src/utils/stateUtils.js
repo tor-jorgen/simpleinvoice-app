@@ -107,15 +107,21 @@ const handleRemoveFromArray = (stateFn, array, index) => {
 };
 
 /**
- * Add an object to an array, where the state object itself is an array
+ * Add an item to an array, where the state object itself is an array
  *
  * @param stateFn the function to set the state
- * @param item the object to add to the array
+ * @param item the object, or value, or array to add to the array
  */
 const handleAddToStateArray = (stateFn, item) => {
-    stateFn(prev => [...prev, {...item}]
-    );
-};
+        if (item && typeof item === 'object' && !Array.isArray(item)) {
+            stateFn(prev => [...prev, {...item}]);
+        } else if (Array.isArray(item)) {
+            stateFn(prev => [...prev, ...item]);
+        } else {
+            stateFn(prev => [...prev, item]);
+        }
+    }
+;
 
 export {
     handleUpdate,
