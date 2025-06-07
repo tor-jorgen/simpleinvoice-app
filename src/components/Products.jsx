@@ -17,7 +17,7 @@ import {
 import {useTranslation} from 'react-i18next';
 import TagControl from "./TagControl";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
-import {handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
+import {handleAddToStateArray, handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
 import {deleteProduct, getProducts, upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
@@ -190,7 +190,7 @@ function Products() {
 
             if (selectedItems.length > 0 && !id) {
                 // A new product was saved and the products to show were restricted initially, so add to the restricted list
-                selectedItems.push(response.item.id)
+                handleAddToStateArray(setSelectedItems, response.item.id);
             }
 
             if (id) {

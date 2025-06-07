@@ -342,7 +342,7 @@ function GenerateInvoice() {
                                                         value: product.id
                                                     })) : []}
                                                     value={line.productId}
-                                                    onChange={val => handleUpdateArray(formData, setFormData, 'invoiceLines', 'productId', idx, val)}
+                                                    onChange={val => handleUpdateArray(setFormData, 'invoiceLines', idx, 'productId', val)}
                                                     label={t('generate_invoices.product')}
                                                     disabled={disabled}
                                                     error={errors && !!errors[`product-${idx}`]}
@@ -354,7 +354,7 @@ function GenerateInvoice() {
                                             <Grid size={{xs: 4, sm: 2}}>
                                                 <TextField label={t('generate_invoices.quantity')} type="number"
                                                            value={line.quantity}
-                                                           onChange={e => handleUpdateArray(formData, setFormData, 'invoiceLines', 'quantity', idx, e.target.value)}
+                                                           onChange={e => handleUpdateArray(setFormData, 'invoiceLines', idx, 'quantity', e.target.value)}
                                                            inputProps={{min: 1, required: false}} fullWidth
                                                            disabled={disabled}/>
                                             </Grid>

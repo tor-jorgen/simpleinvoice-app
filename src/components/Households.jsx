@@ -24,12 +24,12 @@ import TagControl from "./TagControl";
 import {getHouseholds, upsertHousehold} from "../api/household";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {
-    handleAddToArray,
+    handleAddToArray, handleAddToStateArray,
     handleRemoveFromArray,
     handleReplaceArray,
     handleReplaceArrayItem,
     handleUpdate,
-    handleUpdateArray2,
+    handleUpdateArray,
     upsertArray
 } from "../utils/stateUtils";
 import {focusItem} from "../utils/domUtil";
@@ -223,7 +223,7 @@ function Households() {
     }
 
     const updatePerson = (idx, e) => {
-        handleUpdateArray2(setFormData, 'persons', idx, e.target.name, e.target.value);
+        handleUpdateArray(setFormData, 'persons', idx, e.target.name, e.target.value);
     };
 
     const addPerson = () => {
@@ -267,7 +267,7 @@ function Households() {
 
             if (selectedItems.length > 0 && !id) {
                 // A new household was saved and the households to show were restricted initially, so add to the restricted list
-                selectedItems.push(response.item.id)
+                handleAddToStateArray(setSelectedItems, response.item.id);
             }
 
             if (id) {
