@@ -119,8 +119,8 @@
   },
   "products": {
     "title": "Registrer produkter",
-    "register_product": "Rediger Nytt Produkt",
-    "edit_product": "Rediger Produkt",
+    "register_product": "Registrer nytt produkt",
+    "edit_product": "Rediger produkt",
     "form": {
       "code": "Kode",
       "name": "Produkt",
@@ -129,7 +129,7 @@
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
       "required": "Påkrevd",
-      "update": "Oppdater product",
+      "update": "Oppdater produkt",
       "add": "Legg til produkt",
       "clear": "Tøm",
       "cancel": "Avbryt"

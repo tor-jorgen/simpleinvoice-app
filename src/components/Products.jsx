@@ -122,6 +122,7 @@ function Products() {
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
+    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
     const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
@@ -170,10 +171,10 @@ function Products() {
 
     const validate = () => {
         const newErrors = {};
-        if (!formData.code) newErrors.code = 'Required';
-        if (!formData.name) newErrors.name = 'Required';
-        if (!formData.price) newErrors.price = 'Required';
-        if (!formData.quantity) newErrors.quantity = 'Required';
+        if (!formData.code) newErrors.code = true;
+        if (!formData.name) newErrors.name = true;
+        if (!String(formData.price)) newErrors.price = true;
+        if (!String(formData.quantity)) newErrors.quantity = true;
         setValidationErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
@@ -264,11 +265,7 @@ function Products() {
 
     const handleTagsChanged = (event) => {
         handleReplaceArray(setFormData, 'tags', event.target.value);
-        // setFormData(prev => ({...prev, tags: event.target.value}));
     };
-
-    // --- ERROR DIALOG STATE ---
-    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
 
     const handleChangedDefaultNoOfRows = (rows) => {
         localStorage.setItem(NO_OF_ROWS_PER_PAGE, rows);
@@ -334,7 +331,7 @@ function Products() {
                                         disabled={productsLoadError}
                                         maxLength={10}
                                         error={!!validationErrors.price}
-                                        helperText={!!validationErrors.code ? t('common.required') : ''}
+                                        helperText={!!validationErrors.price ? t('common.required') : ''}
                                         onChange={handleInputChange}
                                     />
                                 </Grid>
@@ -347,8 +344,8 @@ function Products() {
                                         disabled={productsLoadError}
                                         minValue={1}
                                         maxLength={6}
-                                        error={!!validationErrors.price}
-                                        helperText={!!validationErrors.code ? t('common.required') : ''}
+                                        error={!!validationErrors.quantity}
+                                        helperText={!!validationErrors.quantity ? t('common.required') : ''}
                                         onChange={handleInputChange}
                                     />
                                 </Grid>
