@@ -19,12 +19,12 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import {API_BASE_URL} from "./Const";
 import TagControl from "./TagControl";
-import {getHouseholds, upsertHousehold} from "../api/household";
+import {deleteHousehold, getHouseholds, upsertHousehold} from "../api/household";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {
-    handleAddToArray, handleAddToStateArray,
+    handleAddToArray,
+    handleAddToStateArray,
     handleRemoveFromArray,
     handleReplaceArray,
     handleReplaceArrayItem,
@@ -285,7 +285,7 @@ function Households() {
                 setValidationErrors({});
             }
         } catch (err) {
-            if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
+            if (!submitError) setSubmitError(t('common.error.server_unavailable'));
         } finally {
             setDisabledRow(null);
         }
@@ -318,17 +318,8 @@ function Households() {
 
     const confirmDelete = async () => {
         try {
-            const response = await fetch(`${API_BASE_URL}/households/${deleteDialog.id}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Origin': window.location.origin,
-                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                }
-                // No body for DELETE
-            });
-
-            if (!response.ok && response.status !== 201) {
+            const response = await deleteHousehold(deleteDialog.id);
+            if (!response.ok) {
                 throw new Error(`Failed to delete household: ${response.status}`);
             }
 
