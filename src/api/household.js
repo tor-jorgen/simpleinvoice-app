@@ -122,46 +122,49 @@ const upsertHousehold = async (household, id) => {
             if (json) {
                 result.item = fromJson(json);
             } else {
-                console.error('Failed to ', method, ' households!: ', response)
+                console.error('Failed to ', method, ' household!: ', response)
                 result.ok = false;
             }
         } else {
             const errorText = await response.text();
             result.ok = false;
             result.errorText = errorText;
-            console.error('Failed to ', method, ' households!: ', errorText)
+            console.error('Failed to ', method, ' household!: ', errorText)
         }
     } catch (e) {
-        console.error('Failed to ', method, ' households!: ', e)
+        console.error('Failed to ', method, ' household!: ', e)
         result.ok = false;
-        result.errorText = `Failed to ${method} households`;
+        result.errorText = `Failed to ${method} household`;
     }
     return result;
 }
 
-// const createHousehold = async (household) => {
-//     const response = await fetch(`${API_BASE_URL}/households`, {
-//         method: 'POST',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             'Origin': window.location.origin,
-//             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-//         },
-//         body: toJson(household),
-//     });
-// }
-//
-// const updateHousehold = async (household) => {
-//     const response = await fetch(`${API_BASE_URL}/households/${household.id}`, {
-//         method: 'PUT',
-//         headers: {
-//             'Content-Type': 'application/json',
-//             'Origin': window.location.origin,
-//             'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-//         },
-//         body: toJson(household),
-//     });
-// }
+const deleteHousehold = async (id) => {
+    const result = getResult();
+    try {
+        const response = await fetch(`${API_BASE_URL}/households/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'Origin': window.location.origin,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            }
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (!response.ok) {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to delete', ' households!: ', errorText)
+        }
+    } catch (err) {
+        result.ok = false;
+        result.errorText = 'Failed to delete household';
+        console.error('Failed to delete household')
+    }
+    return result;
+};
 
 const useHouseholds = (activeOnly) => {
     const [state, setState] = useState(null);
@@ -174,4 +177,4 @@ const useHouseholds = (activeOnly) => {
 }
 
 export default useHouseholds;
-export {getHouseholds, upsertHousehold};
+export {getHouseholds, upsertHousehold, deleteHousehold};

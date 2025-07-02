@@ -152,8 +152,8 @@
     },
     "delete": {
       "title": "Bekreft sletting",
-      "message": "Er du sikker på at du vil slette: ",
-      "failed": "Kunne ikke slette produktet. Dette skyldes mest sannsynlig at produktet forekommer i en eller flere fakturaer."
+      "message": "Er du sikker på at du vil slette: {0}?",
+      "failed": "Kunne ikke slette produktet. Dette skyldes mest sannsynlig at produktet er i bruk."
     },
     "filter": {
       "search": "Søk på produktkode eller navn",
@@ -246,8 +246,8 @@
     "last_invoice_number_help": "Sist brukte fakturanummer. Den første fakturaen vil få dette nummeret + 1",
     "default_currency": "Standard valuta",
     "email_settings": "E-postinstillinger",
-    "default_email_subject": "Default e-mail subject",
-    "default_email_text": "Default e-mail text"
+    "default_email_subject": "Standard tittel på e-post",
+    "default_email_text": "Standard tekst på e-post"
   },
   "maintenance": {
     "title": "Vedlikehold",
@@ -299,15 +299,25 @@
     }
   },
   "tags": {
-    "title": "Registrer Tag",
-    "register_product": "Registrer ny Tag",
-    "edit_product": "Rediger Tag",
-    "delete_product": "Slett Tag",
-    "confirm_delete": "Er du sikker på at du vil slette denne taggen?",
+    "title": "Registrer merkelapper",
+    "register": "Registrer ny merkelapp",
+    "edit": "Rediger merkelapp",
+    "confirm_delete": "Er du sikker på at du vil slette denne merkelappen?",
     "form": {
       "name": "Navn",
       "inactive": "Deaktivert",
-      "required": "Påkrevd"
+      "create": "Lag ny merkelapp",
+      "update": "Oppdater merkelapp"
+    },
+    "table": {
+      "header": {
+        "title": "Merkelapper"
+      },
+      "name": "Navn",
+      "active": "Aktiv",
+      "active_tooltip": "Deaktiver",
+      "inactive_tooltip": "Aktiver",
+      "actions": "Handlinger"
     },
     "actions": {
       "edit": "Rediger",
@@ -315,6 +325,16 @@
     },
     "filter": {
       "search": "Søk på navn"
+    },
+    "delete": {
+      "title": "Bekreft sletting",
+      "message": "Er du sikker på at du vil slette: {0}?",
+      "failed": "Kunne ikke slette merkelappen. Dette skyldes mest sannsynlig at merkelappen er i bruk."
+    },
+    "error": {
+      "title": "Feil",
+      "update": "Kunne ikke oppdatere merkelapp",
+      "register": "Kunne ikke regvistrere merkelapp"
     }
   },
   "user_settings": {

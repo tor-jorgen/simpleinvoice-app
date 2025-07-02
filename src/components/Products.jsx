@@ -25,6 +25,7 @@ import IntegerField from "./IntegerField";
 import {getLocale} from "../utils/localUtils";
 import DecimalField from "./DecimalField";
 import {SettingsContext} from "../settings/SettingsContext";
+import {replaceArguments} from "../utils/textUtils";
 
 const columns = [
     // {
@@ -426,7 +427,7 @@ function Products() {
 
                 <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
                     <DialogTitle>{t('products.delete.title')}</DialogTitle>
-                    <DialogContent>{t('products.delete.message') + deleteDialog.name}</DialogContent>
+                    <DialogContent>{replaceArguments(t('products.delete.message'), [deleteDialog.name])}</DialogContent>
                     <DialogActions>
                         <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
                             {t('buttons.cancel')}
