@@ -59,7 +59,6 @@
     "title": "Registrer husstander",
     "register": "Register ny husstand",
     "edit": "Rediger husstand",
-    "confirm_delete": "Er du sikker på at du vil slette denne husstanden?",
     "table": {
       "name": "Navn",
       "address": "Adresse",
@@ -302,7 +301,6 @@
     "title": "Registrer merkelapper",
     "register": "Registrer ny merkelapp",
     "edit": "Rediger merkelapp",
-    "confirm_delete": "Er du sikker på at du vil slette denne merkelappen?",
     "form": {
       "name": "Navn",
       "inactive": "Deaktivert",
@@ -351,7 +349,6 @@
     "register_user": "Registrer Ny Buker",
     "edit_user": "Rediger Bruker",
     "delete_user": "Slett Bruker",
-    "confirm_delete": "Er du sikker på at du vil slette denne brukeren?",
     "form": {
       "principal_id": "Bruker-ID",
       "login_provider": "Innloggingsleverandør",

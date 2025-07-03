@@ -1,7 +1,7 @@
 import React from "react";
 import {useTranslation} from "react-i18next";
 
-const RequiredLabel = ({labelKey,}) => {
+const RequiredLabel = ({labelKey}) => {
     const {t} = useTranslation();
     return (
         <span>
