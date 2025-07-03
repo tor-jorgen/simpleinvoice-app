@@ -333,8 +333,8 @@
     },
     "error": {
       "title": "Feil",
-      "update": "Kunne ikke oppdatere merkelapp",
-      "register": "Kunne ikke regvistrere merkelapp"
+      "update": "Kunne ikke oppdatere merkelapp!",
+      "register": "Kunne ikke registrere merkelapp!"
     }
   },
   "user_settings": {

@@ -16,10 +16,11 @@ import {
 } from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
-import {handleAddToStateArray, handleUpdate, upsertArray} from "../utils/stateUtils";
+import {handleUpdate, upsertArray} from "../utils/stateUtils";
 import {deleteTag, getTags, upsertTag} from "../api/tag";
 import {focusItem} from "../utils/domUtil";
 import {replaceArguments} from "../utils/textUtils";
+import RequiredLabel from "./RequiredLabel";
 
 const columns = [
     // {
@@ -73,12 +74,10 @@ function Tags() {
     const [formData, setFormData] = useState(initialFormState);
     const [editingId, setEditingId] = useState(null);
     const [errors, setErrors] = useState({});
-    const [tagsLoadError, setTagsLoadError] = useState(false);
+    const [loadError, setLoadError] = useState(false);
     const [deleteDialog, setDeleteDialog] = useState(initialDeleteDialog);
     const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
-    const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
-    const [submitError, setSubmitError] = useState('');
 
     const nameInputRef = useRef(null)
     const [shouldFocusName, setShouldFocusName] = useState(true);
@@ -86,8 +85,8 @@ function Tags() {
     const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
     useEffect(() => {
-        getTags(false, selectedItems).then(result => {
-            result.ok ? setTags(result.list) : setTagsLoadError(true);
+        getTags(false, []).then(result => {
+            result.ok ? setTags(result.list) : setLoadError(true);
         })
     }, []);
 
@@ -128,36 +127,25 @@ function Tags() {
         return Object.keys(newErrors).length === 0;
     };
 
-    const upsert = async (tag, id, cleanup) => {
+    const upsert = async (tag, id, setInitialState) => {
         setDisabledRow(id);
         try {
             const response = await upsertTag(tag, id);
             if (!response.ok) {
-                // TODO: Show dialog er error above button
-                setSubmitError(id ? t('tags.error.update') : t('tags.error.register'));
+                setErrorDialog({open: true, message: id ? t('tags.error.update') : t('tags.error.register')})
                 return;
             }
 
-            if (selectedItems.length > 0 && !id) {
-                // A new household was saved and the households to show were restricted initially, so add to the restricted list
-                handleAddToStateArray(setSelectedItems, response.item.id);
-            }
-
             if (id) {
-                // Handle updated tag
-                // setHouseholds(households.map(household => household.id === editingId ? response.item : household));
                 setEditingId(null);
-            } else {
-                // Handle new tag
-                // setHouseholds([...households, response.item]);
             }
             upsertArray(setTags, response.item);
-            if (cleanup) {
+            if (setInitialState) {
                 setFormData(initialFormState);
                 setShouldFocusName(true);
             }
         } catch (err) {
-            if (!submitError) setSubmitError(t('common.error.server_unavailable'));
+            setErrorDialog({open: true, message: id ? t('tags.error.update') : t('tags.error.register')})
         } finally {
             setDisabledRow(null);
         }
@@ -165,7 +153,7 @@ function Tags() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmitError('');
+        closeErrorDialog();
         if (!validate()) return;
         await upsert(formData, editingId, true);
     };
@@ -187,7 +175,7 @@ function Tags() {
     const handleListActiveToggle = (id) => {
         const tag = tags.find(i => i.id === id);
         const updated = {...tag, inactive: !tag.inactive};
-        // Cleanup if we updated the one we are editing
+        // Set initial state if we updated the one we are editing
         upsert(updated, id, editingId === id);
     }
 
@@ -200,7 +188,7 @@ function Tags() {
             setEditingId(null);
             setShouldFocusName(true);
         } else {
-            setErrorDialog({open: true, message: 'Failed to delete tag.'});
+            setErrorDialog({open: true, message: t('tags.delete.failed')});
         }
         closeDeleteDialog();
     };
@@ -226,7 +214,7 @@ function Tags() {
             <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('tags.title')}</Typography>
-                    {tagsLoadError && (
+                    {loadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('common.error.server_unavailable')}
                         </Typography>
@@ -237,29 +225,23 @@ function Tags() {
             <Box sx={{mx: 'auto', mb: 2}}>
                 <Paper sx={{
                     p: 4, mx: 'auto', mt: 2,
-                    opacity: tagsLoadError ? 0.5 : 1,
-                    pointerEvents: tagsLoadError ? 'none' : 'auto'
+                    opacity: loadError ? 0.5 : 1,
+                    pointerEvents: loadError ? 'none' : 'auto'
                 }}>
                     <Typography variant="h5" sx={{mb: 4}}
                                 gutterBottom>{editingId !== null ? t('tags.edit') : t('tags.register')}</Typography>
-                    {/*{submitError && (*/}
-                    {/*    <Typography color="error" sx={{mb: 2}}>*/}
-                    {/*        {submitError}*/}
-                    {/*    </Typography>*/}
-                    {/*)}*/}
                     <form onSubmit={handleSubmit}>
                         <Grid container spacing={2}>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
                                     name="name"
-                                    label={<span>{t('tags.form.name')}<span
-                                        style={{color: '#d32f2f'}}> *</span></span>}
+                                    label={RequiredLabel({labelKey: 'tags.form.name'})}
                                     value={formData.name}
                                     onChange={handleTagChange}
                                     fullWidth
                                     error={!!errors.name}
                                     helperText={!!errors.name ? t('common.required') : ''}
-                                    disabled={tagsLoadError}
+                                    disabled={loadError}
                                     inputRef={nameInputRef}
                                 />
                             </Grid>
@@ -270,7 +252,7 @@ function Tags() {
                                             checked={!!formData.inactive}
                                             onChange={handleInactiveToggle}
                                             color="primary"
-                                            disabled={tagsLoadError}
+                                            disabled={loadError}
                                         />
                                     }
                                     label={t('tags.form.inactive')}
@@ -284,7 +266,7 @@ function Tags() {
                                 color="primary"
                                 type="submit"
                                 sx={{mr: 2}}
-                                disabled={tagsLoadError}
+                                disabled={loadError}
                             >
                                 {editingId !== null ? t('tags.form.update') : t('tags.form.create')}
                             </Button>
@@ -292,7 +274,7 @@ function Tags() {
                                 variant="outlined"
                                 color="secondary"
                                 onClick={handleClear}
-                                disabled={tagsLoadError}
+                                disabled={loadError}
                             >
                                 {t('buttons.clear')}
                             </Button>
@@ -309,24 +291,24 @@ function Tags() {
                                activeColumnNane={'inactive'}
                                initialOrderBy={'name'}
                                initialOrder={Order.DESCENDING}
-                               isDisabled={tagsLoadError}
+                               isDisabled={loadError}
                                disabledRow={disabledRow}
                                isRowSelectable={false}
                                canEdit={(_) => {
                                    return true;
                                }}
                                onEdit={handleEdit}
-                               canDelete={(id) => {
+                               canDelete={(_) => {
                                    return true;
                                }}
                                onDelete={openDeleteDialog}
-                               canShowDoc={(id) => {
+                               canShowDoc={(_) => {
                                    return false;
                                }}
-                               onShowDoc={(id) => {
+                               onShowDoc={(_) => {
                                }}
                                onActivateToggle={handleListActiveToggle}
-                               onSelected={(id) => {
+                               onSelected={(_) => {
                                }}
                                defaultRowPerPage={noOfRosPerPage}
                                onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
@@ -337,10 +319,10 @@ function Tags() {
                 <DialogTitle>{t('tags.delete.title')}</DialogTitle>
                 <DialogContent>{replaceArguments(t('tags.delete.message'), [deleteDialog.name])}</DialogContent>
                 <DialogActions>
-                    <Button onClick={closeDeleteDialog} color="primary" disabled={tagsLoadError}>
+                    <Button onClick={closeDeleteDialog} color="primary" disabled={loadError}>
                         {t('buttons.cancel')}
                     </Button>
-                    <Button onClick={handleDelete} color="error" variant="contained" disabled={tagsLoadError}>
+                    <Button onClick={handleDelete} color="error" variant="contained" disabled={loadError}>
                         {t('buttons.delete')}
                     </Button>
                 </DialogActions>
