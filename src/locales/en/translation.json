@@ -333,8 +333,8 @@
     },
     "error": {
       "title": "Error",
-      "update": "Failed to update tags",
-      "register": "Failed to register tags"
+      "update": "Failed to update tags!",
+      "register": "Failed to register tags!"
     }
   },
   "user_settings": {
