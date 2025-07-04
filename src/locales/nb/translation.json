@@ -113,7 +113,8 @@
     },
     "delete": {
       "title": "Slett husholding",
-      "confirm": "Er du sikker på at du vil slette husholdningen?"
+      "confirm": "Er du sikker på at du vil slette husholdningen?",
+      "failed": "Kunne ikke slette husholdningen. Dette skyldes mest sannsynlig at husholdningen er i bruk."
     }
   },
   "products": {
@@ -330,7 +331,6 @@
       "failed": "Kunne ikke slette merkelappen. Dette skyldes mest sannsynlig at merkelappen er i bruk."
     },
     "error": {
-      "title": "Feil",
       "update": "Kunne ikke oppdatere merkelapp!",
       "register": "Kunne ikke registrere merkelapp!"
     }

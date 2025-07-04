@@ -3,10 +3,6 @@ import {
     Box,
     Button,
     Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     Divider,
     FormControlLabel,
     Grid,
@@ -34,6 +30,8 @@ import {
 } from "../utils/stateUtils";
 import {focusItem} from "../utils/domUtil";
 import RequiredLabel from "./RequiredLabel";
+import DeleteDialog from "./DeleteDialog";
+import ErrorDialog from "./ErrorDialog";
 
 const columns = [
     // {
@@ -158,6 +156,7 @@ function Households() {
     const [validationErrors, setValidationErrors] = useState({});
     const [editingId, setEditingId] = useState(null);
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
     const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
@@ -313,31 +312,30 @@ function Households() {
         upsert(updated, id, editingId === id);
     }
 
-    const handleDelete = async (id) => {
-        setDeleteDialog({open: true, id});
-    };
-
-    const confirmDelete = async () => {
-        try {
-            const response = await deleteHousehold(deleteDialog.id);
-            if (!response.ok) {
-                throw new Error(`Failed to delete household: ${response.status}`);
-            }
-
-            setHouseholds(households.filter(hh => hh.id !== deleteDialog.id));
-            setDeleteDialog({open: false, id: null});
-            if (editingId === deleteDialog.id) {
-                setEditingId(null);
-                setFormData(initialHousehold);
-                setShouldFocusName(true);
-            }
-        } catch (err) {
-            // Optionally handle error
+    const handleDelete = async () => {
+        if (!deleteDialog.id) return;
+        const response = await deleteHousehold(deleteDialog.id);
+        if (response.ok) {
+            setHouseholds(households.filter((household) => household.id !== deleteDialog.id));
+            setFormData(initialHousehold);
+            setEditingId(null);
+            setShouldFocusName(true);
+        } else {
+            setErrorDialog({open: true, messageKey: 'households.delete.failed'});
         }
+        closeDeleteDialog();
     };
 
-    const cancelDelete = () => {
+    const openDeleteDialog = (id, name) => {
+        setDeleteDialog({open: true, id, name});
+    };
+
+    const closeDeleteDialog = () => {
         setDeleteDialog({open: false, id: null});
+    };
+
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, message: null});
     };
 
     const handleClear = () => {
@@ -564,8 +562,7 @@ function Households() {
                                canDelete={(_) => {
                                    return true;
                                }}
-                               onDelete={(_) => {
-                               }}
+                               onDelete={openDeleteDialog}
                                canShowDoc={(_) => {
                                    return false;
                                }}
@@ -579,16 +576,11 @@ function Households() {
                 />
             </Box>
 
-            <Dialog open={deleteDialog.open} onClose={cancelDelete}>
-                <DialogTitle>{t('households.delete.title')}</DialogTitle>
-                <DialogContent>{t('households.delete.confirm')}</DialogContent>
-                <DialogActions>
-                    <Button onClick={cancelDelete}
-                            disabled={householdsLoadError}>{t('buttons.cancel')}</Button>
-                    <Button onClick={confirmDelete} color="error"
-                            disabled={householdsLoadError}>{t('buttons.delete')}</Button>
-                </DialogActions>
-            </Dialog>
+            <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
+
+            <DeleteDialog titleKey={'households.delete.title'} confirmKey={'households.delete.confirm'}
+                          openDialog={deleteDialog.open} onClose={closeDeleteDialog}
+                          onDelete={handleDelete} error={householdsLoadError}/>
         </Container>
     );
 }
