@@ -155,7 +155,7 @@ function Households() {
     const [formData, setFormData] = useState(initialHousehold);
     const [validationErrors, setValidationErrors] = useState({});
     const [editingId, setEditingId] = useState(null);
-    const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
+    const [deleteDialog, setDeleteDialog] = useState({open: false, id: null, name: null});
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [householdsLoadError, setHouseholdsLoadError] = useState(false);
     const [submitError, setSubmitError] = useState('');
@@ -331,7 +331,7 @@ function Households() {
     };
 
     const closeDeleteDialog = () => {
-        setDeleteDialog({open: false, id: null});
+        setDeleteDialog({open: false, id: null, name: null});
     };
 
     const closeErrorDialog = () => {
@@ -578,9 +578,11 @@ function Households() {
 
             <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
 
-            <DeleteDialog titleKey={'households.delete.title'} confirmKey={'households.delete.confirm'}
-                          openDialog={deleteDialog.open} onClose={closeDeleteDialog}
-                          onDelete={handleDelete} error={householdsLoadError}/>
+            <DeleteDialog what={deleteDialog.name}
+                          openDialog={deleteDialog.open}
+                          onClose={closeDeleteDialog}
+                          onDelete={handleDelete}
+                          error={householdsLoadError}/>
         </Container>
     );
 }
