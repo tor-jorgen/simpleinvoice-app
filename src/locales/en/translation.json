@@ -4,6 +4,10 @@
     "no": "No",
     "required": "Required",
     "loading": "Loading...",
+    "delete": {
+      "title": "Confirm delete!",
+      "confirm": "Are you sure you want to delete: {0}?"
+    },
     "error": {
       "server_unavailable": "Server unavailable. Please try again later.",
       "load_failed": "Failed to load data from server. Please check your connection or try again.",
@@ -113,7 +117,7 @@
     },
     "delete": {
       "title": "Delete Household",
-      "confirm": "Are you sure you want to delete this household?"
+      "failed": "Failed to delete household. This is most probably because the household is in use."
     }
   },
   "products": {
@@ -150,8 +154,6 @@
       "actions": "Actions"
     },
     "delete": {
-      "title": "Confirm deletion",
-      "message": "Are you sure you want to delete: {0}?",
       "failed": "Failed to delete product. This is most probably because the product is in use."
     },
     "filter": {
@@ -172,10 +174,6 @@
     "edit_invoice": "Edit invoice",
     "add_invoice": "Add Invoice",
     "delete_invoice": "Delete Invoice",
-    "delete": {
-      "title": "Confirm Delete",
-      "confirm": "Are you sure you want to delete this invoice?"
-    },
     "form": {
       "invoice_no": "Invoice No",
       "household": "Household",
@@ -325,12 +323,9 @@
       "search": "Search by name"
     },
     "delete": {
-      "title": "Confirm Delete",
-      "message": "Are you sure you want to delete: {0}?",
       "failed": "Failed to delete tag. This is most probably because the tag is in use."
     },
     "error": {
-      "title": "Error",
       "update": "Failed to update tags!",
       "register": "Failed to register tags!"
     }

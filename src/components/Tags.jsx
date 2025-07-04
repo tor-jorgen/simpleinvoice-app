@@ -1,26 +1,13 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {
-    Box,
-    Button,
-    Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    FormControlLabel,
-    Grid,
-    Paper,
-    Switch,
-    TextField,
-    Typography
-} from '@mui/material';
+import {Box, Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import {handleUpdate, upsertArray} from "../utils/stateUtils";
 import {deleteTag, getTags, upsertTag} from "../api/tag";
 import {focusItem} from "../utils/domUtil";
-import {replaceArguments} from "../utils/textUtils";
 import RequiredLabel from "./RequiredLabel";
+import ErrorDialog from "./ErrorDialog";
+import DeleteDialog from "./DeleteDialog";
 
 const columns = [
     // {
@@ -76,7 +63,7 @@ function Tags() {
     const [errors, setErrors] = useState({});
     const [loadError, setLoadError] = useState(false);
     const [deleteDialog, setDeleteDialog] = useState(initialDeleteDialog);
-    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [disabledRow, setDisabledRow] = useState(null);
 
     const nameInputRef = useRef(null)
@@ -132,7 +119,7 @@ function Tags() {
         try {
             const response = await upsertTag(tag, id);
             if (!response.ok) {
-                setErrorDialog({open: true, message: id ? t('tags.error.update') : t('tags.error.register')})
+                setErrorDialog({open: true, messageKey: id ? 'tags.error.update' : 'tags.error.register'})
                 return;
             }
 
@@ -145,7 +132,7 @@ function Tags() {
                 setShouldFocusName(true);
             }
         } catch (err) {
-            setErrorDialog({open: true, message: id ? t('tags.error.update') : t('tags.error.register')})
+            setErrorDialog({open: true, messageKey: id ? 'tags.error.update' : 'tags.error.register'})
         } finally {
             setDisabledRow(null);
         }
@@ -188,7 +175,7 @@ function Tags() {
             setEditingId(null);
             setShouldFocusName(true);
         } else {
-            setErrorDialog({open: true, message: t('tags.delete.failed')});
+            setErrorDialog({open: true, messageKey: 'tags.delete.failed'});
         }
         closeDeleteDialog();
     };
@@ -202,7 +189,7 @@ function Tags() {
     };
 
     const closeErrorDialog = () => {
-        setErrorDialog({open: false, message: ''});
+        setErrorDialog({open: false, messageKey: null});
     };
 
     const handleChangedDefaultNoOfRows = (rows) => {
@@ -315,27 +302,13 @@ function Tags() {
                 />
             </Box>
 
-            <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
-                <DialogTitle>{t('tags.delete.title')}</DialogTitle>
-                <DialogContent>{replaceArguments(t('tags.delete.message'), [deleteDialog.name])}</DialogContent>
-                <DialogActions>
-                    <Button onClick={closeDeleteDialog} color="primary" disabled={loadError}>
-                        {t('buttons.cancel')}
-                    </Button>
-                    <Button onClick={handleDelete} color="error" variant="contained" disabled={loadError}>
-                        {t('buttons.delete')}
-                    </Button>
-                </DialogActions>
-            </Dialog>
+            <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
 
-            <Dialog open={errorDialog.open} onClose={() => closeErrorDialog()}>
-                <DialogTitle>{t('tags.error.title')}</DialogTitle>
-                <DialogContent>{errorDialog.message}</DialogContent>
-                <DialogActions>
-                    <Button onClick={() => closeErrorDialog()} color="primary"
-                            autoFocus>{t('buttons.ok')}</Button>
-                </DialogActions>
-            </Dialog>
+            <DeleteDialog what={deleteDialog.name}
+                          openDialog={deleteDialog.open}
+                          onClose={closeDeleteDialog}
+                          onDelete={handleDelete}
+                          error={loadError}/>
         </Container>
     )
 }
