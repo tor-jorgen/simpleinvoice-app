@@ -222,7 +222,7 @@ function Tags() {
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
                                     name="name"
-                                    label={RequiredLabel({labelKey: 'tags.form.name'})}
+                                    label={RequiredLabel({label: t('tags.form.name')})}
                                     value={formData.name}
                                     onChange={handleTagChange}
                                     fullWidth

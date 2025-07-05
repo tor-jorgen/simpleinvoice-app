@@ -64,6 +64,9 @@
     "register": "Register new Household",
     "edit": "Edit Household",
     "table": {
+      "header": {
+        "title": "Households"
+      },
       "name": "Name",
       "address": "Address",
       "address2": "Address 2",

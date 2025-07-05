@@ -289,7 +289,7 @@ function Products() {
                                 <Grid size={{xs: 4, sm: 2}}>
                                     <TextField
                                         name="code"
-                                        label={RequiredLabel({labelKey: 'products.form.code'})}
+                                        label={RequiredLabel({label: t('products.form.code')})}
                                         value={formData.code}
                                         onChange={handleInputChange}
                                         fullWidth
@@ -302,7 +302,7 @@ function Products() {
                                 <Grid size={{xs: 10, sm: 5}}>
                                     <TextField
                                         name="name"
-                                        label={RequiredLabel({labelKey: 'products.form.name'})}
+                                        label={RequiredLabel({label: t('products.form.name')})}
                                         value={formData.name}
                                         onChange={handleInputChange}
                                         fullWidth
