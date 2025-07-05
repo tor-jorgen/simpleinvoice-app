@@ -150,7 +150,7 @@ function Products() {
         }) : [];
     }
 
-    const handleClear = (...args) => {
+    const handleClear = () => {
         setFormData(initialProduct);
         setEditingId(null);
         setValidationErrors({});
