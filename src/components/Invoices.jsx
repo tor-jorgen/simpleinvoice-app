@@ -31,7 +31,6 @@ import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
 import {handleAddToArray, handleAddToStateArray, handleUpdate, handleUpdateArray} from "../utils/stateUtils";
 import ErrorDialog from "./ErrorDialog";
 import RequiredLabel, {REQUIRED_COLOR} from "./RequiredLabel";
-import {isObjNull} from "../utils/objUtils";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -136,7 +135,7 @@ const initialFormState = {
     invoice_number: 0,
     generatedTime: new Date(),
     dueDate: getInitialDueDate(new Date()),
-    household: {},
+    householdId: null,
     status: defaultStatus,
     invoice_file_path: null,
     lines: [],
@@ -144,7 +143,7 @@ const initialFormState = {
 };
 
 const initialProductLine = {
-    product: {},
+    productId: '',
     quantity: 1,
     totalPrice: 0
 };
@@ -324,7 +323,7 @@ function Invoices() {
             focusHousehold();
             setShouldFocusHousehold(false);
         }
-    }, [shouldFocusHousehold, householdInputRef.current, formData.household, formData.invoice_number]);
+    }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoice_number]);
 
     const handleInputChange = (e) => {
         handleUpdate(setFormData, e.target.name, e.target.value);
@@ -368,20 +367,10 @@ function Invoices() {
 
     const handleProductLineChange = (index, field, value) => {
         handleUpdateArray(setFormData, 'lines', index, field, value);
-        console.info('')
-        // const newlines = [...formData.lines];
-        // newlines[index] = {
-        //     ...newlines[index],
-        //     [field]: value
-        // };
-        // setFormData(prev => ({
-        //     ...prev,
-        //     lines: newlines
-        // }));
     };
 
     const handleProductChange = (idx, val) => {
-        handleProductLineChange(idx, 'product', val);
+        handleProductLineChange(idx, 'productId', val);
     };
 
     const removeProductLine = (index) => {
@@ -471,12 +460,12 @@ function Invoices() {
     const validate = () => {
         const newErrors = {};
         const required = t('common.required')
-        if (isObjNull(formData.household)) newErrors.household = required;
+        if (!formData.householdId) newErrors.household = required;
         if (!formData.status) newErrors.status = required;
         if (!formData.dueDate) newErrors.dueDate = required;
         if (!formData.lines || formData.lines.length === 0) newErrors.lines = required;
         formData.lines?.forEach((line, idx) => {
-            if (!line.product) newErrors[`product-${idx}-productId`] = required;
+            if (!line.productId) newErrors[`product-${idx}-productId`] = required;
             if (!line.quantity) newErrors[`product-${idx}-quantity`] = required;
         });
         setValidationErrors(newErrors);
@@ -498,14 +487,7 @@ function Invoices() {
             return {
                 id: line.id || null,
                 line_number: index + 1,
-                product: {
-                    id: line.product.id,
-                    code: line.product.code,
-                    name: line.product.name,
-                    quantity: line.product.quantity ?? 0,
-                    price: line.product.price,
-                    currency: line.product.currency || 'EUR'
-                },
+                product_id: line.productId,
                 quantity: line.quantity,
                 total_price: 0,
                 currency: line.currency || 'EUR'
@@ -520,22 +502,7 @@ function Invoices() {
             generated_date: formData.generatedTime instanceof Date ? formData.generatedTime.toISOString() : formData.generatedTime,
             due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
             finalized_date: formData.finalizedDate ? (formData.finalizedDate instanceof Date ? formData.finalizedDate.toISOString() : formData.finalizedDate) : null,
-            household: {
-                id: formData.household.id,
-                name: formData.household.name,
-                address: formData.household.address,
-                address2: formData.household.address2,
-                zip_code: formData.household.zip_code,
-                city: formData.household.city,
-                country: formData.household.country,
-                persons: formData.household.persons.map(person => ({
-                    id: person.id,
-                    first_name: person.first_name,
-                    last_name: person.last_name,
-                    email_address: person.email_address,
-                    phone_number: person.phone_number
-                }))
-            },
+            household_id: formData.householdId,
             total_price: 0,
             currency: 'EUR',
             invoice_lines: invoiceLines,
@@ -602,6 +569,25 @@ function Invoices() {
         return invoices.find(i => i.id === invoiceId);
     }
 
+    const getInvoiceFormData = (id) => {
+        const invoice = getInvoice(id);
+        return {
+            id: invoice.id,
+            invoice_number: invoice.invoice_number,
+            generatedTime: invoice.generatedTime,
+            dueDate: invoice.dueDate,
+            householdId: invoice.household.id,
+            status: invoice.status,
+            invoice_file_path: invoice.invoice_file_path,
+            lines: invoice.lines.map(line => ({
+                productId: line.product.id,
+                quantity: line.quantity,
+                totalPrice: line.totalPrice,
+            })),
+            tags: invoice.tags,
+        }
+    }
+
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Container maxWidth='lg'>
@@ -637,11 +623,11 @@ function Invoices() {
                                                  error={!!validationErrors.household}
                                                  disabled={loadError}>
                                         <SearchableSelect
-                                            options={households.map(h => ({label: h.name, value: h}))}
-                                            value={formData.household}
+                                            options={households.map(h => ({label: h.name, value: h.id}))}
+                                            value={formData.householdId}
                                             onChange={val => handleInputChange({
                                                 target: {
-                                                    name: 'household',
+                                                    name: 'householdId',
                                                     value: val
                                                 }
                                             })}
@@ -728,7 +714,8 @@ function Invoices() {
                             {formData.lines.length > 0 ? (
                                     <>
                                         {formData.lines.map((line, index) => {
-                                            const totalPrice = (isObjNull(line.product)) ? 0 : Number(line.product.price) * Number(line.quantity);
+                                            // const totalPrice = (!line.productId) ? 0 : Number(line.product.price) * Number(line.quantity);
+                                            const totalPrice = 0; // TODO
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
                                                     <Grid size={{xs: 8, sm: 4}}>
@@ -736,8 +723,8 @@ function Invoices() {
                                                                      error={!!validationErrors[`product-${index}-productId`]}
                                                                      disabled={loadError}>
                                                             <SearchableSelect
-                                                                options={products.map(p => ({label: p.name, value: p}))}
-                                                                value={line.product}
+                                                                options={products.map(p => ({label: p.name, value: p.id}))}
+                                                                value={line.productId}
                                                                 onChange={val => handleProductChange(index, val)}
                                                                 label={t('products.form.name')}
                                                                 disabled={loadError}
@@ -827,8 +814,9 @@ function Invoices() {
                                     <TextField
                                         label={t('invoices.form.total_price')}
                                         value={(formData.lines.reduce((sum, line) => {
-                                            return sum + (isObjNull(line.product)
-                                                ? 0 : Number(line.product.price) * (line.quantity || 0));
+                                            return 0
+                                            // return sum + (isObjNull(line.product)
+                                            //     ? 0 : Number(line.product.price) * (line.quantity || 0));
                                         }, 0)).toFixed(2)}
                                         InputProps={{readOnly: true, disabled: true}}
                                         sx={{width: 120}}
@@ -875,9 +863,8 @@ function Invoices() {
                                        return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
                                    }}
                                    onEdit={invoiceId => {
-                                       const invoice = invoices.find(i => i.id === invoiceId);
-                                       setFormData(invoice);
-                                       setEditingId(invoice.id); // TODO: Use ref?
+                                       setFormData(getInvoiceFormData(invoiceId));
+                                       setEditingId(invoiceId); // TODO: Use ref?
                                        setShouldFocusHousehold(true); // TODO: Use ref?
                                    }}
                                    canDelete={(invoiceId) => {
