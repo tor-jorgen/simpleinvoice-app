@@ -11,10 +11,6 @@ import {
     Box,
     Button,
     Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     FormControl,
     Grid,
     IconButton,
@@ -33,6 +29,8 @@ import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
 import {handleAddToArray, handleAddToStateArray, handleUpdate} from "../utils/stateUtils";
+import ErrorDialog from "./ErrorDialog";
+import RequiredLabel from "./RequiredLabel";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -434,6 +432,10 @@ function Invoices() {
         setDeleteDialog({open: false, id: null});
     };
 
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, messageKey: null});
+    };
+
     // const handleEdit = (invoiceId) => {
     //     const invoice = invoices.find(i => i.id === invoiceId);
     //     setFormData(invoice);
@@ -621,7 +623,7 @@ function Invoices() {
                                 <Grid>
                                     <TextField
                                         name="invoice_number"
-                                        label={t('invoices.form.invoice_no')}
+                                        label={RequiredLabel({label: t('invoices.form.invoice_no')})}
                                         value={formData.invoice_number}
                                         onChange={handleInputChange}
                                         fullWidth
@@ -643,7 +645,7 @@ function Invoices() {
                                                     value: val
                                                 }
                                             })}
-                                            label={t('invoices.form.household')}
+                                            label={RequiredLabel({label: t('invoices.form.household')})}
                                             disabled={loadError}
                                             error={!!validationErrors.household}
                                             helperText={validationErrors.household}
@@ -655,7 +657,9 @@ function Invoices() {
                                 <Grid>
                                     <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
                                                  error={!!validationErrors.status} disabled={loadError}>
-                                        <InputLabel required>{t('invoices.form.status')}</InputLabel>
+                                        <InputLabel>
+                                            <RequiredLabel label={t('invoices.form.status')}/>
+                                        </InputLabel>
                                         <Select
                                             name="status"
                                             value={formData.status}
@@ -674,7 +678,7 @@ function Invoices() {
                                 </Grid>
                                 <Grid size={{xs: 5, sm: 3}}>
                                     <DateTimePicker
-                                        label={t('invoices.form.date')}
+                                        label={RequiredLabel({label: t('invoices.form.date')})}
                                         value={formData.generatedTime}
                                         onChange={(newValue) => handleDateChange('generatedTime', newValue)}
                                         slotProps={{
@@ -695,7 +699,7 @@ function Invoices() {
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
                                     <DatePicker
-                                        label={t('invoices.form.due_date')}
+                                        label={RequiredLabel({label: t('invoices.form.due_date')})}
                                         value={formData.dueDate}
                                         onChange={(newValue) => handleDateChange('dueDate', newValue)}
                                         slotProps={{
@@ -716,7 +720,7 @@ function Invoices() {
                                 </Grid>
                             < /Grid>
                             <Typography variant="h6" sx={{mt: 3, mb: 2}}>
-                                {t('invoices.form.products.header')}<span style={{color: '#d32f2f'}}> *</span>
+                                <RequiredLabel label={t('invoices.form.products.header')}/>
                             </Typography>
                             {validationErrors.lines && formData.lines.length === 0 && (
                                 <Typography variant="caption" sx={{color: '#d32f2f', mb: 2, display: 'block'}}>
@@ -752,7 +756,7 @@ function Invoices() {
                                                     <Grid>
                                                         <TextField
                                                             name="quantity"
-                                                            label={t('invoices.form.quantity') + ' *'}
+                                                            label={RequiredLabel({label: t('invoices.form.quantity')})}
                                                             value={line.quantity}
                                                             onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
                                                             type="number"
@@ -883,7 +887,7 @@ function Invoices() {
                                    canDelete={(invoiceId) => {
                                        return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
                                    }}
-                                   onDelete={invoiceId => {
+                                   onDelete={() => {
                                    }}
                                    canShowDoc={(invoiceId) => {
                                        return !!getInvoice(invoiceId).invoice_file_path;
@@ -899,16 +903,7 @@ function Invoices() {
             <PdfDialog titleKey={'invoices.document_dialog.title'} pdfDocumentUrl={pdfDocumentUrl}
                        onClose={() => setPdfDocumentUrl(null)}/>
 
-            <Dialog open={errorDialog.open}>
-                <DialogTitle>{t('common.error.title')}</DialogTitle>
-                <DialogContent>
-                    <Typography>{errorDialog.messageKey ? t(errorDialog.messageKey) : ''}</Typography>
-                </DialogContent>
-                <DialogActions>
-                    <Button
-                        onClick={() => setErrorDialog({open: false, messageKeyy: null})}>{t('buttons.close')}</Button>
-                </DialogActions>
-            </Dialog>
+            <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
         </LocalizationProvider>
     )
 }
