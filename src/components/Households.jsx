@@ -492,7 +492,7 @@ function Households() {
                                     <TextField label={t('households.persons.phone')} name="phone"
                                                value={person.phone} onChange={e => updatePerson(idx, e)}
                                                sx={{flex: 1}} disabled={loadError}/>
-                                    <IconButton onClick={() => removePerson(idx)} color="error" sx={{ml: 1}}
+                                    <IconButton onClick={() => removePerson(idx)} sx={{ml: 1}}
                                                 disabled={loadError}>
                                         <DeleteIcon/>
                                     </IconButton>
