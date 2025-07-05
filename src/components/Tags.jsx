@@ -307,8 +307,7 @@ function Tags() {
             <DeleteDialog what={deleteDialog.name}
                           openDialog={deleteDialog.open}
                           onClose={closeDeleteDialog}
-                          onDelete={handleDelete}
-                          error={loadError}/>
+                          onDelete={handleDelete}/>
         </Container>
     )
 }
