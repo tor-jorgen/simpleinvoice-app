@@ -28,9 +28,10 @@ import {useLocation} from "react-router-dom";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
-import {handleAddToArray, handleAddToStateArray, handleUpdate} from "../utils/stateUtils";
+import {handleAddToArray, handleAddToStateArray, handleUpdate, handleUpdateArray} from "../utils/stateUtils";
 import ErrorDialog from "./ErrorDialog";
-import RequiredLabel from "./RequiredLabel";
+import RequiredLabel, {REQUIRED_COLOR} from "./RequiredLabel";
+import {isObjNull} from "../utils/objUtils";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -143,8 +144,9 @@ const initialFormState = {
 };
 
 const initialProductLine = {
-    product: '',
+    product: {},
     quantity: 1,
+    totalPrice: 0
 };
 
 const loadHouseholds = (setHouseholds) => {
@@ -360,24 +362,22 @@ function Invoices() {
     };
 
     const addProductLine = () => {
-        handleAddToArray(setFormData,);
-        setFormData(prev => ({
-            ...prev,
-            lines: [...prev.lines, {...initialProductLine}]
-        }));
+        handleAddToArray(setFormData, 'lines', initialProductLine);
         setShouldFocusProduct(true);
     };
 
     const handleProductLineChange = (index, field, value) => {
-        const newlines = [...formData.lines];
-        newlines[index] = {
-            ...newlines[index],
-            [field]: value
-        };
-        setFormData(prev => ({
-            ...prev,
-            lines: newlines
-        }));
+        handleUpdateArray(setFormData, 'lines', index, field, value);
+        console.info('')
+        // const newlines = [...formData.lines];
+        // newlines[index] = {
+        //     ...newlines[index],
+        //     [field]: value
+        // };
+        // setFormData(prev => ({
+        //     ...prev,
+        //     lines: newlines
+        // }));
     };
 
     const handleProductChange = (idx, val) => {
@@ -471,7 +471,7 @@ function Invoices() {
     const validate = () => {
         const newErrors = {};
         const required = t('common.required')
-        if (!formData.household) newErrors.householdI = required;
+        if (isObjNull(formData.household)) newErrors.household = required;
         if (!formData.status) newErrors.status = required;
         if (!formData.dueDate) newErrors.dueDate = required;
         if (!formData.lines || formData.lines.length === 0) newErrors.lines = required;
@@ -637,8 +637,8 @@ function Invoices() {
                                                  error={!!validationErrors.household}
                                                  disabled={loadError}>
                                         <SearchableSelect
-                                            options={households.map(h => ({label: h.name, value: h.id}))}
-                                            value={formData.household.id}
+                                            options={households.map(h => ({label: h.name, value: h}))}
+                                            value={formData.household}
                                             onChange={val => handleInputChange({
                                                 target: {
                                                     name: 'household',
@@ -672,8 +672,6 @@ function Invoices() {
                                                     value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>
                                             )}
                                         </Select>
-                                        {!!validationErrors.status && <Typography variant="caption"
-                                                                                  sx={{color: '#d32f2f'}}>{t('invoices.form.required')}</Typography>}
                                     </FormControl>
                                 </Grid>
                                 <Grid size={{xs: 5, sm: 3}}>
@@ -723,15 +721,14 @@ function Invoices() {
                                 <RequiredLabel label={t('invoices.form.products.header')}/>
                             </Typography>
                             {validationErrors.lines && formData.lines.length === 0 && (
-                                <Typography variant="caption" sx={{color: '#d32f2f', mb: 2, display: 'block'}}>
-                                    {t('invoices.form.required')}
+                                <Typography variant="caption" sx={{color: REQUIRED_COLOR, mb: 2, display: 'block'}}>
+                                    {t('common.required')}
                                 </Typography>
                             )}
                             {formData.lines.length > 0 ? (
                                     <>
                                         {formData.lines.map((line, index) => {
-                                            // const selectedProduct = products.find(p => p.id === line.product.id);
-                                            const totalPrice = Number(line.product.price) * Number(line.quantity);
+                                            const totalPrice = (isObjNull(line.product)) ? 0 : Number(line.product.price) * Number(line.quantity);
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
                                                     <Grid size={{xs: 8, sm: 4}}>
@@ -739,8 +736,8 @@ function Invoices() {
                                                                      error={!!validationErrors[`product-${index}-productId`]}
                                                                      disabled={loadError}>
                                                             <SearchableSelect
-                                                                options={products.map(p => ({label: p.name, value: p.id}))}
-                                                                value={line.product.id}
+                                                                options={products.map(p => ({label: p.name, value: p}))}
+                                                                value={line.product}
                                                                 onChange={val => handleProductChange(index, val)}
                                                                 label={t('products.form.name')}
                                                                 disabled={loadError}
@@ -777,7 +774,6 @@ function Invoices() {
                                                     <Grid>
                                                         <IconButton
                                                             onClick={() => removeProductLine(index)}
-                                                            color="error"
                                                             sx={{ml: 1}}
                                                             disabled={loadError}
                                                         >
@@ -831,8 +827,8 @@ function Invoices() {
                                     <TextField
                                         label={t('invoices.form.total_price')}
                                         value={(formData.lines.reduce((sum, line) => {
-                                            const product = products.find(p => p.id === line.productId);
-                                            return sum + (product ? Number(product.price) * (line.quantity || 0) : 0);
+                                            return sum + (isObjNull(line.product)
+                                                ? 0 : Number(line.product.price) * (line.quantity || 0));
                                         }, 0)).toFixed(2)}
                                         InputProps={{readOnly: true, disabled: true}}
                                         sx={{width: 120}}
