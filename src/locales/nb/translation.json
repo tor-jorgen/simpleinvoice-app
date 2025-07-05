@@ -133,15 +133,16 @@
       "inactive": "Deaktivert",
       "required": "Påkrevd",
       "update": "Oppdater produkt",
-      "add": "Legg til produkt",
-      "clear": "Tøm",
-      "cancel": "Avbryt"
+      "add": "Legg til produkt"
     },
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
     },
     "table": {
+      "header": {
+        "title": "Produkter"
+      },
       "code": "Kode",
       "name": "Navn",
       "price": "Pris",

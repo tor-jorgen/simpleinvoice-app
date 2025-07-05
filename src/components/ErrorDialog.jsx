@@ -6,7 +6,7 @@ const ErrorDialog = ({errorKey, openDialog, onClose}) => {
     const {t} = useTranslation();
     return (
         <Dialog open={openDialog} onClose={() => onClose()}>
-            <DialogTitle>{t('common.error.title')}</DialogTitle>
+            <DialogTitle color="error">{t('common.error.title')}</DialogTitle>
             <DialogContent>{t(errorKey)}</DialogContent>
             <DialogActions>
                 <Button onClick={() => onClose()} color="primary" autoFocus>{t('buttons.ok')}</Button>

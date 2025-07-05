@@ -1,19 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {
-    Box,
-    Button,
-    Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    FormControlLabel,
-    Grid,
-    Paper,
-    Switch,
-    TextField,
-    Typography
-} from '@mui/material';
+import {Box, Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import TagControl from "./TagControl";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
@@ -25,7 +11,9 @@ import IntegerField from "./IntegerField";
 import {getLocale} from "../utils/localUtils";
 import DecimalField from "./DecimalField";
 import {SettingsContext} from "../settings/SettingsContext";
-import {replaceArguments} from "../utils/textUtils";
+import ErrorDialog from "./ErrorDialog";
+import DeleteDialog from "./DeleteDialog";
+import RequiredLabel from "./RequiredLabel";
 
 const columns = [
     // {
@@ -111,7 +99,7 @@ const NO_OF_ROWS_PER_PAGE = 'products.noOfRowsPerPage';
 
 function Products() {
     const {t} = useTranslation();
-    const {settings, loading: loadingSettings} = useContext(SettingsContext);
+    const {settings} = useContext(SettingsContext);
     const codeInputRef = useRef(null);
     const [products, setProducts] = useState([]);
     const [formData, setFormData] = useState(initialProduct);
@@ -119,11 +107,10 @@ function Products() {
     const [validationErrors, setValidationErrors] = useState({});
     const [productsLoadError, setProductsLoadError] = useState(false);
     const [deleteDialog, setDeleteDialog] = useState(initialDeleteDialog);
-    const [submitError, setSubmitError] = useState('');
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
-    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
 
     const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
@@ -163,7 +150,7 @@ function Products() {
         }) : [];
     }
 
-    const handleClear = (...args) => {
+    const handleClear = () => {
         setFormData(initialProduct);
         setEditingId(null);
         setValidationErrors({});
@@ -185,8 +172,7 @@ function Products() {
         try {
             const response = await upsertProducts(product, id, settings);
             if (!response.ok) {
-                // TODO: Show dialog or error above button
-                setSubmitError(id ? t('products.error.update') : t('products.error.register'));
+                setErrorDialog({open: true, messageKey: id ? 'products.error.update' : 'products.error.register'})
                 return;
             }
 
@@ -206,7 +192,7 @@ function Products() {
                 setValidationErrors({});
             }
         } catch (err) {
-            if (!submitError) setSubmitError(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
+            setErrorDialog({open: true, messageKey: id ? 'products.error.update' : 'products.error.register'})
         } finally {
             setDisabledRow(null);
         }
@@ -214,7 +200,7 @@ function Products() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmitError('');
+        closeErrorDialog();
         if (!validate()) return;
         formData.currency = settings.defaultCurrency;
         await upsert(formData, editingId, true);
@@ -251,9 +237,13 @@ function Products() {
             setEditingId(null);
             setShouldFocusCode(true);
         } else {
-            setErrorDialog({open: true, message: t('products.delete.failed')});
+            setErrorDialog({open: true, messageKey: 'products.delete.failed'});
         }
         setDeleteDialog(initialDeleteDialog);
+    };
+
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, messageKey: null});
     };
 
     const openDeleteDialog = (id, name) => {
@@ -277,10 +267,10 @@ function Products() {
             <Container maxWidth="lg">
                 <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                     <Paper sx={{p: 3}}>
-                        <Typography variant="h4" gutterBottom>{t('products.title', 'Register Products')}</Typography>
+                        <Typography variant="h4" gutterBottom>{t('products.title')}</Typography>
                         {productsLoadError && (
                             <Typography color="error" sx={{mb: 0}}>
-                                {t('server_unavailable', 'Server unavailable. Please try again later.')}
+                                {t('common.error.server_unavailable')}
                             </Typography>
                         )}
                     </Paper>
@@ -293,14 +283,13 @@ function Products() {
                         pointerEvents: productsLoadError ? 'none' : 'auto'
                     }}>
                         <Typography variant="h5" sx={{mb: 4}}
-                                    gutterBottom>{editingId !== null ? t('products.edit_product', 'Edit Product') : t('products.register_product', 'Register New Product')}</Typography>
+                                    gutterBottom>{editingId !== null ? t('products.edit_product') : t('products.register_product')}</Typography>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
                                 <Grid size={{xs: 4, sm: 2}}>
                                     <TextField
                                         name="code"
-                                        label={<span>{t('products.form.code', 'Product Code')}<span
-                                            style={{color: '#d32f2f'}}> *</span></span>}
+                                        label={RequiredLabel({labelKey: 'products.form.code'})}
                                         value={formData.code}
                                         onChange={handleInputChange}
                                         fullWidth
@@ -313,8 +302,7 @@ function Products() {
                                 <Grid size={{xs: 10, sm: 5}}>
                                     <TextField
                                         name="name"
-                                        label={<span>{t('products.form.name', 'Product Name')}<span
-                                            style={{color: '#d32f2f'}}> *</span></span>}
+                                        label={RequiredLabel({labelKey: 'products.form.name'})}
                                         value={formData.name}
                                         onChange={handleInputChange}
                                         fullWidth
@@ -351,7 +339,7 @@ function Products() {
                                     />
                                 </Grid>
                                 <Grid size={{xs: 14, sm: 7}} mt={-2}>
-                                    <TagControl disabled={productsLoadError} label={t('products.form.tags', 'Tags')}
+                                    <TagControl disabled={productsLoadError} label={t('products.form.tags')}
                                                 selectedTags={formData.tags} onChange={handleTagsChanged}/>
                                 </Grid>
                                 <Grid>
@@ -365,7 +353,7 @@ function Products() {
                                                 disabled={productsLoadError}
                                             />
                                         }
-                                        label={t('products.form.inactive', 'Inactive')}
+                                        label={t('products.form.inactive')}
                                     />
                                 </Grid>
                             </Grid>
@@ -378,7 +366,7 @@ function Products() {
                                     sx={{mr: 2}}
                                     disabled={productsLoadError}
                                 >
-                                    {editingId !== null ? t('products.form.update', 'Update Product') : t('products.form.add', 'Add Product')}
+                                    {editingId !== null ? t('products.form.update') : t('products.form.add')}
                                 </Button>
                                 <Button
                                     variant="outlined"
@@ -386,7 +374,7 @@ function Products() {
                                     onClick={handleClear}
                                     disabled={productsLoadError}
                                 >
-                                    {t('products.form.clear', 'CLEAR')}
+                                    {t('buttons.clear')}
                                 </Button>
                             </Grid>
                         </form>
@@ -394,7 +382,7 @@ function Products() {
                 </Grid>
 
                 <Grid sx={{mx: 'auto', mt: 2}}>
-                    <EnhancedTable header={t('invoices.table.header.title')}
+                    <EnhancedTable header={t('products.table.header.title')}
                                    columns={columns}
                                    rows={toProductList()}
                                    shouldFilterActive={true}
@@ -404,48 +392,35 @@ function Products() {
                                    isDisabled={productsLoadError}
                                    disabledRow={disabledRow}
                                    isRowSelectable={false}
-                                   canEdit={(_) => {
+                                   canEdit={() => {
                                        return true;
                                    }}
                                    onEdit={handleEdit}
-                                   canDelete={(id) => {
+                                   canDelete={() => {
                                        return true;
                                    }}
                                    onDelete={openDeleteDialog}
-                                   canShowDoc={(id) => {
+                                   canShowDoc={() => {
                                        return false;
                                    }}
-                                   onShowDoc={(id) => {
+                                   onShowDoc={() => {
                                    }}
                                    onActivateToggle={handleListActiveToggle}
-                                   onSelected={(id) => {
+                                   onSelected={() => {
                                    }}
                                    defaultRowPerPage={noOfRosPerPage}
                                    onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
                     />
                 </Grid>
 
-                <Dialog open={deleteDialog.open} onClose={closeDeleteDialog}>
-                    <DialogTitle>{t('products.delete.title')}</DialogTitle>
-                    <DialogContent>{replaceArguments(t('products.delete.message'), [deleteDialog.name])}</DialogContent>
-                    <DialogActions>
-                        <Button onClick={closeDeleteDialog} color="primary" disabled={productsLoadError}>
-                            {t('buttons.cancel')}
-                        </Button>
-                        <Button onClick={handleDelete} color="error" variant="contained" disabled={productsLoadError}>
-                            {t('buttons.delete')}
-                        </Button>
-                    </DialogActions>
-                </Dialog>
+                <ErrorDialog errorKey={errorDialog.messageKey}
+                             openDialog={errorDialog.open}
+                             onClose={closeErrorDialog}/>
 
-                <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
-                    <DialogTitle>{t('common.error.title', 'Error')}</DialogTitle>
-                    <DialogContent>{errorDialog.message}</DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setErrorDialog({open: false, message: ''})} color="primary"
-                                autoFocus>{t('buttons.ok', 'OK')}</Button>
-                    </DialogActions>
-                </Dialog>
+                <DeleteDialog what={deleteDialog.name}
+                              openDialog={deleteDialog.open}
+                              onClose={closeDeleteDialog}
+                              onDelete={handleDelete}/>
             </Container>
         </LocalizationProvider>
     );

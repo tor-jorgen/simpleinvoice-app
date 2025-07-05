@@ -133,15 +133,16 @@
       "inactive": "Inactive",
       "required": "Required",
       "update": "Update Product",
-      "add": "Add Product",
-      "clear": "Clear",
-      "cancel": "Cancel"
+      "add": "Add Product"
     },
     "actions": {
       "edit": "Edit",
       "delete": "Delete"
     },
     "table": {
+      "header": {
+        "title": "Products"
+      },
       "code": "Code",
       "name": "Product",
       "price": "Price",
