@@ -339,7 +339,7 @@ function Invoices() {
                 totalPrice,
             }));
         }
-    }, [formData]);
+    }, [formData.lines]);
 
     const handleInputChange = (e) => {
         handleUpdate(setFormData, e.target.name, e.target.value);
