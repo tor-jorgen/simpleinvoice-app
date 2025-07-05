@@ -184,7 +184,6 @@
       "date": "Generert dato",
       "due_date": "Forfallsdato",
       "status": "Status",
-      "required": "Påkrevd",
       "add": "Legg til faktura",
       "edit": "Oppdater faktura",
       "update": "Update Invoice",
