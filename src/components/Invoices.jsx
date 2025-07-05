@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {useTranslation} from "react-i18next";
 import {getStatusMenuItems, INVOICE_STATUS_CREATED} from "./Status";
 import {addDays} from "date-fns";
@@ -28,9 +28,18 @@ import {useLocation} from "react-router-dom";
 import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
 import TagControl from "./TagControl";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
-import {handleAddToArray, handleAddToStateArray, handleUpdate, handleUpdateArray} from "../utils/stateUtils";
+import {
+    handleAddToArray,
+    handleAddToStateArray,
+    handleRemoveFromArray,
+    handleReplaceArray,
+    handleUpdate,
+    handleUpdateArray,
+    upsertArray
+} from "../utils/stateUtils";
 import ErrorDialog from "./ErrorDialog";
 import RequiredLabel, {REQUIRED_COLOR} from "./RequiredLabel";
+import {SettingsContext} from "../settings/SettingsContext";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 
@@ -125,16 +134,11 @@ const columns = [
     },
 ];
 
-const getInitialDueDate = (generatedTime) => {
-    const defaultDueDays = parseInt(localStorage.getItem('defaultDueDays'), 10) || 30; // TODO: Get from settings
-    return addDays(generatedTime, defaultDueDays);
-};
-
 const initialFormState = {
     id: '',
     invoice_number: 0,
-    generatedTime: new Date(),
-    dueDate: getInitialDueDate(new Date()),
+    generatedTime: null,
+    dueDate: null,
     householdId: null,
     status: defaultStatus,
     invoice_file_path: null,
@@ -257,6 +261,7 @@ function Invoices() {
     const {t} = useTranslation();
     const theme = useTheme();
     const location = useLocation();
+    const {settings} = useContext(SettingsContext);
 
     // Data loaded from backend
     const [households, setHouseholds] = useState([]);
@@ -266,7 +271,6 @@ function Invoices() {
     const [selectedItems, setSelectedItems] = useState([]);
 
     // Dialogs
-    const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [pdfDocumentUrl, setPdfDocumentUrl] = useState(null);
 
@@ -290,6 +294,7 @@ function Invoices() {
     const [shouldFocusHousehold, setShouldFocusHousehold] = useState(false);
     const productInputRefs = useRef([]); // Array of refs for each product line
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+
     const focusHousehold = () => {
         if (householdInputRef.current) {
             householdInputRef.current.focus();
@@ -315,6 +320,7 @@ function Invoices() {
         loadHouseholds(setHouseholds);
         loadProducts(setProducts);
         setShouldFocusHousehold(true);
+        resetForm();
     }, []);
 
     // Focus when shouldFocusHousehold is true and input is present (also on formData.householdId and formData.invoice_number change)
@@ -353,27 +359,12 @@ function Invoices() {
                 dueDate: getInitialDueDate(value)
             }));
         } else {
-            setFormData(prev => ({
-                ...prev,
-                [name]: value
-            }));
+            handleUpdate(setFormData, name, value)
         }
     };
 
-    const updateInvoices = (invoice) => {
-        // upsertArray
-        setInvoices(prev => {
-            const idx = prev.findIndex(p => p.id === invoice.id);
-            if (idx !== -1) {
-                // Replace existing
-                const invoices = [...prev];
-                invoices[idx] = invoice;
-                return invoices;
-            } else {
-                // Add new
-                return [...prev, invoice];
-            }
-        });
+    const getInitialDueDate = (generatedTime) => {
+        return addDays(generatedTime, settings.defaultDueDays);
     };
 
     const addProductLine = () => {
@@ -390,10 +381,7 @@ function Invoices() {
     };
 
     const removeProductLine = (index) => {
-        setFormData(prev => ({
-            ...prev,
-            lines: prev.lines.filter((_, i) => i !== index)
-        }));
+        handleRemoveFromArray(setFormData, 'lines', index);
     };
 
     const resetForm = () => {
@@ -429,48 +417,12 @@ function Invoices() {
         })
     }
 
-    const openDeleteDialog = (id) => {
-        setDeleteDialog({open: true, id});
-    };
-
-    const closeDeleteDialog = () => {
-        setDeleteDialog({open: false, id: null});
-    };
-
     const closeErrorDialog = () => {
         setErrorDialog({open: false, messageKey: null});
     };
 
-    // const handleEdit = (invoiceId) => {
-    //     const invoice = invoices.find(i => i.id === invoiceId);
-    //     setFormData(invoice);
-    //     setEditingId(invoice.id);
-    //     setShouldFocusHousehold(true);
-    // };
-
-    // Focus after delete
-    const handleDelete = async () => {
-        if (!deleteDialog.id) return;
-        try {
-            const response = await fetch(`${API_BASE_URL}/invoices/${deleteDialog.id}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-                }
-            });
-            if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-            await loadInvoices(selectedItems, setInvoices, setLoadError);
-        } catch (error) {
-            console.error('Error deleting invoice:', error);
-        }
-        closeDeleteDialog();
-        resetForm(); // Clear the form after delete
-        setShouldFocusHousehold(true);
-    };
-
     const handleTagsChanged = (event) => {
-        setFormData(prev => ({...prev, tags: event.target.value}));
+        handleReplaceArray(setFormData, 'tags', event.target.value);
     };
 
     const validate = () => {
@@ -492,14 +444,7 @@ function Invoices() {
         e.preventDefault();
         if (!validate()) return;
 
-        // const selectedHousehold = households.find(h => h.id === formData.householdId);
-        // if (!selectedHousehold) {
-        //     console.error('Household not found');
-        //     return;
-        // }
-
         const invoiceLines = formData.lines.map((line, index) => {
-            // const totalPrice = line.price * line.quantity;
             return {
                 id: line.id || null,
                 line_number: index + 1,
@@ -509,8 +454,6 @@ function Invoices() {
                 currency: line.currency || 'EUR'
             };
         }).filter(line => line !== null);
-
-        // const totalPrice = invoiceLines.reduce((sum, line) => sum + line.total_price, 0);
 
         const invoiceData = {
             invoice_number: formData.invoice_number,
@@ -567,10 +510,7 @@ function Invoices() {
                 handleAddToStateArray(setSelectedItems, savedInvoice.id);
             }
 
-            updateInvoices(mapInvoice(savedInvoice));
-
-            // Fetch invoices from backend to update local state
-            // await fetchInvoicesFromBackend();
+            upsertArray(setInvoices, mapInvoice(savedInvoice));
             resetForm();
         } catch (error) {
             console.error('Error saving invoice:', error);
@@ -881,8 +821,8 @@ function Invoices() {
                                        setEditingId(invoiceId); // TODO: Use ref?
                                        setShouldFocusHousehold(true); // TODO: Use ref?
                                    }}
-                                   canDelete={(invoiceId) => {
-                                       return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
+                                   canDelete={() => {
+                                       return false;
                                    }}
                                    onDelete={() => {
                                    }}
