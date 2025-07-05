@@ -488,14 +488,6 @@ function Invoices() {
                 id: line.id || null,
                 line_number: index + 1,
                 product_id: line.productId,
-                // product: {
-                //     id: line.product.id,
-                // code: line.product.code,
-                // name: line.product.name,
-                // quantity: line.product.quantity ?? 0,
-                // price: line.product.price,
-                // currency: line.product.currency || 'EUR'
-                // },
                 quantity: line.quantity,
                 total_price: 0,
                 currency: line.currency || 'EUR'
@@ -511,22 +503,6 @@ function Invoices() {
             due_date: formData.dueDate instanceof Date ? formData.dueDate.toISOString() : formData.dueDate,
             finalized_date: formData.finalizedDate ? (formData.finalizedDate instanceof Date ? formData.finalizedDate.toISOString() : formData.finalizedDate) : null,
             household_id: formData.householdId,
-            // household: {
-            //     id: formData.household.id,
-            //     name: formData.household.name,
-            //     address: formData.household.address,
-            //     address2: formData.household.address2,
-            //     zip_code: formData.household.zip_code,
-            //     city: formData.household.city,
-            //     country: formData.household.country,
-            //     persons: formData.household.persons.map(person => ({
-            //         id: person.id,
-            //         first_name: person.first_name,
-            //         last_name: person.last_name,
-            //         email_address: person.email_address,
-            //         phone_number: person.phone_number
-            //     }))
-            // },
             total_price: 0,
             currency: 'EUR',
             invoice_lines: invoiceLines,
