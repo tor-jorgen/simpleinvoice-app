@@ -3,7 +3,7 @@ import React from "react";
 const RequiredLabel = ({label}) => {
     return (
         <span>
-        {label} {<span style={{color: '#d32f2f'}}> *</span>}
+        {label} {<span style={{color: 'red'}}> *</span>}
     </span>
     );
 }
