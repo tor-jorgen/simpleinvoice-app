@@ -64,6 +64,9 @@
     "register": "Register ny husstand",
     "edit": "Rediger husstand",
     "table": {
+      "header": {
+        "title": "Husholdninger"
+      },
       "name": "Navn",
       "address": "Adresse",
       "address2": "Adresse 2",

@@ -157,8 +157,7 @@ function Households() {
     const [editingId, setEditingId] = useState(null);
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null, name: null});
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
-    const [householdsLoadError, setHouseholdsLoadError] = useState(false);
-    const [submitError, setSubmitError] = useState('');
+    const [loadError, setLoadError] = useState(false);
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
 
@@ -179,9 +178,9 @@ function Households() {
 
     useEffect(() => {
         getHouseholds(false, selectedItems).then(result => {
-            result.ok ? setHouseholds(result.list) : setHouseholdsLoadError(true);
+            result.ok ? setHouseholds(result.list) : setLoadError(true);
         })
-    }, []);
+    }, [selectedItems]);
 
     useEffect(() => {
         if (shouldFocusName) {
@@ -260,8 +259,7 @@ function Households() {
         try {
             const response = await upsertHousehold(household, id);
             if (!response.ok) {
-                // TODO: Show dialog er error above button
-                setSubmitError(id ? t('households.error.update', 'Failed to update household. Server unavailable.') : t('households.error.register', 'Failed to register household. Server unavailable.'));
+                setErrorDialog({open: true, messageKey: id ? 'households.error.update' : 'households.error.register'})
                 return;
             }
 
@@ -285,7 +283,7 @@ function Households() {
                 setValidationErrors({});
             }
         } catch (err) {
-            if (!submitError) setSubmitError(t('common.error.server_unavailable'));
+            setErrorDialog({open: true, messageKey: id ? 'households.error.update' : 'households.error.register'})
         } finally {
             setDisabledRow(null);
         }
@@ -293,7 +291,7 @@ function Households() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setSubmitError('');
+        closeErrorDialog();
         if (!validate()) return;
         await upsert(formData, editingId, true);
     };
@@ -358,10 +356,10 @@ function Households() {
             <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4"
-                                gutterBottom>{t('households.title', 'Register Households')}</Typography>
-                    {householdsLoadError && (
+                                gutterBottom>{t('households.title')}</Typography>
+                    {loadError && (
                         <Typography color="error" sx={{mb: 0}}>
-                            {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
+                            {t('common.error.server_unavailable')}
                         </Typography>
                     )}
                 </Paper>
@@ -370,26 +368,22 @@ function Households() {
             <Box sx={{mx: 'auto', mb: 2}}>
                 <Paper sx={{
                     p: 4, mx: 'auto', mt: 2,
-                    opacity: householdsLoadError ? 0.5 : 1,
-                    pointerEvents: householdsLoadError ? 'none' : 'auto'
+                    opacity: loadError ? 0.5 : 1,
+                    pointerEvents: loadError ? 'none' : 'auto'
                 }}>
                     <Typography variant="h5" gutterBottom
-                                sx={{mb: 2}}>{editingId ? t('households.edit', 'Edit Household') : t('households.register', 'Register New Household')}</Typography>
-                    {submitError && (
-                        <Typography color="error" sx={{mb: 2}}>
-                            {submitError}
-                        </Typography>
-                    )}
+                                sx={{mb: 2}}>{editingId ? t('households.edit') : t('households.register')}
+                    </Typography>
                     <form onSubmit={handleSubmit}>
                         <Grid container spacing={2}>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField label={t('households.form.name')} name="name" value={formData.name}
                                            onChange={handleHouseholdChange} fullWidth margin="normal"
-                                           disabled={householdsLoadError} inputRef={nameInputRef}/>
+                                           disabled={loadError} inputRef={nameInputRef}/>
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
-                                    label={RequiredLabel({labelKey: 'households.form.address'})}
+                                    label={RequiredLabel({label: t('households.form.address')})}
                                     name="address"
                                     value={formData.address}
                                     onChange={handleHouseholdChange}
@@ -397,7 +391,7 @@ function Households() {
                                     margin="normal"
                                     error={!!validationErrors.address}
                                     helperText={!!validationErrors.address ? t('common.required') : ''}
-                                    disabled={householdsLoadError}
+                                    disabled={loadError}
                                 />
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
@@ -408,12 +402,12 @@ function Households() {
                                     onChange={handleHouseholdChange}
                                     fullWidth
                                     margin="normal"
-                                    disabled={householdsLoadError}
+                                    disabled={loadError}
                                 />
                             </Grid>
                             <Grid size={{xs: 4, sm: 2}}>
                                 <TextField
-                                    label={RequiredLabel({labelKey: 'households.form.zip_code'})}
+                                    label={RequiredLabel({label: t('households.form.zip_code')})}
                                     name="zipCode"
                                     value={formData.zipCode}
                                     onChange={handleHouseholdChange}
@@ -421,12 +415,12 @@ function Households() {
                                     margin="normal"
                                     error={!!validationErrors.zipCode}
                                     helperText={!!validationErrors.zipCode ? t('common.required') : ''}
-                                    disabled={householdsLoadError}
+                                    disabled={loadError}
                                 />
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
-                                    label={RequiredLabel({labelKey: 'households.form.city'})}
+                                    label={RequiredLabel({label: ('households.form.city')})}
                                     name="city"
                                     value={formData.city}
                                     onChange={handleHouseholdChange}
@@ -434,7 +428,7 @@ function Households() {
                                     margin="normal"
                                     error={!!validationErrors.city}
                                     helperText={!!validationErrors.city ? t('common.required') : ''}
-                                    disabled={householdsLoadError}
+                                    disabled={loadError}
                                 />
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
@@ -443,10 +437,10 @@ function Households() {
                                            fullWidth
                                            value={formData.country} onChange={handleHouseholdChange}
                                            margin="normal"
-                                           disabled={householdsLoadError}/>
+                                           disabled={loadError}/>
                             </Grid>
 
-                            <TagControl disabled={householdsLoadError} label={t('households.form.tags')}
+                            <TagControl disabled={loadError} label={t('households.form.tags')}
                                         selectedTags={formData.tags} onChange={handleTagsChanged}/>
 
                             <Grid size={{xs: 4, sm: 2}} sx={{display: 'flex', alignItems: 'center'}}>
@@ -457,7 +451,7 @@ function Households() {
                                             checked={!!formData.inactive}
                                             onChange={e => handleInactiveToggle(e)}
                                             color='primary'
-                                            disabled={householdsLoadError}
+                                            disabled={loadError}
                                         />
                                     }
                                     label={t('households.form.inactive')}
@@ -466,42 +460,40 @@ function Households() {
                         </Grid>
 
                         <Divider sx={{my: 3}}/>
-                        {/* Add extra space above the list of households */}
-                        <Box sx={{mt: 4}}/>
                         <Typography variant="h6"
                                     sx={{mb: 2}}>{t('households.form.persons.header')}</Typography>
                         {formData.persons.length === 0 ? null : (
                             formData.persons.map((person, idx) => (
                                 <Box key={person.id || idx} sx={{display: 'flex', gap: 2, mb: 2, alignItems: 'center'}}>
                                     <TextField
-                                        label={RequiredLabel({labelKey: 'households.persons.first_name'})}
+                                        label={RequiredLabel({label: t('households.persons.first_name')})}
                                         name="firstName"
                                         value={person.firstName}
                                         onChange={e => updatePerson(idx, e)}
                                         error={!!validationErrors[`person-${idx}-firstName`]}
                                         helperText={!!validationErrors[`person-${idx}-firstName`] ? t('common.required') : ''}
                                         sx={{flex: 1}}
-                                        disabled={householdsLoadError}
+                                        disabled={loadError}
                                         inputRef={el => personFirstNameInputRef.current[idx] = el}
                                     />
                                     <TextField
-                                        label={RequiredLabel({labelKey: 'households.persons.last_name'})}
+                                        label={RequiredLabel({label: t('households.persons.last_name')})}
                                         name="lastName"
                                         value={person.lastName}
                                         onChange={e => updatePerson(idx, e)}
                                         error={!!validationErrors[`person-${idx}-lastName`]}
                                         helperText={!!validationErrors[`person-${idx}-lastName`] ? t('common.required') : ''}
                                         sx={{flex: 1}}
-                                        disabled={householdsLoadError}
+                                        disabled={loadError}
                                     />
                                     <TextField label={t('households.persons.email')} name="email"
                                                value={person.email} onChange={e => updatePerson(idx, e)}
-                                               sx={{flex: 1}} disabled={householdsLoadError}/>
+                                               sx={{flex: 1}} disabled={loadError}/>
                                     <TextField label={t('households.persons.phone')} name="phone"
                                                value={person.phone} onChange={e => updatePerson(idx, e)}
-                                               sx={{flex: 1}} disabled={householdsLoadError}/>
+                                               sx={{flex: 1}} disabled={loadError}/>
                                     <IconButton onClick={() => removePerson(idx)} color="error" sx={{ml: 1}}
-                                                disabled={householdsLoadError}>
+                                                disabled={loadError}>
                                         <DeleteIcon/>
                                     </IconButton>
                                 </Box>
@@ -513,7 +505,7 @@ function Households() {
                             color="primary"
                             onClick={addPerson}
                             sx={{mb: 2}}
-                            disabled={householdsLoadError}
+                            disabled={loadError}
                         >
                             {t('households.form.persons.add')}
                         </Button>
@@ -522,12 +514,12 @@ function Households() {
                             color="secondary"
                             sx={{ml: 2, mb: 2}}
                             onClick={handleClearLastPerson}
-                            disabled={formData.persons.length === 0 || householdsLoadError}
+                            disabled={formData.persons.length === 0 || loadError}
                         >
                             {t('households.form.persons.clear')}
                         </Button>
                         <Box sx={{mt: 4}}>
-                            <Button type="submit" variant="contained" disabled={householdsLoadError}>
+                            <Button type="submit" variant="contained" disabled={loadError}>
                                 {editingId ? t('households.form.update') : t('households.form.register')}
                             </Button>
                             <Button
@@ -535,7 +527,7 @@ function Households() {
                                 color="secondary"
                                 sx={{ml: 2}}
                                 onClick={handleClear}
-                                disabled={householdsLoadError}
+                                disabled={loadError}
                             >
                                 {t('buttons.clear')}
                             </Button>
@@ -545,14 +537,14 @@ function Households() {
             </Box>
 
             <Box sx={{mx: 'auto', mt: 2}}>
-                <EnhancedTable header={t('invoices.table.header.title')}
+                <EnhancedTable header={t('households.table.header.title')}
                                columns={columns}
                                rows={toHouseholdList()}
                                shouldFilterActive={true}
                                activeColumnNane={'inactive'}
                                initialOrderBy={'name'}
                                initialOrder={Order.DESCENDING}
-                               isDisabled={householdsLoadError}
+                               isDisabled={loadError}
                                disabledRow={disabledRow}
                                isRowSelectable={false}
                                canEdit={(_) => {
