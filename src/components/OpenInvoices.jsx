@@ -249,7 +249,7 @@ export default function OpenInvoices() {
                                                 <div key={tag.id}>{tag.name}</div>))}</TableCell>
                                             <TableCell>
                                                 <IconButton aria-label={t('open_invoices.edit_invoice', 'Edit')}
-                                                            onClick={() => navigate(`/invoices/${inv.id}`)}
+                                                            onClick={() => navigate(`/invoices/${inv.id}`, {state: {ids: [inv.id]}})}
                                                             size="small">
                                                     <EditIcon fontSize="small"/>
                                                 </IconButton>

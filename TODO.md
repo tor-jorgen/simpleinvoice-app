@@ -18,11 +18,14 @@
 16. Fix internationalization in all pages
 17. Create custom hooks for each api (GET only)?
 18. ~~How to reload changed settings into settings provider~~
-19. ~~Use settings provider in Settings?~~ 
-20. Highlight the chosen menu item in the sidebar 
+19. ~~Use settings provider in Settings?~~
+20. Highlight the chosen menu item in the sidebar
 21. Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)
 22. Fix collapsing of sidebar (maybe the logo is too big?)
 23. The total always shows 0 on the Register Invoice page
 24. Show the invoice total in the Generate Invoices page
 25. ~~Add enabled/disabled toggle to filter~~
 26. Add and strip blanks when converting from/to JSON
+27. Show ids in URL / Possible to open object by ID
+    1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
+28. 
