@@ -325,6 +325,22 @@ function Invoices() {
         }
     }, [shouldFocusHousehold, householdInputRef.current, formData.householdId, formData.invoice_number]);
 
+    // Calculate total price for each line and overall total, but only update if total has changed
+    useEffect(() => {
+        const updatedLines = formData.lines.map(line => ({
+            ...line,
+            totalPrice: (getProduct(line.productId)?.price || 0) * (line.quantity || 0),
+        }));
+        const totalPrice = updatedLines.reduce((sum, line) => sum + line.totalPrice, 0);
+        if (totalPrice !== (formData.totalPrice || 0)) {
+            setFormData(prev => ({
+                ...prev,
+                lines: updatedLines,
+                totalPrice,
+            }));
+        }
+    }, [formData]);
+
     const handleInputChange = (e) => {
         handleUpdate(setFormData, e.target.name, e.target.value);
     };
@@ -565,8 +581,12 @@ function Invoices() {
         }
     };
 
-    const getInvoice = (invoiceId) => {
-        return invoices.find(i => i.id === invoiceId);
+    const getInvoice = (id) => {
+        return invoices.find(i => i.id === id);
+    }
+
+    const getProduct = (id) => {
+        return products.find(i => i.id === id);
     }
 
     const getInvoiceFormData = (id) => {
@@ -714,8 +734,6 @@ function Invoices() {
                             {formData.lines.length > 0 ? (
                                     <>
                                         {formData.lines.map((line, index) => {
-                                            // const totalPrice = (!line.productId) ? 0 : Number(line.product.price) * Number(line.quantity);
-                                            const totalPrice = 0; // TODO
                                             return (
                                                 <Grid container key={index} spacing={2} sx={{mb: 2}}>
                                                     <Grid size={{xs: 8, sm: 4}}>
@@ -753,7 +771,7 @@ function Invoices() {
                                                     <Grid>
                                                         <TextField
                                                             label={t('invoices.form.total_price', 'Total Price')}
-                                                            value={totalPrice.toFixed(2)}
+                                                            value={(line.totalPrice || 0).toFixed(2)}
                                                             InputProps={{readOnly: true, disabled: true}}
                                                             sx={{width: 120}}
                                                         />
@@ -813,11 +831,7 @@ function Invoices() {
                                 <Grid>
                                     <TextField
                                         label={t('invoices.form.total_price')}
-                                        value={(formData.lines.reduce((sum, line) => {
-                                            return 0
-                                            // return sum + (isObjNull(line.product)
-                                            //     ? 0 : Number(line.product.price) * (line.quantity || 0));
-                                        }, 0)).toFixed(2)}
+                                        value={(formData.totalPrice || 0).toFixed(2)}
                                         InputProps={{readOnly: true, disabled: true}}
                                         sx={{width: 120}}
                                     />
