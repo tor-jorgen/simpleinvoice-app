@@ -41,7 +41,7 @@ function SidebarMenu() {
         {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},
         {divider: true},
         {text: t('sidebar.register_tags', 'Register Tags'), iconName: 'label', path: '/tags'},
-        {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
+        // {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
         {text: t('sidebar.maintenance', 'Maintenance'), iconName: 'build', path: '/maintenance'},
         {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
     ];
