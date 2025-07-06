@@ -415,6 +415,34 @@ function Invoices() {
         setShouldFocusHousehold(true);
     }
 
+    const clearLastLine = () => {
+        return () => {
+            setFormData(prev => ({
+                ...prev,
+                lines: prev.lines.length === 0 ? [] : [
+                    ...prev.lines.slice(0, -1),
+                    {...initialProductLine}
+                ]
+            }));
+            setShouldFocusProduct(true);
+        };
+    }
+
+    const handleEdit = (invoiceId) => {
+        setFormData(getInvoiceFormData(invoiceId));
+        setEditingId(invoiceId);
+        setShouldFocusHousehold(true);
+    }
+
+    const getCanShowDoc = (invoiceId) => {
+        return !!getInvoice(invoiceId).invoice_file_path;
+    }
+
+    const handleShowDoc = (invoiceId) => {
+        fetchPdfDocument(getInvoice(invoiceId).id, () => {
+            setErrorDialog({open: true, messageKey: 'invoices.error.document'})
+        }).then(url => setPdfDocumentUrl(url))
+    }
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns}>
             <Container maxWidth='lg'>
@@ -623,16 +651,7 @@ function Invoices() {
                                         variant="outlined"
                                         color="secondary"
                                         sx={{mb: 2}}
-                                        onClick={() => {
-                                            setFormData(prev => ({
-                                                ...prev,
-                                                lines: prev.lines.length === 0 ? [] : [
-                                                    ...prev.lines.slice(0, -1),
-                                                    {...initialProductLine}
-                                                ]
-                                            }));
-                                            setShouldFocusProduct(true);
-                                        }}
+                                        onClick={clearLastLine()}
                                         disabled={loadError || formData.lines.length === 0}
                                     >
                                         {t('invoices.form.products.clear')}
@@ -689,24 +708,14 @@ function Invoices() {
                                    canEdit={(invoiceId) => {
                                        return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
                                    }}
-                                   onEdit={invoiceId => {
-                                       setFormData(getInvoiceFormData(invoiceId));
-                                       setEditingId(invoiceId);
-                                       setShouldFocusHousehold(true);
-                                   }}
+                                   onEdit={handleEdit}
                                    canDelete={() => {
                                        return false;
                                    }}
                                    onDelete={() => {
                                    }}
-                                   canShowDoc={(invoiceId) => {
-                                       return !!getInvoice(invoiceId).invoice_file_path;
-                                   }}
-                                   onShowDoc={(invoiceId) => {
-                                       fetchPdfDocument(getInvoice(invoiceId).id, () => {
-                                           setErrorDialog({open: true, messageKey: 'invoices.error.document'})
-                                       }).then(url => setPdfDocumentUrl(url))
-                                   }}
+                                   canShowDoc={getCanShowDoc}
+                                   onShowDoc={handleShowDoc}
                                    defaultRowPerPage={noOfRosPerPage}
                                    onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
                     />
