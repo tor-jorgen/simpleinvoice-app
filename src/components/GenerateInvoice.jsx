@@ -1,22 +1,7 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {
-    Box,
-    Button,
-    CircularProgress,
-    Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
-    Grid,
-    IconButton,
-    Paper,
-    TextField,
-    Typography,
-} from '@mui/material';
+import {Box, Button, CircularProgress, Container, Grid, IconButton, Paper, TextField, Typography,} from '@mui/material';
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useNavigate} from 'react-router-dom';
-import {red} from '@mui/material/colors';
 import {useTranslation} from 'react-i18next';
 import SearchableSelect from './SearchableSelect';
 import TagControl from './TagControl';
@@ -34,6 +19,8 @@ import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdat
 import Checkbox from '@mui/material/Checkbox';
 import {generateInvoices} from "../api/invoice";
 import SpinnerButton from "./SpinnerButton";
+import ErrorDialog from "./ErrorDialog";
+import RequiredLabel from "./RequiredLabel";
 
 const columns = [
     {
@@ -89,10 +76,6 @@ const columns = [
 const initialInvoiceLine = {productId: '', quantity: 1, totalPrice: 0};
 
 // Helper for red dot
-const RedDot = () => (
-    <span style={{color: red[500], marginLeft: 2, fontWeight: 'bold'}}>*</span>
-);
-
 function GenerateInvoice() {
     const {t} = useTranslation();
     const navigate = useNavigate();
@@ -118,8 +101,7 @@ function GenerateInvoice() {
     const [submitting, setSubmitting] = useState(false);
     const [clearSelected, setClearSelected] = useState(false);
     const [errors, setErrors] = useState({});
-    const [submitError, setSubmitError] = useState("");
-    const [errorDialog, setErrorDialog] = useState({open: false, message: ''});
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
 
     const dueDateInputRef = useRef(null)
     const [shouldFocusDueDate, setShouldFocusDueDate] = useState(true);
@@ -188,7 +170,7 @@ function GenerateInvoice() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrors({})
-        setSubmitError('');
+        closeErrorDialog();
         if (!validate()) return;
 
         // Prepare invoice data for POST
@@ -219,13 +201,11 @@ function GenerateInvoice() {
                 navigate('/invoices', {state: {ids: invoiceIds}});
             } else {
                 setSubmitting(false);
-                // focusItem(dueDateInputRef);
-                setSubmitError(t('generate_invoices.error.generate_failed'));
+                setErrorDialog({open: true, messageKey: 'generate_invoices.error.generate_failed'});
             }
         } catch (err) {
             setSubmitting(false);
-            // focusItem(dueDateInputRef);
-            setSubmitError(t('generate_invoices.error.generate_failed'));
+            setErrorDialog({open: true, messageKey: 'generate_invoices.error.generate_failed'});
         }
     };
 
@@ -233,7 +213,7 @@ function GenerateInvoice() {
         setFormData(initialFormState);
         setEmail(initialEmail);
         setErrors({});
-        setSubmitError('');
+        closeErrorDialog();
         setShouldFocusDueDate(true);
     };
 
@@ -247,17 +227,19 @@ function GenerateInvoice() {
     };
 
     const toHouseholdLines = () => {
-        return households?.list ? households.list.map(household => {
-            return {
-                id: household.id,
-                householdName: household.name,
-                address: household.address,
-                zipCode: household.zipCode,
-                city: household.city,
-                tags: household.tags ? household.tags.map(t => t.name) : []
-            }
-        }) : []
+        return households?.list ? households.list.map(household => ({
+            id: household.id,
+            householdName: household.name,
+            address: household.address,
+            zipCode: household.zipCode,
+            city: household.city,
+            tags: household.tags ? household.tags.map(t => t.name) : []
+        })) : []
     }
+
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, messageKey: null});
+    };
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
@@ -300,7 +282,7 @@ function GenerateInvoice() {
                                 <Grid container spacing={2}>
                                     <Grid size={{xs: 4, sm: 2}}>
                                         <DatePicker fullWidth margin="normal"
-                                                    label={<span>{t('generate_invoices.due_date')}<RedDot/></span>}
+                                                    label={RequiredLabel({label: t('generate_invoices.due_date')})}
                                                     value={formData.dueDate}
                                                     onChange={handleUpdateInvoice}
                                                     disabled={disabled}
@@ -361,7 +343,6 @@ function GenerateInvoice() {
                                             <Grid>
                                                 <IconButton
                                                     onClick={() => handleRemoveFromArray(setFormData, 'invoiceLines', idx)}
-                                                    color="error"
                                                     disabled={disabled}>
                                                     <DeleteIcon/>
                                                 </IconButton>
@@ -441,8 +422,10 @@ function GenerateInvoice() {
                                                error={errors && errors.households}
                                                columns={columns}
                                                rows={toHouseholdLines()}
-                                               initialOrderBy={'householdName'} initialOrder={Order.ASCENDING}
+                                               initialOrderBy={'householdName'}
+                                               initialOrder={Order.ASCENDING}
                                                disabled={disabled}
+                                               isRowSelectable={true}
                                                canDeleteInHeader={false}
                                                canEdit={_ => {
                                                    return false;
@@ -468,11 +451,6 @@ function GenerateInvoice() {
                                         {t('generate_invoices.error.missing_required_fields')}
                                     </Typography>
                                 )}
-                                {submitError && (
-                                    <Typography color="error" sx={{mb: 2}}>
-                                        {submitError}
-                                    </Typography>
-                                )}
                             </Box>
                             <Box sx={{display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3}}>
                                 <SpinnerButton name={t('generate_invoices.generate')} busy={submitting}
@@ -489,14 +467,10 @@ function GenerateInvoice() {
                         </Box>
                     </form>
                 </Box>
-                <Dialog open={errorDialog.open} onClose={() => setErrorDialog({open: false, message: ''})}>
-                    <DialogTitle>{t('common.error.title', 'Error')}</DialogTitle>
-                    <DialogContent>{errorDialog.message}</DialogContent>
-                    <DialogActions>
-                        <Button onClick={() => setErrorDialog({open: false, message: ''})} color="primary"
-                                autoFocus>{t('buttons.ok', 'OK')}</Button>
-                    </DialogActions>
-                </Dialog>
+
+                <ErrorDialog errorKey={errorDialog.messageKey}
+                             openDialog={errorDialog.open}
+                             onClose={closeErrorDialog}/>
             </Container>
         </LocalizationProvider>
     );
