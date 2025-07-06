@@ -85,6 +85,7 @@ function GenerateInvoice() {
         dueDate: dateAddDays(settings.defaultDueDays),
         tags: [],
         invoiceLines: [initialInvoiceLine],
+        totalPrice: 0,
         householdIds: [],
         sendEmail: false,
     };
@@ -124,6 +125,26 @@ function GenerateInvoice() {
             setShouldFocusProduct(false)
         }
     }, [shouldFocusDueDate, shouldFocusProduct]);
+
+    // Calculate total price for each line and overall total, but only update if total has changed
+    useEffect(() => {
+        const updatedLines = formData.invoiceLines.map(line => ({
+            ...line,
+            totalPrice: (getProduct(line.productId)?.price || 0) * (line.quantity || 0),
+        }));
+        const totalPrice = updatedLines.reduce((sum, line) => sum + line.totalPrice, 0);
+        if (totalPrice !== (formData.totalPrice || 0)) {
+            setFormData(prev => ({
+                ...prev,
+                invoiceLines: updatedLines,
+                totalPrice,
+            }));
+        }
+    }, [formData.invoiceLines]);
+
+    const getProduct = (id) => {
+        return products ? products.list.find(i => i.id === id) : null;
+    }
 
     const handleUpdateInvoice = (e) => {
         const {name, value, type, checked} = e.target;
@@ -325,7 +346,7 @@ function GenerateInvoice() {
                                                     })) : []}
                                                     value={line.productId}
                                                     onChange={val => handleUpdateArray(setFormData, 'invoiceLines', idx, 'productId', val)}
-                                                    label={t('generate_invoices.product')}
+                                                    label={t('generate_invoices.line.product')}
                                                     disabled={disabled}
                                                     error={errors && !!errors[`product-${idx}`]}
                                                     helperText={errors && errors[`product-${idx}`]}
@@ -334,11 +355,19 @@ function GenerateInvoice() {
                                                 />
                                             </Grid>
                                             <Grid size={{xs: 4, sm: 2}}>
-                                                <TextField label={t('generate_invoices.quantity')} type="number"
+                                                <TextField label={t('generate_invoices.line.quantity')} type="number"
                                                            value={line.quantity}
                                                            onChange={e => handleUpdateArray(setFormData, 'invoiceLines', idx, 'quantity', e.target.value)}
                                                            inputProps={{min: 1, required: false}} fullWidth
                                                            disabled={disabled}/>
+                                            </Grid>
+                                            <Grid>
+                                                <TextField
+                                                    label={t('generate_invoices.line.total_price')}
+                                                    value={(line.totalPrice || 0).toFixed(2)}
+                                                    InputProps={{readOnly: true, disabled: true}}
+                                                    sx={{width: 120}}
+                                                />
                                             </Grid>
                                             <Grid>
                                                 <IconButton
@@ -364,6 +393,17 @@ function GenerateInvoice() {
                                     >
                                         {t('generate_invoices.clear_last_invoice_line')}
                                     </Button>
+                                </Grid>
+                                <Grid container spacing={2}
+                                      sx={{display: 'flex', flexDirection: 'row', justifyContent: 'flex-end', mb: 2}}>
+                                    <Grid>
+                                        <TextField
+                                            label={t('generate_invoices.total_price')}
+                                            value={(formData.totalPrice || 0).toFixed(2)}
+                                            InputProps={{readOnly: true, disabled: true}}
+                                            sx={{width: 120}}
+                                        />
+                                    </Grid>
                                 </Grid>
 
                                 <Typography variant="h6" sx={{mb: 2, mt: 2}}>

@@ -187,12 +187,14 @@
       "add": "Legg til faktura",
       "edit": "Oppdater faktura",
       "update": "Update Invoice",
-      "quantity": "Quantity",
       "tags": "Merkelapper",
-      "total_price": "Sum",
+      "total_price": "Totalt",
       "clear": "Tøm faktura",
       "products": {
         "header": "Produkter",
+        "product": "Produkt",
+        "quantity": "Antall",
+        "total_price": "Sum",
         "add": "Legg til produkt",
         "clear": "Tøm siste produkt"
       }
@@ -269,10 +271,14 @@
     "due_date": "Forfallsdato",
     "tags": "Merkelapper",
     "invoice_lines": "Fakturalinjer",
-    "product": "Produkt",
-    "quantity": "Antall",
+    "total_price": "Totalt",
     "add_invoice_line": "Legg til linje",
     "clear_last_invoice_line": "Tøm siste linje",
+    "line": {
+      "product": "Produkt",
+      "quantity": "Antall",
+      "total_price": "Sum"
+    },
     "table": {
       "title": "Velg Husholdninger",
       "household": "Husholdning",
