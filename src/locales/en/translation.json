@@ -187,11 +187,13 @@
       "add": "Add Invoice",
       "edit": "Update Invoice",
       "update": "Update Invoice",
-      "quantity": "Quantity",
       "tags": "Tags",
-      "total_price": "Total Price",
+      "total_price": "Total",
       "clear": "Clear Invoice",
       "products": {
+        "product": "Product",
+        "quantity": "Quantity",
+        "total_price": "Sum",
         "header": "Products",
         "add": "Add Product",
         "clear": "Clear Last Product"
@@ -218,7 +220,7 @@
       "generated_time": "Generated",
       "due_date": "Due Date",
       "products": "Products",
-      "total_price": "Total",
+      "total_price": "Sum",
       "tags": "Tags",
       "actions": "Actions",
       "edit_tooltip": "Edit",
@@ -269,10 +271,14 @@
     "due_date": "Due Date",
     "tags": "Tags",
     "invoice_lines": "Invoice Lines",
-    "product": "Product",
-    "quantity": "Quantity",
+    "total_price": "Total",
     "add_invoice_line": "Add Line",
     "clear_last_invoice_line": "Clear Last Line",
+    "line": {
+      "product": "Product",
+      "quantity": "Quantity",
+      "total_price": "Sum"
+    },
     "table": {
       "title": "Select Households",
       "household": "Household",

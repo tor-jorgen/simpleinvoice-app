@@ -585,7 +585,7 @@ function Invoices() {
                                                                 })) : []}
                                                                 value={line.productId}
                                                                 onChange={val => handleProductChange(index, val)}
-                                                                label={t('products.form.name')}
+                                                                label={t('invoices.form.products.product')}
                                                                 disabled={loadError}
                                                                 error={!!validationErrors[`product-${index}-productId`]}
                                                                 helperText={validationErrors[`product-${index}-productId`]}
@@ -599,7 +599,7 @@ function Invoices() {
                                                     <Grid>
                                                         <TextField
                                                             name="quantity"
-                                                            label={RequiredLabel({label: t('invoices.form.quantity')})}
+                                                            label={RequiredLabel({label: t('invoices.form.products.quantity')})}
                                                             value={line.quantity}
                                                             onChange={e => handleProductLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))}
                                                             type="number"
@@ -611,7 +611,7 @@ function Invoices() {
                                                     </Grid>
                                                     <Grid>
                                                         <TextField
-                                                            label={t('invoices.form.total_price', 'Total Price')}
+                                                            label={t('invoices.form.products.total_price')}
                                                             value={(line.totalPrice || 0).toFixed(2)}
                                                             InputProps={{readOnly: true, disabled: true}}
                                                             sx={{width: 120}}
