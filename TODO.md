@@ -28,4 +28,4 @@
 26. Add and strip blanks when converting from/to JSON
 27. Show ids in URL / Possible to open object by ID
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
-28. 
+28. Possible to show all items when initially loaded with a limited set of items
