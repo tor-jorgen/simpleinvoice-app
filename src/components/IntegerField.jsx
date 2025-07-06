@@ -1,6 +1,7 @@
 import {TextField} from "@mui/material";
 import React from "react";
 import {useTranslation} from "react-i18next";
+import RequiredLabel from "./RequiredLabel";
 
 const IntegerField = ({
                           name,
@@ -15,9 +16,7 @@ const IntegerField = ({
                           onChange
                       }) => {
     const {t} = useTranslation();
-    const label = (<span>
-        {t(labelKey)} {required ? <span style={{color: '#d32f2f'}}> *</span> : <></>}
-    </span>);
+    const label = (required ? RequiredLabel({label: t(labelKey)}) : <span>{t(labelKey)}</span>);
     return (
         <TextField
             name={name}

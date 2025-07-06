@@ -3,6 +3,7 @@ import React, {useContext, useMemo} from "react";
 import {useTranslation} from "react-i18next";
 import {getDecimalSeparator} from "../utils/localUtils";
 import {MuiPickersAdapterContext} from '@mui/x-date-pickers/LocalizationProvider';
+import RequiredLabel from "./RequiredLabel";
 
 
 const DecimalField = ({name, labelKey, required, value, disabled, maxLength, error, helperText, onChange}) => {
@@ -14,9 +15,7 @@ const DecimalField = ({name, labelKey, required, value, disabled, maxLength, err
         const decimalSeparator = getDecimalSeparator(context.utils.locale.code);
         return new RegExp(`^[0-9${decimalSeparator ? `\\${decimalSeparator}?` : ''}]*$`);
     }, [context.utils.locale.code]);
-    const label = (<span>
-        {t(labelKey)} {required ? <span style={{color: '#d32f2f'}}> *</span> : <></>}
-    </span>);
+    const label = (required ? RequiredLabel({label: t(labelKey)}) : <span>{t(labelKey)}</span>);
     return (
         <TextField
             name={name}

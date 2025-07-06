@@ -27,6 +27,7 @@ import {
 import {Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
 import {useTranslation} from 'react-i18next';
 import {API_BASE_URL} from "./Const";
+import RequiredLabel from "./RequiredLabel";
 
 const initialFormState = {
     principal_id: '',
@@ -252,8 +253,7 @@ function Users() {
                         </FormControl>
                         <TextField
                             name="first_name"
-                            label={<span>{t('users.form.first_name', 'First Name')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
+                            label={RequiredLabel({label: t('users.form.first_name')})}
                             value={formData.first_name}
                             onChange={handleInputChange}
                             fullWidth
@@ -264,8 +264,7 @@ function Users() {
                         />
                         <TextField
                             name="last_name"
-                            label={<span>{t('users.form.last_name', 'Last Name')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
+                            label={RequiredLabel({label: t('users.form.last_name')})}
                             value={formData.last_name}
                             onChange={handleInputChange}
                             fullWidth
@@ -276,8 +275,7 @@ function Users() {
                         />
                         <TextField
                             name="email_address"
-                            label={<span>{t('users.form.email_address', 'Email Address')}<span
-                                style={{color: '#d32f2f'}}> *</span></span>}
+                            label={RequiredLabel({label: t('users.form.email_address')})}
                             value={formData.email_address}
                             onChange={handleInputChange}
                             fullWidth
