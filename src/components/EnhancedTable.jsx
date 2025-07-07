@@ -1,4 +1,4 @@
-import React, {useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import PropTypes from 'prop-types';
 import {alpha} from '@mui/material/styles';
 import Box from '@mui/material/Box';
@@ -156,7 +156,7 @@ function EnhancedTableToolbar({header, error, numSelected, canDeleteInHeader}) {
                 </Typography>
             )}
             {canDeleteInHeader && numSelected > 0 ? (
-                <Tooltip title={t('invoices.table.delete_tooltip')}>
+                <Tooltip title={t('enhanced_table.delete_tooltip')}>
                     <IconButton>
                         <DeleteIcon/>
                     </IconButton>
@@ -176,6 +176,36 @@ function padding(column) {
     return column.disablePadding ? 'none' : 'normal';
 }
 
+/**
+ *
+ * @param header
+ * @param error
+ * @param columns
+ * @param rows
+ * @param shouldFilterActive
+ * @param activeColumnNane
+ * @param initialOrderBy
+ * @param initialOrder
+ * @param isDisabled
+ * @param disabledRow
+ * @param isRowSelectable
+ * @param canDeleteInHeader
+ * @param canEdit
+ * @param onEdit
+ * @param canDelete
+ * @param onDelete
+ * @param canShowDoc
+ * @param onShowDoc
+ * @param onSelected
+ * @param clearSelected
+ * @param onActivateToggle
+ * @param defaultRowPerPage
+ * @param onChangedDefaultRowsPerPage
+ * @param shouldFocusFilter: set to true to set input focus on the filter
+ * @param editTooltipKey: an overriding tooltip for the edit button
+ * @returns {Element}
+ * @constructor
+ */
 export default function EnhancedTable({
                                           header,
                                           error,
@@ -200,6 +230,8 @@ export default function EnhancedTable({
                                           onActivateToggle,
                                           defaultRowPerPage = 50,
                                           onChangedDefaultRowsPerPage,
+                                          shouldFocusFilter = false,
+                                          editTooltipKey = null
                                       }) {
     const {t} = useTranslation();
     const [order, setOrder] = useState(initialOrder);
@@ -218,6 +250,12 @@ export default function EnhancedTable({
     if (clearSelected && selected?.length > 0) {
         setSelected([]);
     }
+
+    useEffect(() => {
+        if (shouldFocusFilter && filterInputRef.current) {
+            filterInputRef.current.focus();
+        }
+    }, [shouldFocusFilter]);
 
     const toString = value => {
         if (Array.isArray(value)) {
@@ -329,7 +367,7 @@ export default function EnhancedTable({
             return (
                 <>
                     {(cellValue.edit && canEdit(row.id)) ?
-                        <Tooltip title={t('invoices.table.edit_tooltip')}>
+                        <Tooltip title={editTooltipKey ? t(editTooltipKey) : t('enhanced_table.edit_tooltip')}>
                             <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true
                                 onEdit(row.id)
@@ -339,7 +377,7 @@ export default function EnhancedTable({
                         </Tooltip> : <></>
                     }
                     {(cellValue.delete && canDelete(row.id)) ?
-                        <Tooltip title={t('invoices.table.delete_tooltip')}>
+                        <Tooltip title={t('enhanced_table.delete_tooltip')}>
                             <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true
                                 onDelete(row.id, row.name)
@@ -349,7 +387,7 @@ export default function EnhancedTable({
                         </Tooltip> : <></>
                     }
                     {(cellValue.doc && canShowDoc(row.id)) ?
-                        <Tooltip title={t('invoices.table.doc_tooltip')}>
+                        <Tooltip title={t('enhanced_table.doc_tooltip')}>
                             <IconButton size={"small"} disabled={disabled} onClick={() => {
                                 clickHandled.current = true
                                 onShowDoc(row.id)

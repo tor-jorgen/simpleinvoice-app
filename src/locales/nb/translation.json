@@ -29,7 +29,10 @@
   },
   "enhanced_table": {
     "selected": "Valgt",
-    "rows_per_page": "Rader per side"
+    "rows_per_page": "Rader per side",
+    "edit_tooltip": "Rediger",
+    "delete_tooltip": "Slett",
+    "doc_tooltip": "Vis fakturadokument"
   },
   "sidebar": {
     "open_invoices": "Åpne fakturaer",
@@ -50,12 +53,17 @@
     "filter": "Filtrere på ethvert tekstfelt",
     "clear_filter": "Tøm filter",
     "table": {
-      "invoice_no": "Fakturanr.",
+      "invoice_no": "#",
       "household": "Husstand",
-      "date": "Dato",
-      "due_date": "Forfallsdato",
-      "amount": "Beløp",
-      "status": "Status"
+      "address": "Adresse",
+      "status": "Status",
+      "generated_time": "Opprettet",
+      "due_date": "Forfall",
+      "products": "Produkter",
+      "total_price": "Sum",
+      "tags": "Merkelapper",
+      "actions":"Handlinger",
+      "edit_tooltip": "Åpne i Registrer fakturaer"
     },
     "no_results": "Ingen åpne fakturaer funnet."
   },
@@ -222,17 +230,14 @@
       "products": "Produkter",
       "total_price": "Sum",
       "tags": "Merkelapper",
-      "actions": "Handlinger",
-      "edit_tooltip": "Rediger",
-      "delete_tooltip": "Slett",
-      "doc_tooltip": "Vis fakturadokument"
+      "actions": "Handlinger"
     },
     "actions": {
       "edit": "Rediger",
       "delete": "Slett"
     },
     "document_dialog": {
-      "title": "Invoice document"
+      "title": "Fakturadokument"
     },
     "error": {
       "register": "Lagring av faktura feilet. Vennligst prøv igjen.",

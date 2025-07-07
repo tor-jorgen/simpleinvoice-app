@@ -9,23 +9,26 @@
 7. ~~Handle offline server the same way in all places~~
 8. ~~Possible to search in dropdown lists for household and products in invoices~~
 9. ~~Jump to "First name" when "ADD PERSON" is clicked in Register Households~~
-10. Should not be possible to delete invoices
+10. ~~Should not be possible to delete invoices~~
 11. ~~Address 2 does not work~~
 12. ~~Possible to create groups of households~~
 13. ~~Possible to filter on households (including one or more groups) when generating invoices~~
 14. ~~Possible to select and filter on tags when registering an invoice~~
 15. Possible to filter on tags when looking at open invoices
 16. Fix internationalization in all pages
-17. Create custom hooks for each api (GET only)?
+17. ~~Create custom hooks for each api (GET only)?~~
 18. ~~How to reload changed settings into settings provider~~
 19. ~~Use settings provider in Settings?~~
 20. Highlight the chosen menu item in the sidebar
 21. Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)
 22. Fix collapsing of sidebar (maybe the logo is too big?)
-23. The total always shows 0 on the Register Invoice page
-24. Show the invoice total in the Generate Invoices page
+23. ~~The total always shows 0 on the Register Invoice page~~
+24. ~~Show the invoice total in the Generate Invoices page~~
 25. ~~Add enabled/disabled toggle to filter~~
 26. Add and strip blanks when converting from/to JSON
 27. Show ids in URL / Possible to open object by ID
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
 28. Possible to show all items when initially loaded with a limited set of items
+29. ~~Update OpenInvoices.jsx~~
+30. Fix date formats. It is OK in GenerateInvoice.jsx
+31. Fix decimal formats (should use , in Norway)

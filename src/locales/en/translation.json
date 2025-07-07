@@ -29,7 +29,10 @@
   },
   "enhanced_table": {
     "selected": "Selected",
-    "rows_per_page": "Row per page"
+    "rows_per_page": "Row per page",
+    "edit_tooltip": "Edit",
+    "delete_tooltip": "Delete",
+    "doc_tooltip": "Show invoice document"
   },
   "sidebar": {
     "open_invoices": "Open Invoices",
@@ -50,12 +53,17 @@
     "filter": "Filter by any text field",
     "clear_filter": "Clear",
     "table": {
-      "invoice_no": "Invoice No",
+      "invoice_no": "#",
       "household": "Household",
-      "date": "Date",
+      "address": "Address",
+      "status": "Status",
+      "generated_time": "Created",
       "due_date": "Due Date",
-      "amount": "Amount",
-      "status": "Status"
+      "products": "Products",
+      "total_price": "Sum",
+      "tags": "Tags",
+      "actions": "Actions",
+      "edit_tooltip": "Open i Register Invoices"
     },
     "no_results": "No open invoices found."
   },
@@ -222,10 +230,7 @@
       "products": "Products",
       "total_price": "Sum",
       "tags": "Tags",
-      "actions": "Actions",
-      "edit_tooltip": "Edit",
-      "delete_tooltip": "Delete",
-      "doc_tooltip": "Show invoice document"
+      "actions": "Actions"
     },
     "actions": {
       "edit": "Edit",
