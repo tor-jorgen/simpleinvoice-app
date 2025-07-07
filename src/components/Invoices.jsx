@@ -42,6 +42,7 @@ import {SettingsContext} from "../settings/SettingsContext";
 import useProducts from "../api/product";
 import useHouseholds from "../api/household";
 import {getInvoices, upsertInvoice} from "../api/invoice";
+import {getLocale, toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
 
 const defaultStatus = INVOICE_STATUS_CREATED
 const NO_OF_ROWS_PER_PAGE = 'invoices.noOfRowsPerPage';
@@ -303,10 +304,10 @@ function Invoices() {
                 householdName: inv.household.name,
                 address: inv.household.address,
                 status: t(`invoice.status.${inv.status}`),
-                generatedDate: inv.generatedTime,
-                dueDate: inv.dueDate,
+                generatedDate: toLocalizedDate(inv.generatedTime),
+                dueDate: toLocalizedDate(inv.dueDate),
                 lines: lines,
-                totalPrice: inv.totalPrice,
+                totalPrice: toLocalizedCurrency(inv.totalPrice),
                 tags: tags,
                 actions: {
                     edit: true,
@@ -444,7 +445,7 @@ function Invoices() {
         }).then(url => setPdfDocumentUrl(url))
     }
     return (
-        <LocalizationProvider dateAdapter={AdapterDateFns}>
+        <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
             <Container maxWidth='lg'>
                 <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                     <Paper>
@@ -612,7 +613,7 @@ function Invoices() {
                                                     <Grid>
                                                         <TextField
                                                             label={t('invoices.form.products.total_price')}
-                                                            value={(line.totalPrice || 0).toFixed(2)}
+                                                            value={toLocalizedCurrency(line.totalPrice)}
                                                             InputProps={{readOnly: true, disabled: true}}
                                                             sx={{width: 120}}
                                                         />
@@ -663,7 +664,7 @@ function Invoices() {
                                 <Grid>
                                     <TextField
                                         label={t('invoices.form.total_price')}
-                                        value={(formData.totalPrice || 0).toFixed(2)}
+                                        value={toLocalizedCurrency(formData.totalPrice)}
                                         InputProps={{readOnly: true, disabled: true}}
                                         sx={{width: 120}}
                                     />

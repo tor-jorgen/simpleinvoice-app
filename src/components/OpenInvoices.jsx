@@ -8,6 +8,7 @@ import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import {getInvoices} from "../api/invoice";
 import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
 import ErrorDialog from "./ErrorDialog";
+import {toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
 
 const NO_OF_ROWS_PER_PAGE = 'open_invoices.noOfRowsPerPage';
 
@@ -138,10 +139,10 @@ export default function OpenInvoices() {
                 householdName: inv.household.name,
                 address: inv.household.address,
                 status: t(`invoice.status.${inv.status}`),
-                generatedDate: inv.generatedTime,
-                dueDate: inv.dueDate,
+                generatedDate: toLocalizedDate(inv.generatedTime),
+                dueDate: toLocalizedDate(inv.dueDate),
                 lines: lines,
-                totalPrice: inv.totalPrice,
+                totalPrice: toLocalizedCurrency(inv.totalPrice),
                 tags: tags,
                 actions: {
                     edit: true,

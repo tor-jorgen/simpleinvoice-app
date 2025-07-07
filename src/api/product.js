@@ -1,5 +1,6 @@
 import {API_BASE_URL} from "../components/Const";
 import {useEffect, useState} from "react";
+import {fromLocalizedNumber} from "../utils/localUtils";
 
 const fromJson = (json) => {
     return {
@@ -22,7 +23,7 @@ const toJson = (product) => {
         code: product.code,
         name: product.name,
         quantity: parseInt(product.quantity, 10),
-        price: parseFloat(product.price),
+        price: fromLocalizedNumber(product.price),
         currency: stripEmpty(product.currency) || 'NOK', // TODO: Fix,
         inactive: product.inactive,
         tags: product.tags.map(tag => ({
