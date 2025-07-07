@@ -8,7 +8,7 @@ import {deleteProduct, getProducts, upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import IntegerField from "./IntegerField";
-import {getLocale} from "../utils/localUtils";
+import {getLocale, toLocalizedCurrency} from "../utils/localUtils";
 import DecimalField from "./DecimalField";
 import {SettingsContext} from "../settings/SettingsContext";
 import ErrorDialog from "./ErrorDialog";
@@ -137,7 +137,7 @@ function Products() {
                 id: product.id,
                 code: product.code,
                 name: product.name,
-                price: product.price,
+                price: toLocalizedCurrency(product.price),
                 quantity: product.quantity,
                 inactive: product.inactive,
                 tags: product.tags.map(tag => tag.name),

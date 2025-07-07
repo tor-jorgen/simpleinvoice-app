@@ -35,9 +35,49 @@ const getLocale = () => {
 }
 
 const getDecimalSeparator = (localeCode = null) => {
-    const code = localeCode === null ? getLocale().locale.code : localeCode
+    const code = localeCode === null ? getLocale().locale.code : localeCode;
     const numberWithDecimal = 1.1;
     return Intl.NumberFormat(code).formatToParts(numberWithDecimal).find(part => part.type === 'decimal').value;
 };
 
-export {supportedLocales, getLanguage, getLocale, getDecimalSeparator};
+const toLocalizedNumber = (number, localeCode = null) => {
+    const separator = getDecimalSeparator();
+    // Intl.NumberFormat(code).format(number) will remove decimal places if 0, so do a text replace instead
+    return (number?.toString() || "0").replace(".", separator);
+}
+
+const fromLocalizedNumber = (number) => {
+    const separator = getDecimalSeparator();
+    return number ? parseFloat(number.replace(separator, ".")) : null;
+}
+
+const toLocalizedCurrency = (number, localeCode = null) => {
+    let val = number || 0;
+    if (typeof val !== 'number') {
+        val = parseFloat(val);
+    }
+    val = val.toFixed(2)
+    // Intl.NumberFormat(code).format(number) will remove decimal places if 0, so do a text replace instead
+    return val.replace(".", getDecimalSeparator());
+}
+
+const fromLocalizedCurrency = (number) => {
+    const separator = getDecimalSeparator();
+    return number ? parseFloat(number.replace(separator, ".")) : null;
+}
+
+const toLocalizedDate = (date, localeCode = null) => {
+    const code = localeCode === null ? getLocale().locale.code : localeCode;
+    return Intl.DateTimeFormat(code).format(date)
+}
+
+export {
+    supportedLocales,
+    getLanguage,
+    getLocale,
+    getDecimalSeparator,
+    toLocalizedNumber,
+    fromLocalizedNumber,
+    toLocalizedCurrency,
+    toLocalizedDate
+};

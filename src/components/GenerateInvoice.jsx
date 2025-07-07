@@ -13,7 +13,7 @@ import {dateAddDays} from '../utils/dateUtils'
 import useHouseholds from "../api/household";
 import useProducts from "../api/product";
 import {DatePicker} from "@mui/x-date-pickers/DatePicker";
-import {getLocale} from "../utils/localUtils";
+import {getLocale, toLocalizedCurrency} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
 import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
 import Checkbox from '@mui/material/Checkbox';
@@ -364,7 +364,7 @@ function GenerateInvoice() {
                                             <Grid>
                                                 <TextField
                                                     label={t('generate_invoices.line.total_price')}
-                                                    value={(line.totalPrice || 0).toFixed(2)}
+                                                    value={toLocalizedCurrency(line.totalPrice)}
                                                     InputProps={{readOnly: true, disabled: true}}
                                                     sx={{width: 120}}
                                                 />
@@ -399,7 +399,7 @@ function GenerateInvoice() {
                                     <Grid>
                                         <TextField
                                             label={t('generate_invoices.total_price')}
-                                            value={(formData.totalPrice || 0).toFixed(2)}
+                                            value={toLocalizedCurrency(formData.totalPrice)}
                                             InputProps={{readOnly: true, disabled: true}}
                                             sx={{width: 120}}
                                         />

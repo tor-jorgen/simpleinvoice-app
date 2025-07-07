@@ -1,5 +1,6 @@
 import {API_BASE_URL} from "../components/Const";
 import {parseDate} from "../utils/dateUtils";
+import {fromLocalizedNumber} from "../utils/localUtils";
 
 const fromJson = (json) => {
     return {
@@ -56,16 +57,16 @@ const toJson = (invoice) => {
         status: invoice.status,
         generated_date: invoice.generatedTime instanceof Date ? invoice.generatedTime.toISOString() : invoice.generatedTime,
         due_date: invoice.dueDate instanceof Date ? invoice.dueDate.toISOString() : invoice.dueDate,
-        finalized_date: invoice.finalizedDate ? (invoice.finalizedDate instanceof Date ? invoice.finalizedDate.toISOString() : invoice.finalizedDate) : null,
+        finalized_date: invoice.finalizedDate ? (invoice.finalizedDate instanceof Date ? invoice.finalizedDate.toISOString() : invoice.finalizedDate) : null,//TODO: Use function
         household_id: invoice.householdId,
-        total_price: invoice.totalPrice,
+        total_price: fromLocalizedNumber(invoice.totalPrice),
         currency: 'EUR',
         invoice_lines: (invoice.lines || []).map((line, index) => ({
             id: line.id || null,
             line_number: index + 1,
             product_id: line.productId,
-            quantity: line.quantity,
-            total_price: line.totalPrice,
+            quantity: parseInt(line.quantity, 10),
+            total_price: fromLocalizedNumber(line.totalPrice),
             currency: line.currency || 'EUR'
         })),
         tags: invoice.tags,
