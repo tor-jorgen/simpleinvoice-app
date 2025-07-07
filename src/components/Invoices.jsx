@@ -216,7 +216,7 @@ function Invoices() {
 
     // When form loads
     useEffect(() => {
-        getInvoices(false, selectedItems).then(result => {
+        getInvoices(false, false, selectedItems).then(result => {
             result.ok ? setInvoices(result.list) : setLoadError(true);
         })
         setShouldFocusHousehold(true);

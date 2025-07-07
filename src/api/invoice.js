@@ -82,10 +82,12 @@ const getResult = () => {
     }
 };
 
-const getInvoices = async (activeOnly = false, ids = []) => {
+const getInvoices = async (activeOnly = false, openOnly = false, ids = []) => {
     let queryParams = [];
     if (activeOnly) {
         queryParams.push('active_only=true')
+    } else if (openOnly) {
+        queryParams.push('open_only=true')
     }
     if (ids?.length > 0) {
         queryParams.push(`ids=${ids.join(',')}`);
