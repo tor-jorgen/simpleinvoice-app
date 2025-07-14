@@ -1,6 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
+import {getItems, getResultTemplate} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -35,49 +36,13 @@ const toJson = (product) => {
 
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
-let getResult = () => {
-    return {
-        ok: true,
-        status: 0,
-        statusText: '',
-        list: [],
-        errorText: ''
-    };
-}
-
 const getProducts = async (activeOnly) => {
-    const queryParams = activeOnly ? '?active_only=true' : '';
-    const result = getResult();
-    try {
-        const response = await fetch(`${API_BASE_URL}/products${queryParams}`);
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json && Array.isArray(json.products)) {
-                result.list = json.products.map(product => fromJson(product));
-            } else {
-                console.error('Failed to fetch products! Invalid format: ', json)
-                result.ok = false;
-                result.errorText = 'Invalid format';
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to fetch products!: ', errorText)
-        }
-    } catch (e) {
-        result.ok = false;
-        result.errorText = 'Failed to fetch products';
-        console.error('Failed to fetch products!: ', e)
-    }
-    return result;
+    return getItems('products', 'products', 'products', fromJson, activeOnly);
 }
 
 const upsertProducts = async (product, id) => {
     const pathParam = id ? `/${product.id}` : '';
-    const result = getResult();
+    const result = getResultTemplate(product);
     const method = id ? 'PUT' : 'POST';
     try {
         const response = await fetch(`${API_BASE_URL}/products${pathParam}`, {
@@ -114,7 +79,7 @@ const upsertProducts = async (product, id) => {
 }
 
 const deleteProduct = async (id) => {
-    const result = getResult();
+    const result = getResultTemplate();
     try {
         const response = await fetch(`${API_BASE_URL}/products/${id}`, {
             method: 'DELETE',

@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import {API_BASE_URL} from "./const";
+import {getItems, getResultTemplate} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -51,59 +52,13 @@ const toJson = (household) => {
 
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
-const getResult = () => {
-    return {
-        ok: true,
-        status: 0,
-        statusText: '',
-        item: {},
-        errorText: '',
-    }
-};
-
 const getHouseholds = async (activeOnly = false, ids = []) => {
-    let queryParams = [];
-    if (activeOnly) {
-        queryParams.push('active_only=true')
-    }
-    if (ids?.length > 0) {
-        queryParams.push(`ids=${ids.join(',')}`);
-    }
-    let url = `${API_BASE_URL}/households`
-    if (queryParams) {
-        url = `${url}?${queryParams.join('&')}`
-    }
-    const result = getResult();
-    try {
-        const response = await fetch(url);
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json && Array.isArray(json.households)) {
-                result.list = json.households.map(household => fromJson(household));
-            } else {
-                console.error('Failed to fetch households! Invalid format: ', json)
-                result.ok = false;
-                result.errorText = 'Invalid format';
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to fetch households!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to fetch households!: ', e)
-        result.ok = false;
-        result.errorText = 'Failed to fetch households';
-    }
-    return result;
+    return getItems('households', 'households', 'households', fromJson, activeOnly, ids);
 }
 
 const upsertHousehold = async (household, id) => {
     const pathParam = id ? `/${household.id}` : '';
-    const result = getResult();
+    const result = getResultTemplate();
     const method = id ? 'PUT' : 'POST';
     try {
         const response = await fetch(`${API_BASE_URL}/households${pathParam}`, {
@@ -140,7 +95,7 @@ const upsertHousehold = async (household, id) => {
 }
 
 const deleteHousehold = async (id) => {
-    const result = getResult();
+    const result = getResultTemplate();
     try {
         const response = await fetch(`${API_BASE_URL}/households/${id}`, {
             method: 'DELETE',

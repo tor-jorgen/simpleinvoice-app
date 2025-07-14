@@ -1,6 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
+import {getItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -84,45 +85,7 @@ const getResult = () => {
 };
 
 const getInvoices = async (activeOnly = false, openOnly = false, ids = []) => {
-    let queryParams = [];
-    if (activeOnly) {
-        queryParams.push('active_only=true')
-    } else if (openOnly) {
-        queryParams.push('open_only=true')
-    }
-    if (ids?.length > 0) {
-        queryParams.push(`ids=${ids.join(',')}`);
-    }
-    let url = `${API_BASE_URL}/invoices`
-    if (queryParams) {
-        url = `${url}?${queryParams.join('&')}`
-    }
-    const result = getResult();
-    try {
-        const response = await fetch(url);
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json && Array.isArray(json.invoices)) {
-                result.list = json.invoices.map(household => fromJson(household));
-            } else {
-                console.error('Failed to fetch invoices! Invalid format: ', json)
-                result.ok = false;
-                result.errorText = 'Invalid format';
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to fetch invoices!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to fetch invoices!: ', e)
-        result.ok = false;
-        result.errorText = 'Failed to fetch invoices';
-    }
-    return result;
+    return getItems('invoices', 'invoices', 'invoices', fromJson, activeOnly, ids);
 }
 
 const upsertInvoice = async (invoice, id) => {

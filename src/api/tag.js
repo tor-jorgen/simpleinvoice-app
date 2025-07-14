@@ -1,5 +1,6 @@
 import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
+import {getItems, getResultTemplate} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -18,59 +19,13 @@ const toJson = (tag) => {
 
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
-const getResult = () => {
-    return {
-        ok: true,
-        status: 0,
-        statusText: '',
-        item: {},
-        errorText: '',
-    }
-};
-
 const getTags = async (activeOnly = false, ids = []) => {
-    let queryParams = [];
-    if (activeOnly) {
-        queryParams.push('active_only=true')
-    }
-    if (ids?.length > 0) {
-        queryParams.push(`ids=${ids.join(',')}`);
-    }
-    let url = `${API_BASE_URL}/tags`
-    if (queryParams) {
-        url = `${url}?${queryParams.join('&')}`
-    }
-    const result = getResult();
-    try {
-        const response = await fetch(url);
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json && Array.isArray(json.tags)) {
-                result.list = json.tags.map(tag => fromJson(tag));
-            } else {
-                console.error('Failed to fetch tags! Invalid format: ', json)
-                result.ok = false;
-                result.errorText = 'Invalid format';
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to fetch tags!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to fetch tags!: ', e)
-        result.ok = false;
-        result.errorText = 'Failed to fetch tags';
-    }
-    return result;
+    return getItems('tags', 'tags', 'tags', fromJson, activeOnly, ids);
 }
 
 const upsertTag = async (tag, id) => {
     const pathParam = id ? `/${tag.id}` : '';
-    const result = getResult();
+    const result = getResultTemplate();
     const method = id ? 'PUT' : 'POST';
     try {
         const response = await fetch(`${API_BASE_URL}/tags${pathParam}`, {
@@ -107,7 +62,7 @@ const upsertTag = async (tag, id) => {
 }
 
 const deleteTag = async (id) => {
-    const result = getResult();
+    const result = getResultTemplate();
     try {
         const response = await fetch(`${API_BASE_URL}/tags/${id}`, {
             method: 'DELETE',

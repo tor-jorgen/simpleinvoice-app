@@ -1,0 +1,64 @@
+import {API_BASE_URL} from "./const";
+
+const getResultTemplate = () => {
+    return {
+        ok: true,
+        status: 0,
+        statusText: '',
+        item: {},
+        errorText: '',
+    }
+};
+
+/**
+ * Get a list of items from an endpoint
+ *
+ * @param apiName name of endpoint
+ * @param urlPath path to endpoint
+ * @param listPropertyName name of property in the result that contains the list of items
+ * @param fromJson function to convert from JSON to format used by recipient
+ * @param activeOnly `true` if only active items shouldbe fetched. Default `false` fetches all
+ * @param ids if given, only these IDs will be fetched
+ * @returns {Promise<{ok: boolean, status: number, statusText: string, item: {}, errorText: string}>}
+ */
+const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly = false, ids = []) => {
+    let queryParams = [];
+    if (activeOnly) {
+        queryParams.push('active_only=true')
+    }
+    if (ids?.length > 0) {
+        queryParams.push(`ids=${ids.join(',')}`);
+    }
+    let url = `${API_BASE_URL}/${urlPath}`
+    if (queryParams) {
+        url = `${url}?${queryParams.join('&')}`
+    }
+    const result = getResultTemplate();
+    try {
+        const response = await fetch(url);
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (response.ok) {
+            const json = await response.json();
+            if (json && Array.isArray(json[listPropertyName])) {
+                result.list = json[listPropertyName].map(item => fromJson(item));
+            } else {
+                console.error(`Failed to fetch ${apiName}! Invalid format: `, json)
+                result.ok = false;
+                result.errorText = 'Invalid format';
+            }
+        } else {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error(`Failed to fetch ${apiName}!: `, errorText)
+        }
+    } catch (e) {
+        console.error(`Failed to fetch ${apiName}!: `, e)
+        result.ok = false;
+        result.errorText = `Failed to fetch ${apiName}`;
+    }
+    return result;
+}
+
+export {getItems, getResultTemplate}
