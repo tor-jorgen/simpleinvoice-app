@@ -29,9 +29,7 @@ function Maintenance() {
             const reader = new FileReader();
             reader.onload = async (e) => {
                 const content = e.target.result;
-                console.log("1");
-                await import_households(content).then(r => console.log("Import result: ", r));
-                console.log("2");
+                await import_households(content);
             };
             reader.readAsText(importFile);
         }
@@ -64,8 +62,6 @@ function Maintenance() {
                 // Display the imported households
                 navigate('/households', {state: {ids}});
             }
-            console.log('3');
-            // navigate('/');
         } catch (err) {
             setErrorDialog(t('common.server_unavailable', 'Server unavailable. Please try again later.'));
         }
