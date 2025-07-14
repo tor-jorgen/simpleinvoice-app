@@ -15,9 +15,9 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useLocation} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import TagControl from "./TagControl";
+import TagControl from "../components/TagControl";
 import {deleteHousehold, getHouseholds, upsertHousehold} from "../api/household";
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import {
     handleAddToArray,
     handleAddToStateArray,
@@ -29,9 +29,9 @@ import {
     upsertArray
 } from "../utils/stateUtils";
 import {focusItem} from "../utils/domUtil";
-import RequiredLabel from "./RequiredLabel";
-import DeleteDialog from "./DeleteDialog";
-import ErrorDialog from "./ErrorDialog";
+import RequiredLabel from "../components/RequiredLabel";
+import DeleteDialog from "../components/DeleteDialog";
+import ErrorDialog from "../components/ErrorDialog";
 
 const columns = [
     // {

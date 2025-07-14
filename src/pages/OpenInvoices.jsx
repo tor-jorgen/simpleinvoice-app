@@ -2,12 +2,12 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {Box, Container, Paper, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {useNavigate} from 'react-router-dom';
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
 import {getInvoices} from "../api/invoice";
-import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
-import ErrorDialog from "./ErrorDialog";
+import PdfDialog, {fetchPdfDocument} from "../components/PdfDialog";
+import ErrorDialog from "../components/ErrorDialog";
 import {toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
 
 const NO_OF_ROWS_PER_PAGE = 'open_invoices.noOfRowsPerPage';

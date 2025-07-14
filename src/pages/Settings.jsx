@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
-import SpinnerButton from "./SpinnerButton";
+import SpinnerButton from "../components/SpinnerButton";
 import {SettingsContext} from "../settings/SettingsContext";
 import {updateSettings} from "../api/settings";
 

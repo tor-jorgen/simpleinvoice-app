@@ -1,8 +1,8 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
 import {useTranslation} from "react-i18next";
-import {getStatusMenuItems, INVOICE_STATUS_CREATED} from "./Status";
+import {getStatusMenuItems, INVOICE_STATUS_CREATED} from "../components/Status";
 import {addDays} from "date-fns";
-import SearchableSelect from "./SearchableSelect";
+import SearchableSelect from "../components/SearchableSelect";
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {DatePicker} from '@mui/x-date-pickers/DatePicker';
@@ -24,9 +24,9 @@ import {
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {DateTimePicker} from "@mui/x-date-pickers/DateTimePicker";
 import {useLocation} from "react-router-dom";
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
-import TagControl from "./TagControl";
-import PdfDialog, {fetchPdfDocument} from "./PdfDialog";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
+import TagControl from "../components/TagControl";
+import PdfDialog, {fetchPdfDocument} from "../components/PdfDialog";
 import {
     handleAddToArray,
     handleAddToStateArray,
@@ -36,8 +36,8 @@ import {
     handleUpdateArray,
     upsertArray
 } from "../utils/stateUtils";
-import ErrorDialog from "./ErrorDialog";
-import RequiredLabel, {REQUIRED_COLOR} from "./RequiredLabel";
+import ErrorDialog from "../components/ErrorDialog";
+import RequiredLabel, {REQUIRED_COLOR} from "../components/RequiredLabel";
 import {SettingsContext} from "../settings/SettingsContext";
 import useProducts from "../api/product";
 import useHouseholds from "../api/household";
@@ -514,7 +514,7 @@ function Invoices() {
                                         >
                                             {getStatusMenuItems(formData.status, formData.id).map((item) =>
                                                 <MenuItem
-                                                    value={item.value}>{t(item.labelId, item.labelDefault)}</MenuItem>
+                                                    value={item.value}>{t(item.labelId)}</MenuItem>
                                             )}
                                         </Select>
                                     </FormControl>

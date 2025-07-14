@@ -1,19 +1,19 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
 import {Box, Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
-import TagControl from "./TagControl";
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
+import TagControl from "../components/TagControl";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import {handleAddToStateArray, handleReplaceArray, handleUpdate, upsertArray} from "../utils/stateUtils";
 import {deleteProduct, getProducts, upsertProducts} from "../api/product";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {LocalizationProvider} from "@mui/x-date-pickers/LocalizationProvider";
-import IntegerField from "./IntegerField";
+import IntegerField from "../components/IntegerField";
 import {getLocale, toLocalizedCurrency} from "../utils/localUtils";
-import DecimalField from "./DecimalField";
+import DecimalField from "../components/DecimalField";
 import {SettingsContext} from "../settings/SettingsContext";
-import ErrorDialog from "./ErrorDialog";
-import DeleteDialog from "./DeleteDialog";
-import RequiredLabel from "./RequiredLabel";
+import ErrorDialog from "../components/ErrorDialog";
+import DeleteDialog from "../components/DeleteDialog";
+import RequiredLabel from "../components/RequiredLabel";
 
 const columns = [
     // {

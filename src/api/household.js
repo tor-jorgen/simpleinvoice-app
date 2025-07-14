@@ -1,5 +1,5 @@
-import {API_BASE_URL} from "../components/Const";
 import {useEffect, useState} from "react";
+import {API_BASE_URL} from "./const";
 
 const fromJson = (json) => {
     return {
