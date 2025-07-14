@@ -16,11 +16,13 @@ import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
 import {SettingsContext} from "../settings/SettingsContext";
 import {updateSettings} from "../api/settings";
+import ErrorDialog from "../components/ErrorDialog";
 
 const Settings = () => {
     const {t} = useTranslation();
     const {settings: initialSettings, loading, setSettingsFn} = useContext(SettingsContext)
     const [settings, setSettings] = useState(initialSettings);
+    const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
     const dueDaysRef = useRef(null);
 
@@ -36,29 +38,31 @@ const Settings = () => {
         e.preventDefault();
         setSaving(true);
         const response = await updateSettings(settings);
-        try {
-            if (response) {
-                setSettingsFn(settings); // Update SettingsContext
-            }
-        } catch (e) {
-            console.error('Could not update settings context: ', e)
-        } finally {
-            setSaving(false);
+        if (response.ok) {
+            setSettingsFn(settings); // Update SettingsContext
+        } else {
+            setErrorDialog({open: true, message: 'settings.error.update'});
+            console.error('Could not update settings context: ', e);
         }
+        setSaving(false);
+    };
+
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, message: ''});
     };
 
     const isServerSettings = settings.id !== '';
 
-    if (loading) return <Typography>{t('settings.loading', 'Loading...')}</Typography>;
+    if (loading) return <Typography>{t('settings.loading')}</Typography>;
 
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
             <Box sx={{maxWidth: 800, mx: 'auto', mt: 4, mb: 2}}>
                 <Paper sx={{p: 3}}>
-                    <Typography variant="h4" gutterBottom>{t('settings.title', 'Settings')}</Typography>
+                    <Typography variant="h4" gutterBottom>{t('settings.title')}</Typography>
                     {!isServerSettings && (
                         <Typography color="error" sx={{mb: 0}}>
-                            {t('server_unavailable', 'Server unavailable. Please try again later.')}
+                            {t('common.error.server_unavailable')}
                         </Typography>
                     )}
                 </Paper>
@@ -76,7 +80,7 @@ const Settings = () => {
                                 <Grid>
                                     <TextField
                                         name={'defaultDueDays'}
-                                        label={t('settings.default_due_days', 'Default Due Days')}
+                                        label={t('settings.default_due_days')}
                                         type="number"
                                         value={settings.defaultDueDays}
                                         onChange={handleChange}
@@ -102,7 +106,7 @@ const Settings = () => {
                                 </Grid>
                                 <Grid>
                                     <FormControl sx={{minWidth: 200}} disabled={!isServerSettings}>
-                                        <InputLabel>{t('settings.default_currency', 'Default Currency')}</InputLabel>
+                                        <InputLabel>{t('settings.default_currency')}</InputLabel>
                                         <Select
                                             name={'defaultCurrency'}
                                             value={settings.defaultCurrency}
@@ -150,6 +154,9 @@ const Settings = () => {
                     </Grid>
                 </form>
             </Box>
+
+            <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
+
         </Container>
     );
 }

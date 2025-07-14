@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {deleteItem, getItems, stripEmpty, upsertItems} from "./api";
+import {deleteItem, getItems, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -38,7 +38,7 @@ const getProducts = async (activeOnly) => {
 }
 
 const upsertProducts = async (product, id) => {
-    return upsertItems('products', 'products', product, toJson, fromJson, id)
+    return upsertItem('products', 'products', product, toJson, fromJson, id)
 }
 
 const deleteProduct = async (id) => {

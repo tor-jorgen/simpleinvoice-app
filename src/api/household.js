@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {deleteItem, getItems, stripEmpty, upsertItems} from "./api";
+import {deleteItem, getItems, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -54,7 +54,7 @@ const getHouseholds = async (activeOnly = false, ids = []) => {
 }
 
 const upsertHousehold = async (household, id) => {
-    return upsertItems('households', 'households', household, toJson, fromJson, id);
+    return upsertItem('households', 'households', household, toJson, fromJson, id);
 }
 
 const deleteHousehold = async (id) => {

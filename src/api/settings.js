@@ -1,5 +1,4 @@
-import {API_BASE_URL} from "./const";
-import {getItems} from "./api";
+import {getItems, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -27,21 +26,7 @@ const getSettings = async () => {
 }
 
 const updateSettings = async (settings) => {
-    try {
-        await fetch(`${API_BASE_URL}/settings/${settings.id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(settings),
-        });
-        return true;
-    } catch (err) {
-        console.error('Could not update settings: ', err);
-        return false;
-    }
-
+    return upsertItem('settings', 'settings', settings, toJson, fromJson, settings.id);
 }
 
 export default getSettings;

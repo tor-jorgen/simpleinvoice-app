@@ -12,12 +12,12 @@ const getResultTemplate = () => {
 };
 
 /**
- * Get a list of items from an endpoint
+ * Get a list of items.
  *
  * @param apiName name of endpoint
  * @param urlPath path to endpoint
  * @param listPropertyName name of property in the result that contains the list of items
- * @param fromJson function to convert from JSON to format used by recipient
+ * @param fromJson function to convert from JSON to format expected by recipient
  * @param activeOnly `true` if only active items shouldbe fetched. Default `false` fetches all
  * @param ids if given, only these IDs will be fetched
  * @param isArray set to `true` if an array is expected, else set to `false`
@@ -65,7 +65,18 @@ const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly
     return result;
 }
 
-const upsertItems = async (apiName, urlPath, item, toJson, fromJson, id) => {
+/**
+ * Create or update an item.
+ *
+ * @param apiName name of endpoint
+ * @param urlPath path to endpoint
+ * @param item the item to create or update
+ * @param toJson function to convert the item to JSON format expected by endpoint
+ * @param fromJson function to convert from JSON to format expected by recipient
+ * @param id set the ID is this is an update, otherwise set it to `null`
+ * @returns {Promise<{ok: boolean, status: number, statusText: string, item: {}, list: *[], errorText: string}>}
+ */
+const upsertItem = async (apiName, urlPath, item, toJson, fromJson, id) => {
     const pathParam = id ? `/${item.id}` : '';
     const result = getResultTemplate();
     const method = id ? 'PUT' : 'POST';
@@ -103,6 +114,14 @@ const upsertItems = async (apiName, urlPath, item, toJson, fromJson, id) => {
     return result;
 }
 
+/**
+ * Delete an item.
+ *
+ * @param apiName name of endpoint
+ * @param urlPath path to endpoint
+ * @param id the ID of the item to delete
+ * @returns {Promise<{ok: boolean, status: number, statusText: string, item: {}, list: *[], errorText: string}>}
+ */
 const deleteItem = async (apiName, urlPath, id) => {
     const result = getResultTemplate();
     try {
@@ -132,4 +151,4 @@ const deleteItem = async (apiName, urlPath, id) => {
 
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
-export {getItems, upsertItems, deleteItem, getResultTemplate, stripEmpty};
+export {getItems, upsertItem, deleteItem, getResultTemplate, stripEmpty};
