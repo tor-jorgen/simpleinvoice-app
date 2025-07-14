@@ -1,6 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
+import {getItems, getResultTemplate, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -73,98 +74,16 @@ const toJson = (invoice) => {
     });
 }
 
-const getResult = () => {
-    return {
-        ok: true,
-        status: 0,
-        statusText: '',
-        item: {},
-        errorText: '',
-    }
-};
-
 const getInvoices = async (activeOnly = false, openOnly = false, ids = []) => {
-    let queryParams = [];
-    if (activeOnly) {
-        queryParams.push('active_only=true')
-    } else if (openOnly) {
-        queryParams.push('open_only=true')
-    }
-    if (ids?.length > 0) {
-        queryParams.push(`ids=${ids.join(',')}`);
-    }
-    let url = `${API_BASE_URL}/invoices`
-    if (queryParams) {
-        url = `${url}?${queryParams.join('&')}`
-    }
-    const result = getResult();
-    try {
-        const response = await fetch(url);
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json && Array.isArray(json.invoices)) {
-                result.list = json.invoices.map(household => fromJson(household));
-            } else {
-                console.error('Failed to fetch invoices! Invalid format: ', json)
-                result.ok = false;
-                result.errorText = 'Invalid format';
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to fetch invoices!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to fetch invoices!: ', e)
-        result.ok = false;
-        result.errorText = 'Failed to fetch invoices';
-    }
-    return result;
+    return getItems('invoices', 'invoices', 'invoices', fromJson, activeOnly, ids);
 }
 
 const upsertInvoice = async (invoice, id) => {
-    const pathParam = id ? `/${invoice.id}` : '';
-    const result = getResult();
-    const method = id ? 'PUT' : 'POST';
-    try {
-        const response = await fetch(`${API_BASE_URL}/invoices${pathParam}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(invoice),
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json) {
-                result.item = fromJson(json);
-            } else {
-                console.error('Failed to ', method, ' invoice!: ', response)
-                result.ok = false;
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to ', method, ' invoice!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to ', method, ' invoice!: ', e)
-        result.ok = false;
-        result.errorText = `Failed to ${method} invoice`;
-    }
-    return result;
+    return upsertItem('invoices', 'invoices', invoice, toJson, fromJson, id)
 }
 
 const generateInvoices = async (invoice) => {
-    const result = getResult();
+    const result = getResultTemplate();
     try {
         const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
             method: 'POST',

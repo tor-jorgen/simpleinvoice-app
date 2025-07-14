@@ -247,6 +247,7 @@
   },
   "settings": {
     "title": "Settings",
+    "loading": "Loading...",
     "invoice_settings": "Invoice Settings",
     "default_due_days": "Default Due Days",
     "default_due_days_help": "Number of days until invoice is due",
@@ -255,7 +256,10 @@
     "default_currency": "Default Currency",
     "email_settings": "E-mail settings",
     "default_email_subject": "Default e-mail subject",
-    "default_email_text": "Default e-mail text"
+    "default_email_text": "Default e-mail text",
+    "error": {
+      "update": "Could not update settings!"
+    }
   },
   "maintenance": {
     "title": "Maintenance",
