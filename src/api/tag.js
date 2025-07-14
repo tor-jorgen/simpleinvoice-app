@@ -1,6 +1,6 @@
 import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
-import {getItems, getResultTemplate} from "./api";
+import {getItems, getResultTemplate, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -24,41 +24,7 @@ const getTags = async (activeOnly = false, ids = []) => {
 }
 
 const upsertTag = async (tag, id) => {
-    const pathParam = id ? `/${tag.id}` : '';
-    const result = getResultTemplate();
-    const method = id ? 'PUT' : 'POST';
-    try {
-        const response = await fetch(`${API_BASE_URL}/tags${pathParam}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(tag),
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json) {
-                result.item = fromJson(json);
-            } else {
-                console.error('Failed to ', method, ' tags!: ', response)
-                result.ok = false;
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to ', method, ' tags!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to ', method, ' tags!: ', e)
-        result.ok = false;
-        result.errorText = `Failed to ${method} tags`;
-    }
-    return result;
+    return upsertItems('tags', 'tags', tag, toJson, fromJson, id)
 }
 
 const deleteTag = async (id) => {

@@ -1,7 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {getItems} from "./api";
+import {getItems, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -89,41 +89,7 @@ const getInvoices = async (activeOnly = false, openOnly = false, ids = []) => {
 }
 
 const upsertInvoice = async (invoice, id) => {
-    const pathParam = id ? `/${invoice.id}` : '';
-    const result = getResult();
-    const method = id ? 'PUT' : 'POST';
-    try {
-        const response = await fetch(`${API_BASE_URL}/invoices${pathParam}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(invoice),
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json) {
-                result.item = fromJson(json);
-            } else {
-                console.error('Failed to ', method, ' invoice!: ', response)
-                result.ok = false;
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to ', method, ' invoice!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to ', method, ' invoice!: ', e)
-        result.ok = false;
-        result.errorText = `Failed to ${method} invoice`;
-    }
-    return result;
+    return upsertItems('invoices', 'invoices', invoice, toJson, fromJson, id)
 }
 
 const generateInvoices = async (invoice) => {

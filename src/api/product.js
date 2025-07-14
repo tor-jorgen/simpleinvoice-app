@@ -1,7 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {getItems, getResultTemplate} from "./api";
+import {getItems, getResultTemplate, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -41,41 +41,7 @@ const getProducts = async (activeOnly) => {
 }
 
 const upsertProducts = async (product, id) => {
-    const pathParam = id ? `/${product.id}` : '';
-    const result = getResultTemplate(product);
-    const method = id ? 'PUT' : 'POST';
-    try {
-        const response = await fetch(`${API_BASE_URL}/products${pathParam}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(product),
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json) {
-                result.item = fromJson(json);
-            } else {
-                console.error('Failed to ', method, ' products!: ', response)
-                result.ok = false;
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to ', method, ' products!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to ', method, ' products!: ', e)
-        result.ok = false;
-        result.errorText = `Failed to ${method} products`;
-    }
-    return result;
+    return upsertItems('products', 'products', product, toJson, fromJson, id)
 }
 
 const deleteProduct = async (id) => {

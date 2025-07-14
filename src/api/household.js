@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {API_BASE_URL} from "./const";
-import {getItems, getResultTemplate} from "./api";
+import {getItems, getResultTemplate, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -57,41 +57,7 @@ const getHouseholds = async (activeOnly = false, ids = []) => {
 }
 
 const upsertHousehold = async (household, id) => {
-    const pathParam = id ? `/${household.id}` : '';
-    const result = getResultTemplate();
-    const method = id ? 'PUT' : 'POST';
-    try {
-        const response = await fetch(`${API_BASE_URL}/households${pathParam}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-            body: toJson(household),
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (response.ok) {
-            const json = await response.json();
-            if (json) {
-                result.item = fromJson(json);
-            } else {
-                console.error('Failed to ', method, ' household!: ', response)
-                result.ok = false;
-            }
-        } else {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to ', method, ' household!: ', errorText)
-        }
-    } catch (e) {
-        console.error('Failed to ', method, ' household!: ', e)
-        result.ok = false;
-        result.errorText = `Failed to ${method} household`;
-    }
-    return result;
+    return upsertItems('households', 'households', household, toJson, fromJson, id);
 }
 
 const deleteHousehold = async (id) => {
