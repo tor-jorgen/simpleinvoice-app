@@ -1,6 +1,5 @@
-import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
-import {getItems, getResultTemplate, upsertItems} from "./api";
+import {deleteItem, getItems, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -28,30 +27,7 @@ const upsertTag = async (tag, id) => {
 }
 
 const deleteTag = async (id) => {
-    const result = getResultTemplate();
-    try {
-        const response = await fetch(`${API_BASE_URL}/tags/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'Content-Type': 'application/json',
-                'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            }
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (!response.ok) {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to delete tag!: ', errorText)
-        }
-    } catch (err) {
-        result.ok = false;
-        result.errorText = 'Failed to delete tag';
-        console.error('Failed to delete tag')
-    }
-    return result;
+    return deleteItem('tags', 'tags', id);
 };
 
 const useTags = (activeOnly) => {

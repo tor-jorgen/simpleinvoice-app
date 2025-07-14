@@ -1,7 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {getItems, getResultTemplate, upsertItems} from "./api";
+import {deleteItem, getItems, getResultTemplate, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -45,28 +45,7 @@ const upsertProducts = async (product, id) => {
 }
 
 const deleteProduct = async (id) => {
-    const result = getResultTemplate();
-    try {
-        const response = await fetch(`${API_BASE_URL}/products/${id}`, {
-            method: 'DELETE',
-            headers: {
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
-            },
-        });
-        result.status = response.status;
-        result.statusText = response.statusText;
-        if (!response.ok) {
-            const errorText = await response.text();
-            result.ok = false;
-            result.errorText = errorText;
-            console.error('Failed to delete product!: ', errorText)
-        }
-    } catch (e) {
-        result.ok = false;
-        result.errorText = 'Failed to delete product';
-        console.error('Failed to fetch product!: ', e)
-    }
-    return result;
+    return deleteItem('products', 'products', id);
 }
 
 const useProducts = (activeOnly) => {

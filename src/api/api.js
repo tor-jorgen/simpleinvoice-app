@@ -99,5 +99,31 @@ const upsertItems = async (apiName, urlPath, item, toJson, fromJson, id) => {
     return result;
 }
 
+const deleteItem = async (apiName, urlPath, id) => {
+    const result = getResultTemplate();
+    try {
+        const response = await fetch(`${API_BASE_URL}/${urlPath}/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'Origin': window.location.origin,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            }
+        });
+        result.status = response.status;
+        result.statusText = response.statusText;
+        if (!response.ok) {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to delete', id, 'from', apiName, '!: ', errorText)
+        }
+    } catch (err) {
+        result.ok = false;
+        result.errorText = `Failed to delete ${id} from ${apiName}!`;
+        console.error('Failed to delete', id, 'from', apiName, '!: ', err)
+    }
+    return result;
+};
 
-export {getItems, upsertItems, getResultTemplate}
+export {getItems, upsertItems, deleteItem, getResultTemplate}
