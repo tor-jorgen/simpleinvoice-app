@@ -1,4 +1,4 @@
-import {API_BASE_URL} from "../components/Const";
+import {API_BASE_URL} from "./const";
 import {parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
 

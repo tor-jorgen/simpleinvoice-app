@@ -1,7 +1,7 @@
 import {Box, Chip, FormControl, InputLabel, MenuItem, OutlinedInput, Select} from "@mui/material";
 import React, {useEffect, useState} from "react";
-import {API_BASE_URL} from "./Const";
 import PropTypes from "prop-types";
+import {API_BASE_URL} from "../api/const";
 
 function TagControl({sx, disabled, label, onChange, selectedTags}) {
     const [tags, setTags] = useState([]);

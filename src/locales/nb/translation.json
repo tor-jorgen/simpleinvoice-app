@@ -62,7 +62,7 @@
       "products": "Produkter",
       "total_price": "Sum",
       "tags": "Merkelapper",
-      "actions":"Handlinger",
+      "actions": "Handlinger",
       "edit_tooltip": "Åpne i Registrer fakturaer"
     },
     "no_results": "Ingen åpne fakturaer funnet."
@@ -261,14 +261,18 @@
     "title": "Vedlikehold",
     "import_households": "Importer husholdninger",
     "import_households_help": "Last opp en CSV fil for å importere husholdninger. The file should contain the following columns (columns with a * are mandatory, others can ble left empty):\n- Navn på husholdning (vil settes til etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer",
+    "tags": "Merkelapper",
+    "tags_help": "Merkelapp(er) som skal legges til på de importerte husholdningene",
     "lines_to_skip": "Linjer å hoppe over",
     "lines_to_skip_help": "Antall linjer å hoppe over på toppen av filen. Dette kan være nyttig hvis filen inneholder overskrifter eller annen informasjon som ikke er relevant for importen.",
     "select_household_button": "Velg fil",
-    "no_file_selected": "Ingen fil er valgt",
     "file_to_import": "Fil å importere",
     "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater hvis husstanden allerede eksisterer.",
     "import_households_button": "Importer",
-    "import_error": "Import av brukere feilet!"
+    "error": {
+      "no_file_selected": "Ingen fil er valgt",
+      "import_error": "Import av brukere feilet!"
+    }
   },
   "generate_invoices": {
     "title": "Generer fakturaer",
@@ -384,11 +388,9 @@
     "status": {
       "CREATED": "Opprettet",
       "DELIVERED": "Levert",
-      "unpaid": "Opprettet",
-      "delivered": "Levert",
-      "paid": "Betalt",
-      "replaced": "Erstattet",
-      "cancelled": "Kansellert"
+      "PAID": "Betalt",
+      "REPLACED": "Erstattet",
+      "CANCELLED": "Kansellert"
     }
   },
   "buttons": {

@@ -3,9 +3,9 @@ import {Box, Button, CircularProgress, Container, Grid, IconButton, Paper, TextF
 import {Add as AddIcon, Delete as DeleteIcon} from '@mui/icons-material';
 import {useNavigate} from 'react-router-dom';
 import {useTranslation} from 'react-i18next';
-import SearchableSelect from './SearchableSelect';
-import TagControl from './TagControl';
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
+import SearchableSelect from '../components/SearchableSelect';
+import TagControl from '../components/TagControl';
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import {SettingsContext} from '../settings/SettingsContext';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
@@ -18,9 +18,9 @@ import {focusItem} from "../utils/domUtil";
 import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
 import Checkbox from '@mui/material/Checkbox';
 import {generateInvoices} from "../api/invoice";
-import SpinnerButton from "./SpinnerButton";
-import ErrorDialog from "./ErrorDialog";
-import RequiredLabel from "./RequiredLabel";
+import SpinnerButton from "../components/SpinnerButton";
+import ErrorDialog from "../components/ErrorDialog";
+import RequiredLabel from "../components/RequiredLabel";
 
 const columns = [
     {

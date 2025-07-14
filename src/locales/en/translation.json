@@ -261,14 +261,18 @@
     "title": "Maintenance",
     "import_households": "Import Households",
     "import_households_help": "Upload a CSV file to import households. The file should contain the following columns (columns with a * are mandatory, others can ble left empty):\n- Household name (will be set to lastname(s) if not specified)\n- Address 1 (*)\n- Address 2\n- Zip Code (*)\n- City (*)\n- Country\n- First Name (*)\n- Last Name (*)\n- Email\n- Phone",
+    "tags": "Tags",
+    "tags_help": "Tag(s) to add to the imported households",
     "lines_to_skip": "Lines to skip",
     "lines_to_skip_help": "Number of lines to skip at the top of the CSV file. This is useful if the first lines contain headers or other irrelevant information.",
     "select_household_button": "Select File",
-    "no_file_selected": "No file selected",
     "file_to_import": "File to Import",
     "file_to_import_help": "Note that this will create duplicates if the household already exists.",
     "import_households_button": "Import",
-    "import_error": "Failed to import users!"
+    "error": {
+      "no_file_selected": "No file selected",
+      "import_error": "Failed to import users!"
+    }
   },
   "generate_invoices": {
     "title": "Generate Invoices",
@@ -384,11 +388,9 @@
     "status": {
       "CREATED": "Created",
       "DELIVERED": "Delivered",
-      "unpaid": "Created",
-      "delivered": "Delivered",
-      "paid": "Paid",
-      "replaced": "Replaced",
-      "cancelled": "Cancelled"
+      "PAID": "Paid",
+      "REPLACED": "Replaced",
+      "CANCELLED": "Cancelled"
     }
   },
   "buttons": {

@@ -26,8 +26,8 @@ import {
 } from '@mui/material';
 import {Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
 import {useTranslation} from 'react-i18next';
-import {API_BASE_URL} from "./Const";
-import RequiredLabel from "./RequiredLabel";
+import RequiredLabel from "../components/RequiredLabel";
+import {API_BASE_URL} from "../api/const";
 
 const initialFormState = {
     principal_id: '',

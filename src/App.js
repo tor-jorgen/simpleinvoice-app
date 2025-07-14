@@ -1,22 +1,22 @@
 import React, {useEffect, useState} from 'react';
 import {BrowserRouter as Router, Route, Routes, useNavigate} from 'react-router-dom';
 import {Box, Button, Container, CssBaseline, Typography, useTheme,} from '@mui/material';
-import Households from './components/Households';
-import Products from './components/Products';
-import Invoices from './components/Invoices';
-import Settings from './components/Settings';
-import GenerateInvoice from './components/GenerateInvoice';
-import UserSettings from './components/UserSettings';
+import Households from './pages/Households';
+import Products from './pages/Products';
+import Invoices from './pages/Invoices';
+import Settings from './pages/Settings';
+import GenerateInvoice from './pages/GenerateInvoice';
+import UserSettings from './pages/UserSettings';
 import Login from './components/Login';
 import SidebarMenu from './components/SidebarMenu';
-import Users from './components/Users';
-import OpenInvoices from './components/OpenInvoices';
+import Users from './pages/Users';
+import OpenInvoices from './pages/OpenInvoices';
 import {ThemeContextProvider} from './theme/ThemeContext';
 import {useTranslation} from 'react-i18next';
 import './App.css';
 import {hasSessionCookie} from './utils/session';
-import Maintenance from "./components/Maintenance";
-import Tags from "./components/Tags";
+import Maintenance from "./pages/Maintenance";
+import Tags from "./pages/Tags";
 import {SettingsProvider} from "./settings/SettingsContext";
 
 function HomePage() {

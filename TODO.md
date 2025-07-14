@@ -32,3 +32,5 @@
 29. ~~Update OpenInvoices.jsx~~
 30. Fix date formats. It is OK in GenerateInvoice.jsx
 31. Fix decimal formats (should use , in Norway)
+32. Show spinner when importing households
+33. Move from Maintenance.jsx to api

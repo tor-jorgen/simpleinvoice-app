@@ -1,7 +1,7 @@
 import React from "react";
 import {Button, Dialog, DialogActions, DialogContent, DialogTitle} from "@mui/material";
 import {useTranslation} from "react-i18next";
-import {API_BASE_URL} from "./Const";
+import {API_BASE_URL} from "../api/const";
 
 const fetchPdfDocument = async (id, onError) => {
     if (!id) {

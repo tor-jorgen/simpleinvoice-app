@@ -1,13 +1,13 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {Box, Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
-import EnhancedTable, {Align, CellType, Order} from "./EnhancedTable";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import {handleUpdate, upsertArray} from "../utils/stateUtils";
 import {deleteTag, getTags, upsertTag} from "../api/tag";
 import {focusItem} from "../utils/domUtil";
-import RequiredLabel from "./RequiredLabel";
-import ErrorDialog from "./ErrorDialog";
-import DeleteDialog from "./DeleteDialog";
+import RequiredLabel from "../components/RequiredLabel";
+import ErrorDialog from "../components/ErrorDialog";
+import DeleteDialog from "../components/DeleteDialog";
 
 const columns = [
     // {
