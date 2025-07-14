@@ -1,7 +1,6 @@
-import {API_BASE_URL} from "./const";
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {deleteItem, getItems, getResultTemplate, upsertItems} from "./api";
+import {deleteItem, getItems, stripEmpty, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -33,8 +32,6 @@ const toJson = (product) => {
         })),
     });
 }
-
-const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
 const getProducts = async (activeOnly) => {
     return getItems('products', 'products', 'products', fromJson, activeOnly);

@@ -1,7 +1,7 @@
 import {API_BASE_URL} from "./const";
 import {parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {getItems, upsertItems} from "./api";
+import {getItems, getResultTemplate, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -74,16 +74,6 @@ const toJson = (invoice) => {
     });
 }
 
-const getResult = () => {
-    return {
-        ok: true,
-        status: 0,
-        statusText: '',
-        item: {},
-        errorText: '',
-    }
-};
-
 const getInvoices = async (activeOnly = false, openOnly = false, ids = []) => {
     return getItems('invoices', 'invoices', 'invoices', fromJson, activeOnly, ids);
 }
@@ -93,7 +83,7 @@ const upsertInvoice = async (invoice, id) => {
 }
 
 const generateInvoices = async (invoice) => {
-    const result = getResult();
+    const result = getResultTemplate();
     try {
         const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
             method: 'POST',

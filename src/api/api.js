@@ -126,4 +126,6 @@ const deleteItem = async (apiName, urlPath, id) => {
     return result;
 };
 
-export {getItems, upsertItems, deleteItem, getResultTemplate}
+const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
+
+export {getItems, upsertItems, deleteItem, getResultTemplate, stripEmpty}

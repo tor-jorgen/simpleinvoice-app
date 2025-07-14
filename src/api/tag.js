@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import {deleteItem, getItems, upsertItems} from "./api";
+import {deleteItem, getItems, stripEmpty, upsertItems} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -15,8 +15,6 @@ const toJson = (tag) => {
         inactive: tag.inactive,
     });
 }
-
-const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
 const getTags = async (activeOnly = false, ids = []) => {
     return getItems('tags', 'tags', 'tags', fromJson, activeOnly, ids);
