@@ -6,6 +6,7 @@ const getResultTemplate = () => {
         status: 0,
         statusText: '',
         item: {},
+        list: [],
         errorText: '',
     }
 };
@@ -19,19 +20,20 @@ const getResultTemplate = () => {
  * @param fromJson function to convert from JSON to format used by recipient
  * @param activeOnly `true` if only active items shouldbe fetched. Default `false` fetches all
  * @param ids if given, only these IDs will be fetched
+ * @param isArray set to `true` if an array is expected, else set to `false`
  * @returns {Promise<{ok: boolean, status: number, statusText: string, item: {}, errorText: string}>}
  */
-const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly = false, ids = []) => {
+const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly = false, ids = [], isArray = true) => {
     let queryParams = [];
     if (activeOnly) {
-        queryParams.push('active_only=true')
+        queryParams.push('active_only=true');
     }
     if (ids?.length > 0) {
         queryParams.push(`ids=${ids.join(',')}`);
     }
-    let url = `${API_BASE_URL}/${urlPath}`
-    if (queryParams) {
-        url = `${url}?${queryParams.join('&')}`
+    let url = `${API_BASE_URL}/${urlPath}`;
+    if (queryParams.length > 0) {
+        url = `${url}?${queryParams.join('&')}`;
     }
     const result = getResultTemplate();
     try {
@@ -40,10 +42,12 @@ const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly
         result.statusText = response.statusText;
         if (response.ok) {
             const json = await response.json();
-            if (json && Array.isArray(json[listPropertyName])) {
+            if (isArray && json && Array.isArray(json[listPropertyName])) {
                 result.list = json[listPropertyName].map(item => fromJson(item));
+            } else if (!isArray) {
+                result.item = fromJson(json);
             } else {
-                console.error(`Failed to fetch ${apiName}! Invalid format: `, json)
+                console.error('Failed to fetch', apiName, '! Invalid format:', json);
                 result.ok = false;
                 result.errorText = 'Invalid format';
             }
@@ -51,10 +55,10 @@ const getItems = async (apiName, urlPath, listPropertyName, fromJson, activeOnly
             const errorText = await response.text();
             result.ok = false;
             result.errorText = errorText;
-            console.error(`Failed to fetch ${apiName}!: `, errorText)
+            console.error('Failed to fetch', apiName, '!: ', errorText);
         }
     } catch (e) {
-        console.error(`Failed to fetch ${apiName}!: `, e)
+        console.error('Failed to fetch', apiName, '!:', e);
         result.ok = false;
         result.errorText = `Failed to fetch ${apiName}`;
     }
@@ -82,17 +86,17 @@ const upsertItems = async (apiName, urlPath, item, toJson, fromJson, id) => {
             if (json) {
                 result.item = fromJson(json);
             } else {
-                console.error('Failed to ', method, ' into ', apiName, '!: ', response)
+                console.error('Failed to ', method, ' into ', apiName, '!: ', response);
                 result.ok = false;
             }
         } else {
             const errorText = await response.text();
             result.ok = false;
             result.errorText = errorText;
-            console.error('Failed to ', method, ' into ', apiName, '!: ', errorText)
+            console.error('Failed to ', method, ' into ', apiName, '!: ', errorText);
         }
     } catch (e) {
-        console.error('Failed to ', method, ' into ', apiName, '!: ', e)
+        console.error('Failed to ', method, ' into ', apiName, '!: ', e);
         result.ok = false;
         result.errorText = `Failed to ${method} into ${apiName}!`;
     }
@@ -116,16 +120,16 @@ const deleteItem = async (apiName, urlPath, id) => {
             const errorText = await response.text();
             result.ok = false;
             result.errorText = errorText;
-            console.error('Failed to delete', id, 'from', apiName, '!: ', errorText)
+            console.error('Failed to delete', id, 'from', apiName, '!: ', errorText);
         }
     } catch (err) {
         result.ok = false;
         result.errorText = `Failed to delete ${id} from ${apiName}!`;
-        console.error('Failed to delete', id, 'from', apiName, '!: ', err)
+        console.error('Failed to delete', id, 'from', apiName, '!: ', err);
     }
     return result;
 };
 
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
-export {getItems, upsertItems, deleteItem, getResultTemplate, stripEmpty}
+export {getItems, upsertItems, deleteItem, getResultTemplate, stripEmpty};

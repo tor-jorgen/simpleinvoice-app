@@ -24,7 +24,7 @@ function SettingsProvider({children}) {
         getSettings().then(result => {
             setLoading(false);
             if (result.ok) {
-                setSettings(result.settings)
+                setSettings(result.item)
             } else {
                 // TODO: What to do?
             }
