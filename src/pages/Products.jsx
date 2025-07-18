@@ -14,6 +14,7 @@ import {SettingsContext} from "../settings/SettingsContext";
 import ErrorDialog from "../components/ErrorDialog";
 import DeleteDialog from "../components/DeleteDialog";
 import RequiredLabel from "../components/RequiredLabel";
+import ErrorCode from "../model/ErrorCodes";
 
 const columns = [
     // {
@@ -237,7 +238,11 @@ function Products() {
             setEditingId(null);
             setShouldFocusCode(true);
         } else {
-            setErrorDialog({open: true, messageKey: 'products.delete.failed'});
+            if (response.errorCodes?.includes(ErrorCode.FOREIGN_KEY_VIOLATION)) {
+                setErrorDialog({open: true, messageKey: 'products.delete.failed_foreign_key'});
+            } else {
+                setErrorDialog({open: true, messageKey: 'products.delete.failed'});
+            }
         }
         setDeleteDialog(initialDeleteDialog);
     };

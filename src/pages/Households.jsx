@@ -32,6 +32,7 @@ import {focusItem} from "../utils/domUtil";
 import RequiredLabel from "../components/RequiredLabel";
 import DeleteDialog from "../components/DeleteDialog";
 import ErrorDialog from "../components/ErrorDialog";
+import ErrorCode from "../model/ErrorCodes";
 
 const columns = [
     // {
@@ -319,7 +320,11 @@ function Households() {
             setEditingId(null);
             setShouldFocusName(true);
         } else {
-            setErrorDialog({open: true, messageKey: 'households.delete.failed'});
+            if (response.errorCodes?.includes(ErrorCode.FOREIGN_KEY_VIOLATION)) {
+                setErrorDialog({open: true, messageKey: 'households.delete.failed_foreign_key'});
+            } else {
+                setErrorDialog({open: true, messageKey: 'households.delete.failed'});
+            }
         }
         closeDeleteDialog();
     };

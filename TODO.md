@@ -34,3 +34,4 @@
 31. Fix decimal formats (should use , in Norway)
 32. Show spinner when importing households
 33. Move from Maintenance.jsx to api
+34. ~~Show more precise error message when deletion fails because of foreign key constraint~~
