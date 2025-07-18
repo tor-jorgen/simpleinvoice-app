@@ -7,6 +7,7 @@ const getResultTemplate = () => {
         statusText: '',
         item: {},
         list: [],
+        errorCodes: [],
         errorText: '',
     }
 };
@@ -138,6 +139,7 @@ const deleteItem = async (apiName, urlPath, id) => {
         if (!response.ok) {
             const errorText = await response.text();
             result.ok = false;
+            result.errorCodes = JSON.parse(errorText)?.errors?.map(error => error.code);
             result.errorText = errorText;
             console.error('Failed to delete', id, 'from', apiName, '!: ', errorText);
         }

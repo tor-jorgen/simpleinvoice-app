@@ -8,6 +8,7 @@ import {focusItem} from "../utils/domUtil";
 import RequiredLabel from "../components/RequiredLabel";
 import ErrorDialog from "../components/ErrorDialog";
 import DeleteDialog from "../components/DeleteDialog";
+import ErrorCode from "../model/ErrorCodes";
 
 const columns = [
     // {
@@ -175,7 +176,11 @@ function Tags() {
             setEditingId(null);
             setShouldFocusName(true);
         } else {
-            setErrorDialog({open: true, messageKey: 'tags.delete.failed'});
+            if (response.errorCodes?.includes(ErrorCode.FOREIGN_KEY_VIOLATION)) {
+                setErrorDialog({open: true, messageKey: 'tags.delete.failed_foreign_key'});
+            } else {
+                setErrorDialog({open: true, messageKey: 'tags.delete.failed'});
+            }
         }
         closeDeleteDialog();
     };

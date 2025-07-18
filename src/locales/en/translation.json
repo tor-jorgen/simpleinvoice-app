@@ -128,7 +128,8 @@
     },
     "delete": {
       "title": "Delete Household",
-      "failed": "Failed to delete household. This is most probably because the household is in use."
+      "failed": "Failed to delete household for unknown reason.",
+      "failed_foreign_key": "Failed to delete household because the household is in use."
     }
   },
   "products": {
@@ -166,7 +167,8 @@
       "actions": "Actions"
     },
     "delete": {
-      "failed": "Failed to delete product. This is most probably because the product is in use."
+      "failed": "Failed to delete product of unknow reason.",
+      "failed_foreign_key": "Failed to delete product because the product is in use."
     },
     "filter": {
       "search": "Filter by any text field",
@@ -346,7 +348,8 @@
       "search": "Search by name"
     },
     "delete": {
-      "failed": "Failed to delete tag. This is most probably because the tag is in use."
+      "failed": "Failed to delete tag of unknown reason.",
+      "failed_foreign_key": "Failed to delete tag because the tag is in use."
     },
     "error": {
       "update": "Failed to update tags!",
