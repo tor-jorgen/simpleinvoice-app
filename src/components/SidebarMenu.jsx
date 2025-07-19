@@ -60,9 +60,19 @@ function SidebarMenu({ onToggleCollapse }) {
                     minWidth: 0,
                     mr: collapsed ? 0 : 2,
                     justifyContent: 'center',
-                    width: '24px',
+                    width: collapsed ? '100%' : '24px',
                     '& .material-symbols-outlined': {
-                        fontSize: '1.5rem'
+                        fontSize: '1.5rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '100%',
+                        height: '100%'
+                    },
+                    '& svg': {
+                        fontSize: '1.5rem',
+                        width: '1.5rem',
+                        height: '1.5rem'
                     }
                 }}
             >
@@ -84,7 +94,12 @@ function SidebarMenu({ onToggleCollapse }) {
                     px: collapsed ? 0 : 3,
                     mx: collapsed ? 0 : 1,
                     my: 0.5,
+                    minHeight: '48px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: collapsed ? 'center' : 'flex-start',
                     borderRadius: 1,
+                    width: collapsed ? '200%' : 'auto',
                     ...(isSelected && {
                         backgroundColor: 'primary.main',
                         color: 'white',
