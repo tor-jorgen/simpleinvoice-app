@@ -123,13 +123,20 @@ function AppContent() {
             <Box sx={{ display: 'flex' }}>
                 <SidebarMenu onToggleCollapse={setSidebarCollapsed} />
                 <Box sx={{
-                    flexGrow: 1,
-                    mt: 8, // Add margin to account for fixed header
-                    ml: { xs: 0, sm: sidebarCollapsed ? '64px' : '220px' },
-                    minHeight: 'calc(100vh - 64px)',
+                    position: 'absolute',
+                    top: '64px',
+                    left: { xs: 0, sm: sidebarCollapsed ? '64px' : '220px' },
+                    right: 0,
+                    bottom: 0,
                     bgcolor: 'background.default',
-                    transition: 'margin-left 0.2s ease-in-out',
-                    padding: 2
+                    transition: 'left 0.2s ease-in-out',
+                    overflowY: 'auto',
+                    '& > *': {
+                        maxWidth: '100%',
+                        width: '100%',
+                        px: { xs: 2, sm: 3 },
+                        boxSizing: 'border-box'
+                    }
                 }}>
                     {/*<Box sx={{flex: 1, minHeight: '100vh', bgcolor: 'background.default'}}>*/}
                     <Routes>
