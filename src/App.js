@@ -52,7 +52,7 @@ function useLoginStatus() {
     return [isLoggedIn, setIsLoggedIn];
 }
 
-function Header({isLoggedIn, onLogout}) {
+function Header({isLoggedIn, onLogout, collapsed = false}) {
     const navigate = useNavigate();
     const handleLogout = (e) => {
         e.preventDefault();
@@ -105,14 +105,22 @@ function Header({isLoggedIn, onLogout}) {
 function AppContent() {
     // const [isLoggedIn, setIsLoggedIn] = useLoginStatus(); // TODO: Fix login
     const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
     return (
         <Router>
             <CssBaseline/>
-            <Header isLoggedIn={isLoggedIn} onLogout={() => setIsLoggedIn(false)}/>
-            <Box sx={{display: 'flex'}}>
-                <SidebarMenu/>
-                <Box sx={{flex: 1, ml: '220px', minHeight: '100vh', bgcolor: 'background.default'}}>
+            <Header isLoggedIn={isLoggedIn} onLogout={() => setIsLoggedIn(false)} collapsed={sidebarCollapsed} />
+            <Box sx={{ display: 'flex' }}>
+                <SidebarMenu onToggleCollapse={setSidebarCollapsed} />
+                <Box sx={{
+                    flexGrow: 1,
+                    ml: { xs: sidebarCollapsed ? '64px' : '220px', sm: sidebarCollapsed ? '64px' : '220px', md: sidebarCollapsed ? '64px' : '220px' },
+                    minHeight: '100vh',
+                    bgcolor: 'background.default',
+                    transition: 'margin-left 0.2s',
+                    marginLeft: { xs: 0, sm: sidebarCollapsed ? '64px' : '220px' }
+                }}>
                     {/*<Box sx={{flex: 1, minHeight: '100vh', bgcolor: 'background.default'}}>*/}
                     <Routes>
                         <Route path="/" element={<OpenInvoices/>}/>

@@ -26,11 +26,19 @@ import SidebarLogo from './SidebarLogo';
 const drawerWidth = 220;
 const collapsedWidth = 64;
 
-function SidebarMenu() {
+function SidebarMenu({ onToggleCollapse }) {
     const navigate = useNavigate();
     const location = useLocation();
     const [collapsed, setCollapsed] = useState(false);
     const {t} = useTranslation();
+
+    const handleToggleCollapse = () => {
+        const newCollapsed = !collapsed;
+        setCollapsed(newCollapsed);
+        if (onToggleCollapse) {
+            onToggleCollapse(newCollapsed);
+        }
+    };
 
     const menuItems = [
         {text: t('sidebar.open_invoices', 'Open Invoices'), icon: <MarkEmailUnreadIcon/>, path: '/open-invoices'},
@@ -46,9 +54,21 @@ function SidebarMenu() {
     ];
 
     function getListItemIcon(item) {
-        return <ListItemIcon sx={{minWidth: collapsed ? 100 : 40, justifyContent: 'left'}}>
-            {item.icon ? item.icon : <span className="material-symbols-outlined">{item.iconName}</span>}
-        </ListItemIcon>
+        return (
+            <ListItemIcon 
+                sx={{
+                    minWidth: 0,
+                    mr: collapsed ? 0 : 2,
+                    justifyContent: 'center',
+                    width: '24px',
+                    '& .material-symbols-outlined': {
+                        fontSize: '1.5rem'
+                    }
+                }}
+            >
+                {item.icon ? item.icon : <span className="material-symbols-outlined">{item.iconName}</span>}
+            </ListItemIcon>
+        );
     }
 
     function getListItem(item) {
@@ -107,7 +127,7 @@ function SidebarMenu() {
                 <Tooltip
                     title={collapsed ? t('sidebar.expand_menu', 'Expand menu') : t('sidebar.collapse_menu', 'Collapse menu')}>
                     <IconButton
-                        onClick={() => setCollapsed(c => !c)}
+                        onClick={handleToggleCollapse}
                         size="medium"
                         edge="start"
                         sx={{
@@ -117,7 +137,10 @@ function SidebarMenu() {
                             borderColor: 'divider',
                             zIndex: 2,
                             boxShadow: 1,
-                            transition: 'left 0.2s',
+                            transition: 'all 0.2s',
+                            '&:hover': {
+                                transform: 'scale(1.1)'
+                            }
                         }}
                     >
                         {collapsed ? <MenuIcon/> : <MenuOpenIcon/>}
