@@ -53,7 +53,8 @@ function SidebarMenu() {
     }
 
     function getListItem(item) {
-        const isSelected = location.pathname === item.path;
+        const isSelected = location.pathname === item.path || 
+                         (location.pathname === '/' && item.path === '/open-invoices');
         return (
             <ListItem 
                 key={item.text}
