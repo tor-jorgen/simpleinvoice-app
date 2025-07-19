@@ -21,7 +21,6 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SidebarLogo from './SidebarLogo';
 
 const drawerWidth = 220;
@@ -47,23 +46,23 @@ function SidebarMenu() {
     ];
 
     function getListItemIcon(item) {
-        return <ListItemIcon sx={{minWidth: collapsed ? 0 : 40, justifyContent: 'center'}}>
+        return <ListItemIcon sx={{minWidth: collapsed ? 100 : 40, justifyContent: 'left'}}>
             {item.icon ? item.icon : <span className="material-symbols-outlined">{item.iconName}</span>}
         </ListItemIcon>
     }
 
     function getListItem(item) {
-        const isSelected = location.pathname === item.path || 
-                         (location.pathname === '/' && item.path === '/open-invoices');
+        const isSelected = location.pathname === item.path ||
+            (location.pathname === '/' && item.path === '/open-invoices');
         return (
-            <ListItem 
+            <ListItem
                 key={item.text}
                 button
                 selected={isSelected}
                 onClick={() => navigate(item.path)}
                 sx={{
-                    px: collapsed ? 2 : 3,
-                    mx: 1,
+                    px: collapsed ? 0 : 3,
+                    mx: collapsed ? 0 : 1,
                     my: 0.5,
                     borderRadius: 1,
                     ...(isSelected && {
@@ -82,7 +81,7 @@ function SidebarMenu() {
                 }}
             >
                 {getListItemIcon(item)}
-                {!collapsed && <ListItemText primary={item.text} />}
+                {!collapsed && <ListItemText primary={item.text}/>}
             </ListItem>
         );
     }
