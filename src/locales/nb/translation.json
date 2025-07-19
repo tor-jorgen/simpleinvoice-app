@@ -265,14 +265,14 @@
   "maintenance": {
     "title": "Vedlikehold",
     "import_households": "Importer husholdninger",
-    "import_households_help": "Last opp en CSV fil for å importere husholdninger. The file should contain the following columns (columns with a * are mandatory, others can ble left empty):\n- Navn på husholdning (vil settes til etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer",
+    "import_households_help": "Last opp en CSV fil for å importere husholdninger. Filen må inneholde følgende kolonner:\n- Navn på husholdning (vil settes til alle unike etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer\n\nKolonner med en (*) er obligatoriske og må ha data, mens andre kan være tomme",
     "tags": "Merkelapper",
     "tags_help": "Merkelapp(er) som skal legges til på de importerte husholdningene",
     "lines_to_skip": "Linjer å hoppe over",
     "lines_to_skip_help": "Antall linjer å hoppe over på toppen av filen. Dette kan være nyttig hvis filen inneholder overskrifter eller annen informasjon som ikke er relevant for importen.",
     "select_household_button": "Velg fil",
     "file_to_import": "Fil å importere",
-    "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater hvis husstanden allerede eksisterer.",
+    "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater for de husstandene som allerede eksisterer.",
     "import_households_button": "Importer",
     "error": {
       "no_file_selected": "Ingen fil er valgt",

@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
-import {deleteItem, getItems, stripEmpty, upsertItem} from "./api";
+import {deleteItem, getItems, getResultTemplate, stripEmpty, upsertItem} from "./api";
+import {API_BASE_URL} from "./const";
 
 const fromJson = (json) => {
     return {
@@ -61,6 +62,35 @@ const deleteHousehold = async (id) => {
     return deleteItem('households', 'households', id);
 };
 
+const importHouseholds = async (households, linesToSkip, selectedTags) => {
+    const result = getResultTemplate();
+    try {
+        const response = await fetch(`${API_BASE_URL}/households/import`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+            },
+            body: JSON.stringify({lines_to_skip: linesToSkip, tags: selectedTags, households: households}),
+        });
+        if (!response.ok) {
+            const errorText = await response.text();
+            result.ok = false;
+            result.errorText = errorText;
+            console.error('Failed to import users:', errorText);
+        } else {
+            const households = await response.json();
+            result.list = households.household_ids
+        }
+    } catch (e) {
+        console.error('Failed to import users:', e);
+        result.ok = false;
+        result.errorText = 'Failed to import users';
+    }
+    return result;
+};
+
+
 const useHouseholds = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
@@ -72,4 +102,4 @@ const useHouseholds = (activeOnly) => {
 }
 
 export default useHouseholds;
-export {getHouseholds, upsertHousehold, deleteHousehold};
+export {getHouseholds, upsertHousehold, deleteHousehold, importHouseholds};
