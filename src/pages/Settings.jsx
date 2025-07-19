@@ -57,7 +57,7 @@ const Settings = () => {
 
     return (
         <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
-            <Box sx={{maxWidth: 800, mx: 'auto', mt: 4, mb: 2}}>
+            <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('settings.title')}</Typography>
                     {!isServerSettings && (
@@ -71,7 +71,7 @@ const Settings = () => {
             <Box>
                 <form onSubmit={handleSubmit}>
                     <Grid sx={{mx: 'auto'}}>
-                        <Paper sx={{p: 4, maxWidth: 800, mx: 'auto', mt: 2}}>
+                        <Paper sx={{p: 4, mx: 'auto', mt: 2}}>
                             <input type="hidden" value={settings.id}/>
                             <Typography variant="h5" gutterBottom sx={{mb: 4}}>
                                 {t('settings.invoice_settings')}
