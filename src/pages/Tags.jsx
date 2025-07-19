@@ -202,7 +202,7 @@ function Tags() {
     }
 
     return (
-        <Container maxWidth="lg">
+        <Container maxWidth="md">
             <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('tags.title')}</Typography>

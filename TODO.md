@@ -19,9 +19,9 @@
 17. ~~Create custom hooks for each api (GET only)?~~
 18. ~~How to reload changed settings into settings provider~~
 19. ~~Use settings provider in Settings?~~
-20. Highlight the chosen menu item in the sidebar
-21. Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)
-22. Fix collapsing of sidebar (maybe the logo is too big?)
+20. ~~Highlight the chosen menu item in the sidebar~~
+21. ~~Center the pages (this has something to do with the sidebar taking up place to the right of the sidebar)~~
+22. ~~Fix collapsing of sidebar (maybe the logo is too big?)~~
 23. ~~The total always shows 0 on the Register Invoice page~~
 24. ~~Show the invoice total in the Generate Invoices page~~
 25. ~~Add enabled/disabled toggle to filter~~
@@ -32,6 +32,6 @@
 29. ~~Update OpenInvoices.jsx~~
 30. ~~Fix date formats. It is OK in GenerateInvoice.jsx~~
 31. ~~Fix decimal formats (should use , in Norway)~~
-32. Show spinner when importing households
+32. ~~Show spinner when importing households~~
 33. ~~Move from Maintenance.jsx to api~~
 34. ~~Show more precise error message when deletion fails because of foreign key constraint~~
