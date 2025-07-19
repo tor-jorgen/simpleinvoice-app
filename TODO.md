@@ -14,8 +14,8 @@
 12. ~~Possible to create groups of households~~
 13. ~~Possible to filter on households (including one or more groups) when generating invoices~~
 14. ~~Possible to select and filter on tags when registering an invoice~~
-15. Possible to filter on tags when looking at open invoices
-16. Fix internationalization in all pages
+15. ~~Possible to filter on tags when looking at open invoices~~
+16. ~~Fix internationalization in all pages~~
 17. ~~Create custom hooks for each api (GET only)?~~
 18. ~~How to reload changed settings into settings provider~~
 19. ~~Use settings provider in Settings?~~
@@ -30,8 +30,8 @@
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
 28. Possible to show all items when initially loaded with a limited set of items
 29. ~~Update OpenInvoices.jsx~~
-30. Fix date formats. It is OK in GenerateInvoice.jsx
-31. Fix decimal formats (should use , in Norway)
+30. ~~Fix date formats. It is OK in GenerateInvoice.jsx~~
+31. ~~Fix decimal formats (should use , in Norway)~~
 32. Show spinner when importing households
-33. Move from Maintenance.jsx to api
+33. ~~Move from Maintenance.jsx to api~~
 34. ~~Show more precise error message when deletion fails because of foreign key constraint~~
