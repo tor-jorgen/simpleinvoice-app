@@ -60,21 +60,30 @@ function Header({isLoggedIn, onLogout, collapsed = false}) {
         if (onLogout) onLogout();
         window.location.href = 'http://localhost:8080/logout';
     };
+    
+    const headerSx = {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        px: 2,
+        py: 1,
+        bgcolor: 'background.paper',
+        borderBottom: 1,
+        borderColor: 'divider',
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        left: { xs: 0, sm: collapsed ? '64px' : '220px' },
+        zIndex: 1100,
+        transition: 'left 0.2s ease-in-out',
+        minHeight: 64,
+        '@media (min-width: 600px)': {
+            left: collapsed ? '64px' : '220px',
+        },
+    };
+    
     return (
-        <Box sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            px: 2,
-            py: 1,
-            bgcolor: 'background.paper',
-            borderBottom: 1,
-            borderColor: 'divider',
-            ml: {xs: 0, sm: '64px', md: '220px'},
-            transition: 'margin-left 0.2s',
-            position: 'relative',
-            minHeight: 64
-        }}>
+        <Box sx={headerSx}>
             <Box sx={{flex: 1}}/>
             <Typography variant="h6" sx={{
                 position: 'absolute',
@@ -115,11 +124,12 @@ function AppContent() {
                 <SidebarMenu onToggleCollapse={setSidebarCollapsed} />
                 <Box sx={{
                     flexGrow: 1,
-                    ml: { xs: sidebarCollapsed ? '64px' : '220px', sm: sidebarCollapsed ? '64px' : '220px', md: sidebarCollapsed ? '64px' : '220px' },
-                    minHeight: '100vh',
+                    mt: 8, // Add margin to account for fixed header
+                    ml: { xs: 0, sm: sidebarCollapsed ? '64px' : '220px' },
+                    minHeight: 'calc(100vh - 64px)',
                     bgcolor: 'background.default',
-                    transition: 'margin-left 0.2s',
-                    marginLeft: { xs: 0, sm: sidebarCollapsed ? '64px' : '220px' }
+                    transition: 'margin-left 0.2s ease-in-out',
+                    padding: 2
                 }}>
                     {/*<Box sx={{flex: 1, minHeight: '100vh', bgcolor: 'background.default'}}>*/}
                     <Routes>
