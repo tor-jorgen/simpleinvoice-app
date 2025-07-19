@@ -53,11 +53,38 @@ function SidebarMenu() {
     }
 
     function getListItem(item) {
-        return <ListItem key={item.text} selected={location.pathname === item.path}
-                         onClick={() => navigate(item.path)} sx={{px: collapsed ? 2 : 3}}>
-            {getListItemIcon(item)}
-            {!collapsed && <ListItemText primary={item.text}/>}
-        </ListItem>;
+        const isSelected = location.pathname === item.path || 
+                         (location.pathname === '/' && item.path === '/open-invoices');
+        return (
+            <ListItem 
+                key={item.text}
+                button
+                selected={isSelected}
+                onClick={() => navigate(item.path)}
+                sx={{
+                    px: collapsed ? 2 : 3,
+                    mx: 1,
+                    my: 0.5,
+                    borderRadius: 1,
+                    ...(isSelected && {
+                        backgroundColor: 'primary.main',
+                        color: 'white',
+                        '&:hover': {
+                            backgroundColor: 'primary.dark',
+                        },
+                        '& .MuiListItemIcon-root': {
+                            color: 'white',
+                        },
+                    }),
+                    '&:hover': {
+                        backgroundColor: 'action.hover',
+                    },
+                }}
+            >
+                {getListItemIcon(item)}
+                {!collapsed && <ListItemText primary={item.text} />}
+            </ListItem>
+        );
     }
 
     return (
