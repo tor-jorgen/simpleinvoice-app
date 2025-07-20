@@ -2,12 +2,14 @@ import {deleteItem, getItems, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
+        id: json.id,
         principalId: json.principal_id,
         loginProvider: json.login_provider,
         firstName: json.first_name,
         lastName: json.last_name,
         emailAddress: json.email_address,
         scopes: json.scopes,
+        inactive: json.inactive,
     };
 }
 
@@ -19,6 +21,7 @@ const toJson = (user) => {
         last_name: user.lastName,
         email_address: user.emailAddress,
         scopes: user.scopes,
+        inactive: user.inactive,
     });
 }
 

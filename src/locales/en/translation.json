@@ -378,6 +378,10 @@
       "active_tooltip": "Deactivate",
       "inactive_tooltip": "Activate",
       "actions": "Actions"
+    },
+    "error": {
+      "register": "Failed to register user!",
+      "update": "Failed to update user!"
     }
   },
   "login": {

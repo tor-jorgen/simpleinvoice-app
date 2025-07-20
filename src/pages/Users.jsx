@@ -160,6 +160,8 @@ function Users() {
 
     const validate = () => {
         const newErrors = {};
+        if (!formData.principalId) newErrors.principalId = 'Required';
+        if (!formData.loginProvider) newErrors.loginProvider = 'Required';
         if (!formData.firstName) newErrors.firstName = 'Required';
         if (!formData.lastName) newErrors.lastName = 'Required';
         if (!formData.emailAddress) newErrors.emailAddress = 'Required';

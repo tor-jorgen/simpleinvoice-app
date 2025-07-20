@@ -378,6 +378,10 @@
       "active_tooltip": "Deaktiver",
       "inactive_tooltip": "Aktiver",
       "actions": "Handlinger"
+    },
+    "error": {
+      "register": "Kunne ikke registrere bruker!",
+      "update": "Kunne ikke oppdatere bruker!"
     }
   },
   "login": {
