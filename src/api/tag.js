@@ -4,7 +4,7 @@ import {deleteItem, getItems, stripEmpty, upsertItem} from "./api";
 const fromJson = (json) => {
     return {
         id: json.id,
-        name: json.name || '',
+        name: json.name,
         inactive: json.inactive,
     };
 }
@@ -32,7 +32,7 @@ const useTags = (activeOnly) => {
     const [state, setState] = useState(null);
     useEffect(() => {
         getTags(activeOnly).then(result => {
-            setState(result);
+            setState(result.list);
         });
     }, [activeOnly]);
     return state;

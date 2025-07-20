@@ -75,7 +75,6 @@ const columns = [
 
 const initialInvoiceLine = {productId: '', quantity: 1, totalPrice: 0};
 
-// Helper for red dot
 function GenerateInvoice() {
     const {t} = useTranslation();
     const navigate = useNavigate();
@@ -194,29 +193,9 @@ function GenerateInvoice() {
         closeErrorDialog();
         if (!validate()) return;
 
-        // Prepare invoice data for POST
-        const invoice = {
-            due_date: formData.dueDate.toISOString(),
-            total_price: formData.invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
-            currency: 'EUR',
-            invoice_lines: formData.invoiceLines.map((line, index) => ({
-                line_number: index + 1,
-                product_id: line.productId,
-                quantity: line.quantity,
-                total_price: line.totalPrice,
-                currency: 'EUR'
-            })),
-            household_ids: formData.householdIds,
-            tags: formData.tags,
-            email: formData.sendEmail ? {
-                subject: email.subject,
-                text: email.text,
-            } : null
-        };
-
         try {
             setSubmitting(true);
-            const {ok, invoiceIds} = await generateInvoices(invoice);
+            const {ok, invoiceIds} = await generateInvoices(formData, email);
             if (ok) {
                 // Display the generated invoices
                 navigate('/invoices', {state: {ids: invoiceIds}});

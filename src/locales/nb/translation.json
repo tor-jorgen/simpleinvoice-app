@@ -114,10 +114,6 @@
       "email": "E-post",
       "phone": "Telefon"
     },
-    "actions": {
-      "edit": "Rediger",
-      "delete": "Slett"
-    },
     "filter": {
       "search": "Filtrere på ethvert tekstfelt",
       "status": "Status",
@@ -146,10 +142,6 @@
       "required": "Påkrevd",
       "update": "Oppdater produkt",
       "add": "Legg til produkt"
-    },
-    "actions": {
-      "edit": "Rediger",
-      "delete": "Slett"
     },
     "table": {
       "header": {
@@ -234,10 +226,6 @@
       "tags": "Merkelapper",
       "actions": "Handlinger"
     },
-    "actions": {
-      "edit": "Rediger",
-      "delete": "Slett"
-    },
     "document_dialog": {
       "title": "Fakturadokument"
     },
@@ -249,6 +237,7 @@
   },
   "settings": {
     "title": "Innstillinger",
+    "loading": "Laster inn...",
     "invoice_settings": "Fakturainnstillinger",
     "default_due_days": "Standard forfallsdager",
     "default_due_days_help": "Antall dager til forfall",
@@ -339,10 +328,6 @@
       "inactive_tooltip": "Aktiver",
       "actions": "Handlinger"
     },
-    "actions": {
-      "edit": "Rediger",
-      "delete": "Slett"
-    },
     "filter": {
       "search": "Søk på navn"
     },
@@ -365,22 +350,34 @@
     "dutch": "Nederlands"
   },
   "users": {
-    "title": "Brukere",
-    "register_user": "Registrer Ny Buker",
-    "edit_user": "Rediger Bruker",
-    "delete_user": "Slett Bruker",
+    "title": "Registrer brukere",
+    "register_user": "Registrer ny bruker",
+    "edit_user": "Rediger bruker",
     "form": {
       "principal_id": "Bruker-ID",
-      "login_provider": "Innloggingsleverandør",
+      "login_provider": "Innlogingstjeneste",
       "first_name": "Fornavn",
       "last_name": "Etternavn",
       "email": "E-post",
-      "scopes": "Roller",
-      "required": "Påkrevd"
+      "scopes": "Scopes",
+      "inactive": "Inaktiv",
+      "add": "Legg til bruker",
+      "update": "Oppdater bruker"
     },
-    "actions": {
-      "edit": "Rediger",
-      "delete": "Slett"
+    "table": {
+      "header": {
+        "title": "Brukere"
+      },
+      "principal_id": "Bruker-ID",
+      "login_provider": "Innlogingstjeneste",
+      "first_name": "Fornavn",
+      "last_name": "Etternavn",
+      "email": "E-post",
+      "scopes": "Scopes",
+      "active": "Aktiv",
+      "active_tooltip": "Deaktiver",
+      "inactive_tooltip": "Aktiver",
+      "actions": "Handlinger"
     }
   },
   "login": {

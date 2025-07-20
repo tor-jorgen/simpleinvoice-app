@@ -1,6 +1,5 @@
 import {useEffect, useState} from "react";
-import {deleteItem, getItems, getResultTemplate, stripEmpty, upsertItem} from "./api";
-import {API_BASE_URL} from "./const";
+import API_BASE_URL, {deleteItem, getItems, getResultTemplate, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {

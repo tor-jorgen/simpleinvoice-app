@@ -1,4 +1,4 @@
-import React, {useEffect, useMemo, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {Box, Container, Paper, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {useNavigate} from 'react-router-dom';
@@ -121,13 +121,6 @@ export default function OpenInvoices() {
             result.ok ? setInvoices(result.list) : setLoadError(true);
         })
     }, []);
-
-    const dueYears = useMemo(() => {
-        const years = invoices
-            .map(inv => inv.due_date ? new Date(inv.due_date).getFullYear() : null)
-            .filter(y => y !== null);
-        return Array.from(new Set(years)).sort((a, b) => b - a);
-    }, [invoices]);
 
     const toInvoiceLines = () => {
         return invoices ? invoices.map(inv => {

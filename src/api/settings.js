@@ -1,4 +1,4 @@
-import {getItems, upsertItem} from "./api";
+import {getItems, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -16,8 +16,8 @@ const toJson = (settings) => {
         default_due_days: parseInt(settings.defaultDueDays, 10),
         last_invoice_number: parseInt(settings.lastInvoiceNumber, 10),
         default_currency: settings.defaultCurrency,
-        default_email_subject: settings.defaultEmailSubject,
-        default_email_text: settings.defaultEmailText,
+        default_email_subject: stripEmpty(settings.defaultEmailSubject),
+        default_email_text: stripEmpty(settings.defaultEmailText),
     });
 }
 

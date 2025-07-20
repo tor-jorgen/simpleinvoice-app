@@ -112,7 +112,6 @@ function Products() {
     const [disabledRow, setDisabledRow] = useState(null);
     const [shouldFocusCode, setShouldFocusCode] = useState(true);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
-
     const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
 
     useEffect(() => {

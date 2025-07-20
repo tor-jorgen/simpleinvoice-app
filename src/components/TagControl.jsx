@@ -1,23 +1,10 @@
 import {Box, Chip, FormControl, InputLabel, MenuItem, OutlinedInput, Select} from "@mui/material";
-import React, {useEffect, useState} from "react";
+import React from "react";
 import PropTypes from "prop-types";
-import {API_BASE_URL} from "../api/const";
+import useTags from "../api/tag";
 
 function TagControl({sx, disabled, label, onChange, selectedTags}) {
-    const [tags, setTags] = useState([]);
-
-    useEffect(() => {
-        fetch(`${API_BASE_URL}/tags?active_only=true`)
-            .then(res => res.json())
-            .then(data => {
-                if (data && Array.isArray(data.tags)) {
-                    setTags(data.tags);
-                } else {
-                    setTags([]);
-                }
-            })
-            .catch(() => setTags([]));
-    }, []);
+    const tags = useTags(true)
 
     const tagsToAdd = (selectedTags) => {
         let tagsToAdd = []
@@ -58,9 +45,9 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
                     </Box>
                 )}
             >
-                {tags.map((tag) => (
+                {tags ? tags.map((tag) => (
                     <MenuItem key={tag.id} value={tag}>{tag.name}</MenuItem>
-                ))}
+                )) : (<></>)}
             </Select>
         </FormControl>
     );

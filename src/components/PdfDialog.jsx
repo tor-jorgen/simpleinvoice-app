@@ -1,32 +1,18 @@
 import React from "react";
 import {Button, Dialog, DialogActions, DialogContent, DialogTitle} from "@mui/material";
 import {useTranslation} from "react-i18next";
-import {API_BASE_URL} from "../api/const";
+import {fetchInvoiceDocument} from "../api/invoice";
 
 const fetchPdfDocument = async (id, onError) => {
     if (!id) {
         onError();
-        return;
+        return null;
     }
 
-    try {
-        const response = await fetch(`${API_BASE_URL}/invoices/${id}/document`, {
-            method: 'GET',
-            headers: {
-                'Accept': 'application/pdf'
-            }
-        });
-
-        if (!response.ok) {
-            console.error('Failed to fetch document for invoice with id: ', id, ', response: ', response)
-            onError();
-            return;
-        }
-
-        const blob = await response.blob();
-        return URL.createObjectURL(blob);
-    } catch (error) {
-        console.error('Failed to fetch document for invoice with id: ', id, ', error: ', error)
+    const result = await fetchInvoiceDocument(id);
+    if (result.ok) {
+        return result.item;
+    } else {
         onError();
         return null;
     }

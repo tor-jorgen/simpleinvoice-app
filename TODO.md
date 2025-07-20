@@ -5,7 +5,7 @@
 3. Fail if wrong id on PUT /settings
 4. ~~Possible to show a localized text for constants in dropdown lists~~
 5. ~~Show a list of unpaid invoices on front page?~~
-6. Add users
+6. ~~Add users~~
 7. ~~Handle offline server the same way in all places~~
 8. ~~Possible to search in dropdown lists for household and products in invoices~~
 9. ~~Jump to "First name" when "ADD PERSON" is clicked in Register Households~~
@@ -25,7 +25,7 @@
 23. ~~The total always shows 0 on the Register Invoice page~~
 24. ~~Show the invoice total in the Generate Invoices page~~
 25. ~~Add enabled/disabled toggle to filter~~
-26. Add and strip blanks when converting from/to JSON
+26. ~~Add and strip blanks when converting from/to JSON~~
 27. Show ids in URL / Possible to open object by ID
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
 28. Possible to show all items when initially loaded with a limited set of items
