@@ -56,8 +56,8 @@ const Settings = () => {
     if (loading) return <Typography>{t('settings.loading')}</Typography>;
 
     return (
-        <Container maxWidth="md" sx={{mt: 4, mb: 4}}>
-            <Box sx={{mx: 'auto', mt: 4, mb: 2}}>
+        <Container maxWidth="md" sx={{mt: 2}}>
+            <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('settings.title')}</Typography>
                     {!isServerSettings && (

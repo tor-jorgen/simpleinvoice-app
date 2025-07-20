@@ -243,7 +243,7 @@ function GenerateInvoice() {
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
-            <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
+            <Container maxWidth="lg" sx={{mt: 2}}>
                 <Box sx={{mx: 'auto', mt: 2}}>
                     <Paper sx={{p: 3}}>
                         <Typography variant="h4"

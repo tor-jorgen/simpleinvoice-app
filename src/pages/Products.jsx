@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
+import {Button, Container, FormControlLabel, Grid, Paper, Switch, TextField, Typography} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import TagControl from "../components/TagControl";
 import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
@@ -268,17 +268,15 @@ function Products() {
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={getLocale().locale}>
-            <Container maxWidth="lg">
-                <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
-                    <Paper sx={{p: 3}}>
-                        <Typography variant="h4" gutterBottom>{t('products.title')}</Typography>
-                        {productsLoadError && (
-                            <Typography color="error" sx={{mb: 0}}>
-                                {t('common.error.server_unavailable')}
-                            </Typography>
-                        )}
-                    </Paper>
-                </Box>
+            <Container maxWidth="lg" sx={{mt: 2}}>
+                <Paper sx={{p: 2, mb: 2}}>
+                    <Typography variant="h4" gutterBottom>{t('products.title')}</Typography>
+                    {productsLoadError && (
+                        <Typography color="error" sx={{mb: 0}}>
+                            {t('common.error.server_unavailable')}
+                        </Typography>
+                    )}
+                </Paper>
 
                 <Grid sx={{mx: 'auto', mb: 2}}>
                     <Paper sx={{
