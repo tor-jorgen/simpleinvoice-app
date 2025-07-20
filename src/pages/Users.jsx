@@ -1,42 +1,119 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
     Box,
     Button,
     Chip,
     Container,
-    Dialog,
-    DialogActions,
-    DialogContent,
-    DialogTitle,
     FormControl,
-    IconButton,
+    FormControlLabel,
+    Grid,
     InputLabel,
     MenuItem,
     OutlinedInput,
     Paper,
     Select,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
+    Switch,
     TextField,
     Typography
 } from '@mui/material';
-import {Delete as DeleteIcon, Edit as EditIcon} from '@mui/icons-material';
 import {useTranslation} from 'react-i18next';
 import RequiredLabel from "../components/RequiredLabel";
-import {API_BASE_URL} from "../api/const";
+import {handleAddToStateArray, handleUpdate, upsertArray} from "../utils/stateUtils";
+import ErrorDialog from "../components/ErrorDialog";
+import DeleteDialog from "../components/DeleteDialog";
+import {deleteUser, getUsers, upsertUser} from "../api/user";
+import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
+import ErrorCode from "../model/ErrorCodes";
+
+const columns = [
+    // {
+    //     id: 'checkbox',
+    //     type: CellType.CHECKBOX,
+    //     disablePadding: false,
+    //     label: '',
+    //     align: Align.NONE,
+    //     filterable: false,
+    // },
+    {
+        id: 'principalId',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'users.table.principal_id',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'loginProvider',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.login_provider',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'firstName',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.first_name',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'lastName',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.last_name',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'emailAddress',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.email',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'scopes',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.scopes',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'active',
+        type: CellType.SWITCH,
+        disablePadding: false,
+        label: 'users.table.active',
+        align: Align.LEFT,
+        filterable: true,
+        tooltips: {on: 'users.table.active_tooltip', off: 'users.table.inactive_tooltip'},
+    },
+    {
+        id: 'actions',
+        type: CellType.ACTIONS,
+        disablePadding: false,
+        label: 'users.table.actions',
+        align: Align.LEFT,
+        filterable: false,
+    },
+];
+
 
 const initialFormState = {
-    principal_id: '',
-    login_provider: 'GOOGLE',
-    first_name: '',
-    last_name: '',
-    email_address: '',
+    principalId: '',
+    loginProvider: 'GOOGLE',
+    firstName: '',
+    lastName: '',
+    emailAddress: '',
     scopes: [],
 };
+
+const initialDeleteDialog = {open: false, id: null, name: null}
+
+const NO_OF_ROWS_PER_PAGE = 'users.noOfRowsPerPage';
 
 function Users() {
     const {t} = useTranslation();
@@ -44,41 +121,32 @@ function Users() {
     const [formData, setFormData] = useState(initialFormState);
     const [editingId, setEditingId] = useState(null);
     const [errors, setErrors] = useState({});
-    // const [dialogOpen, setDialogOpen] = useState(false);
     const [deleteDialog, setDeleteDialog] = useState({open: false, id: null});
-    const [sortConfig, setSortConfig] = useState({key: 'principal_id', direction: 'asc'});
-    const [filterText, setFilterText] = useState('');
-    const [serverUnavailable, setServerUnavailable] = useState(false);
+    const [errorDialog, setErrorDialog] = useState({open: false, id: null});
+    const [usersLoadError, setUsersLoadError] = useState(false);
+    const [disabledRow, setDisabledRow] = useState(null);
+    const [selectedItems, setSelectedItems] = useState([]);
+    const [shouldFocusUserId, setShouldFocusUserId] = useState(true);
+    const noOfRosPerPage = parseInt(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 10) || 50;
+    const userIdInputRef = useRef(null);
 
     useEffect(() => {
-        fetch(`${API_BASE_URL}/users`)
-            .then(async res => {
-                if (!res.ok) {
-                    setUsers([]);
-                    setServerUnavailable(true);
-                    return;
-                }
-                const text = await res.text();
-                try {
-                    const data = JSON.parse(text);
-                    if (Array.isArray(data.users)) {
-                        setUsers(data.users);
-                    } else if (Array.isArray(data)) {
-                        setUsers(data);
-                    } else {
-                        setUsers([]);
-                    }
-                    setServerUnavailable(false);
-                } catch (e) {
-                    setUsers([]);
-                    setServerUnavailable(true);
-                }
-            })
-            .catch(() => {
-                setUsers([]);
-                setServerUnavailable(true);
-            });
+        getUsers(false).then(result => {
+            result.ok ? setUsers(result.list || []) : setUsersLoadError(true);
+        })
     }, []);
+
+    const focusUserId = () => {
+        userIdInputRef.current.focus();
+    }
+
+    useEffect(() => {
+        if (shouldFocusUserId && userIdInputRef.current) {
+            focusUserId();
+            setShouldFocusUserId(false);
+        }
+    }, [shouldFocusUserId]);
+
 
     const handleInputChange = (e) => {
         const {name, value} = e.target;
@@ -92,328 +160,315 @@ function Users() {
 
     const validate = () => {
         const newErrors = {};
-        if (!formData.first_name) newErrors.first_name = 'Required';
-        if (!formData.last_name) newErrors.last_name = 'Required';
-        if (!formData.email_address) newErrors.email_address = 'Required';
+        if (!formData.principalId) newErrors.principalId = 'Required';
+        if (!formData.loginProvider) newErrors.loginProvider = 'Required';
+        if (!formData.firstName) newErrors.firstName = 'Required';
+        if (!formData.lastName) newErrors.lastName = 'Required';
+        if (!formData.emailAddress) newErrors.emailAddress = 'Required';
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
     };
 
+    const upsert = async (user, id, cleanup) => {
+        setDisabledRow(id);
+        try {
+            const response = await upsertUser(user, id);
+            if (!response.ok) {
+                setErrorDialog({open: true, messageKey: id ? 'users.error.update' : 'users.error.register'})
+                return;
+            }
+
+            if (selectedItems.length > 0 && !id) {
+                // A new product was saved and the products to show were restricted initially, so add to the restricted list
+                handleAddToStateArray(setSelectedItems, response.item.id);
+            }
+
+            if (id) {
+                setEditingId(null);
+            }
+
+            upsertArray(setUsers(), response.item);
+            if (cleanup) {
+                setFormData(initialFormState);
+                setShouldFocusUserId(true);
+                setErrors({});
+            }
+        } catch (err) {
+            setErrorDialog({open: true, messageKey: id ? 'users.error.update' : 'users.error.register'})
+        } finally {
+            setDisabledRow(null);
+        }
+    }
+
     const handleSubmit = async (e) => {
         e.preventDefault();
+        closeErrorDialog();
         if (!validate()) return;
-        const payload = {
-            principal_id: formData.principal_id,
-            login_provider: formData.login_provider,
-            first_name: formData.first_name,
-            last_name: formData.last_name,
-            email_address: formData.email_address,
-            scopes: formData.scopes,
-        };
-        try {
-            let response, saved;
-            if (editingId !== null) {
-                response = await fetch(`${API_BASE_URL}/users/${formData.principal_id}`, {
-                    method: 'PUT',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
-                });
-                if (!response.ok) throw new Error('Failed to update user');
-                saved = await response.json();
-                setUsers(users.map(u => u.principal_id === formData.principal_id ? saved : u));
-                setEditingId(null);
-            } else {
-                response = await fetch(`${API_BASE_URL}/users`, {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(payload)
-                });
-                if (!response.ok) throw new Error('Failed to create user');
-                saved = await response.json();
-                setUsers([...users, saved]);
-            }
-            setFormData(initialFormState);
-            // setDialogOpen(false);
-            setErrors({});
-        } catch (err) {
-            alert(editingId !== null ? 'Failed to update user.' : 'Failed to create user.');
-        }
+        await upsert(formData, editingId, true);
     };
 
     const handleEdit = (user) => {
         setFormData({...user});
-        setEditingId(user.principal_id);
+        setEditingId(user.principalId);
         // setDialogOpen(true);
     };
 
-    const openDeleteDialog = (id) => {
-        setDeleteDialog({open: true, id});
+    const closeErrorDialog = () => {
+        setErrorDialog({open: false, messageKey: null});
+    };
+
+    const openDeleteDialog = (id, name) => {
+        setDeleteDialog({open: true, id, name});
+    };
+
+    const closeDeleteDialog = () => {
+        setDeleteDialog(initialDeleteDialog);
     };
 
     const handleDelete = async () => {
         if (!deleteDialog.id) return;
-        try {
-            const response = await fetch(`${API_BASE_URL}/users/${deleteDialog.id}`, {
-                method: 'DELETE',
-            });
-            if (![200, 201, 204].includes(response.status)) throw new Error('Failed to delete user');
-            setUsers(users.filter(u => u.principal_id !== deleteDialog.id));
-        } catch (err) {
-            alert('Failed to delete user.');
-        }
-        setDeleteDialog({open: false, id: null});
-    };
-
-    function getSortedUsers() {
-        const sorted = [...users];
-        sorted.sort((a, b) => {
-            let valA = a[sortConfig.key];
-            let valB = b[sortConfig.key];
-            if (typeof valA === 'string') valA = valA.toLowerCase();
-            if (typeof valB === 'string') valB = valB.toLowerCase();
-            if (valA < valB) return sortConfig.direction === 'asc' ? -1 : 1;
-            if (valA > valB) return sortConfig.direction === 'asc' ? 1 : -1;
-            return 0;
-        });
-        return sorted;
-    }
-
-    function getFilteredUsers() {
-        const text = filterText.toLowerCase();
-        return getSortedUsers().filter(user =>
-            user.principal_id.toLowerCase().includes(text) ||
-            user.first_name.toLowerCase().includes(text) ||
-            user.last_name.toLowerCase().includes(text) ||
-            user.email_address.toLowerCase().includes(text) ||
-            (Array.isArray(user.scopes) ? user.scopes.join(', ').toLowerCase().includes(text) : false)
-        );
-    }
-
-    const handleSort = (key) => {
-        setSortConfig(prev => {
-            if (prev.key === key) {
-                return {key, direction: prev.direction === 'asc' ? 'desc' : 'asc'};
+        const response = await deleteUser(deleteDialog.id);
+        if (response.ok) {
+            setUsers(users.filter((user) => user.id !== deleteDialog.id));
+            setFormData(initialFormState);
+            setEditingId(null);
+            setShouldFocusUserId(true);
+        } else {
+            if (response.errorCodes?.includes(ErrorCode.FOREIGN_KEY_VIOLATION)) {
+                setErrorDialog({open: true, messageKey: 'users.delete.failed_foreign_key'});
+            } else {
+                setErrorDialog({open: true, messageKey: 'users.delete.failed'});
             }
-            return {key, direction: 'asc'};
-        });
+        }
+        setDeleteDialog(initialDeleteDialog);
     };
+    const handleInactiveToggle = (e) => {
+        handleUpdate(setFormData, e.target.name, e.target.checked)
+    }
 
-    const sortableColumns = [
-        {key: 'principal_id', label: t('users.table.principal_id', 'Principal ID')},
-        {key: 'login_provider', label: t('users.table.login_provider', 'Login Provider')},
-        {key: 'first_name', label: t('users.table.first_name', 'First Name')},
-        {key: 'last_name', label: t('users.table.last_name', 'Last Name')},
-        {key: 'email_address', label: t('users.table.email_address', 'Email Address')},
-        {key: 'scopes', label: t('users.table.scopes', 'Scopes')},
-        {key: 'actions', label: t('users.table.actions', 'Actions')},
-    ];
+    const handleListActiveToggle = (id) => {
+        const user = users.find(i => i.id === id);
+        const updated = {...user, inactive: !user.inactive};
+        // Cleanup if we updated the one we are editing
+        upsert(updated, id, editingId === id);
+    }
+
+    const toUserList = () => {
+        return users ? users.map(user => {
+            return {
+                id: user.id,
+                principalId: user.principalId,
+                loginProvider: user.loginProvider,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                emailAddress: user.emailAddress,
+                scopes: user.scopes,
+                actions: {
+                    edit: true,
+                    delete: true,
+                    doc: false
+                }
+            };
+        }) : [];
+    }
+
+    const handleChangedDefaultNoOfRows = (rows) => {
+        localStorage.setItem(NO_OF_ROWS_PER_PAGE, rows);
+    }
+
+    const handleClear = () => {
+        setFormData(initialFormState);
+        setEditingId(null);
+        setErrors({});
+        setErrorDialog({});
+        setShouldFocusUserId(true);
+    };
 
     return (
-        <Container maxWidth="lg" sx={{mt: 4, mb: 4}}>
-            {/* Header and error message are always fully enabled */}
+        <Container maxWidth="lg" sx={{mt: 2}}>
             <Paper sx={{p: 2, mb: 2}}>
-                <Typography variant="h4" gutterBottom>{t('users.form.title', 'Register User')}</Typography>
-                {serverUnavailable && (
+                <Typography variant="h4" gutterBottom>{t('users.title')}</Typography>
+                {usersLoadError && (
                     <Typography color="error" sx={{mb: 0}}>
-                        {t('common.server_unavailable', 'Server unavailable. Please try again later.')}
+                        {t('common.server_unavailable')}
                     </Typography>
                 )}
             </Paper>
-            {/* The rest of the page is disabled if server is unavailable */}
-            <Paper sx={{
-                p: 2,
-                mb: 2,
-                opacity: serverUnavailable ? 0.5 : 1,
-                pointerEvents: serverUnavailable ? 'none' : 'auto'
-            }}>
-                <Typography variant="h5" gutterBottom
-                            sx={{mb: 2}}>{editingId ? t('users.edit_user', 'Edit Users') : t('users.register_user', 'Register New User')}</Typography>
-                <form onSubmit={handleSubmit}>
-                    <Box sx={{display: 'grid', gap: 2, gridTemplateColumns: 'repeat(2, 1fr)'}}>
-                        <TextField
-                            name="principal_id"
-                            label={t('users.form.principal_id', 'Principal ID')}
-                            value={formData.principal_id}
-                            onChange={handleInputChange}
-                            fullWidth
-                            margin="normal"
-                            disabled={editingId !== null || serverUnavailable}
-                        />
-                        <FormControl fullWidth margin="normal" disabled={serverUnavailable}>
-                            <InputLabel>{t('users.form.login_provider', 'Login Provider')}</InputLabel>
-                            <Select
-                                name="login_provider"
-                                value={formData.login_provider}
-                                onChange={handleInputChange}
-                                label={t('users.form.login_provider', 'Login Provider')}
+
+            <Grid sx={{mx: 'auto', mb: 2}}>
+                <Paper sx={{
+                    p: 2,
+                    mb: 2,
+                    opacity: usersLoadError ? 0.5 : 1,
+                    pointerEvents: usersLoadError ? 'none' : 'auto'
+                }}>
+                    <Typography variant="h5" gutterBottom
+                                sx={{mb: 2}}>{editingId ? t('users.edit_user') : t('users.register_user')}</Typography>
+                    <form onSubmit={handleSubmit}>
+                        <Grid container spacing={2}>
+                            <Grid container size={{xs: 12, sm: 12}}>
+                                <Grid size={{xs: 10, sm: 5}}>
+                                    <TextField
+                                        name="principalId"
+                                        label={t('users.form.principal_id')}
+                                        value={formData.principalId}
+                                        onChange={handleInputChange}
+                                        fullWidth
+                                        margin="normal"
+                                        disabled={editingId !== null || usersLoadError}
+                                        inputRef={node => userIdInputRef.current = node}
+                                    />
+                                </Grid>
+                                <Grid size={{xs: 4, sm: 2}}>
+                                    <FormControl fullWidth margin="normal" disabled={usersLoadError}>
+                                        <InputLabel>{t('users.form.login_provider')}</InputLabel>
+                                        <Select
+                                            name="loginProvider"
+                                            value={formData.loginProvider}
+                                            onChange={handleInputChange}
+                                            label={t('users.form.login_provider')}
+                                        >
+                                            <MenuItem value="GOOGLE">Google</MenuItem>
+                                            <MenuItem value="LOCAL">Local</MenuItem>
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                            </Grid>
+                            <Grid size={{xs: 10, sm: 5}}>
+                                <TextField
+                                    name="firstName"
+                                    label={RequiredLabel({label: t('users.form.first_name')})}
+                                    value={formData.firstName}
+                                    onChange={handleInputChange}
+                                    fullWidth
+                                    margin="normal"
+                                    error={!!errors.firstName}
+                                    helperText={!!errors.firstName ? t('common.required') : ''}
+                                    disabled={usersLoadError}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 10, sm: 5}}>
+                                <TextField
+                                    name="lastName"
+                                    label={RequiredLabel({label: t('users.form.last_name')})}
+                                    value={formData.lastName}
+                                    onChange={handleInputChange}
+                                    fullWidth
+                                    margin="normal"
+                                    error={!!errors.lastName}
+                                    helperText={!!errors.lastName ? t('common.required') : ''}
+                                    disabled={usersLoadError}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 10, sm: 5}}>
+
+                                <TextField
+                                    name="emailAddress"
+                                    label={RequiredLabel({label: t('users.form.email')})}
+                                    value={formData.emailAddress}
+                                    onChange={handleInputChange}
+                                    fullWidth
+                                    margin="normal"
+                                    error={!!errors.emailAddress}
+                                    helperText={!!errors.emailAddress ? t('common.required') : ''}
+                                    disabled={usersLoadError}
+                                />
+                            </Grid>
+                            <Grid size={{xs: 10, sm: 5}}>
+                                <FormControl fullWidth margin="normal" disabled={usersLoadError}>
+                                    <InputLabel>{t('users.form.scopes')}</InputLabel>
+                                    <Select
+                                        multiple
+                                        name="scopes"
+                                        value={formData.scopes}
+                                        onChange={handleScopesChange}
+                                        input={<OutlinedInput label={t('users.form.scopes')}/>}
+                                        renderValue={(selected) => (
+                                            <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
+                                                {selected.map((value) => (
+                                                    <Chip key={value} label={value}/>
+                                                ))}
+                                            </Box>
+                                        )}
+                                    >
+                                        <MenuItem value="ADMIN">Admin</MenuItem>
+                                        <MenuItem value="USER">User</MenuItem>
+                                    </Select>
+                                </FormControl>
+                            </Grid>
+                            <Grid container size={{xs: 12, sm: 12}}>
+                                <Grid>
+                                    <FormControlLabel
+                                        control={
+                                            <Switch
+                                                name={'inactive'}
+                                                checked={!!formData.inactive}
+                                                onChange={handleInactiveToggle}
+                                                color="primary"
+                                                disabled={usersLoadError}
+                                            />
+                                        }
+                                        label={t('products.form.inactive')}
+                                    />
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                        <Box sx={{mt: 2}}>
+                            <Button type="submit" variant="contained" sx={{mr: 2}} disabled={usersLoadError}>
+                                {editingId !== null ? t('users.form.update') : t('users.form.add')}
+                            </Button>
+                            <Button
+                                variant="outlined"
+                                color="secondary"
+                                sx={{mr: 2}}
+                                onClick={handleClear}
+                                disabled={usersLoadError}
                             >
-                                <MenuItem value="GOOGLE">Google</MenuItem>
-                                <MenuItem value="LOCAL">Local</MenuItem>
-                            </Select>
-                        </FormControl>
-                        <TextField
-                            name="first_name"
-                            label={RequiredLabel({label: t('users.form.first_name')})}
-                            value={formData.first_name}
-                            onChange={handleInputChange}
-                            fullWidth
-                            margin="normal"
-                            error={!!errors.first_name}
-                            helperText={!!errors.first_name ? t('users.form.required', 'Required') : ''}
-                            disabled={serverUnavailable}
-                        />
-                        <TextField
-                            name="last_name"
-                            label={RequiredLabel({label: t('users.form.last_name')})}
-                            value={formData.last_name}
-                            onChange={handleInputChange}
-                            fullWidth
-                            margin="normal"
-                            error={!!errors.last_name}
-                            helperText={!!errors.last_name ? t('users.form.required', 'Required') : ''}
-                            disabled={serverUnavailable}
-                        />
-                        <TextField
-                            name="email_address"
-                            label={RequiredLabel({label: t('users.form.email_address')})}
-                            value={formData.email_address}
-                            onChange={handleInputChange}
-                            fullWidth
-                            margin="normal"
-                            error={!!errors.email_address}
-                            helperText={!!errors.email_address ? t('users.form.required', 'Required') : ''}
-                            disabled={serverUnavailable}
-                        />
-                        <FormControl fullWidth margin="normal" disabled={serverUnavailable}>
-                            <InputLabel>{t('users.form.scopes', 'Scopes')}</InputLabel>
-                            <Select
-                                multiple
-                                name="scopes"
-                                value={formData.scopes}
-                                onChange={handleScopesChange}
-                                input={<OutlinedInput label={t('users.form.scopes', 'Scopes')}/>}
-                                renderValue={(selected) => (
-                                    <Box sx={{display: 'flex', flexWrap: 'wrap', gap: 0.5}}>
-                                        {selected.map((value) => (
-                                            <Chip key={value} label={value}/>
-                                        ))}
-                                    </Box>
-                                )}
-                            >
-                                <MenuItem value="ADMIN">Admin</MenuItem>
-                                <MenuItem value="USER">User</MenuItem>
-                            </Select>
-                        </FormControl>
-                    </Box>
-                    <Box sx={{mt: 2}}>
-                        <Button type="submit" variant="contained" sx={{mr: 2}} disabled={serverUnavailable}>
-                            {editingId !== null ? t('users.form.update', 'Update User') : t('users.form.add', 'Add User')}
-                        </Button>
-                        <Button
-                            variant="outlined"
-                            color="secondary"
-                            sx={{mr: 2}}
-                            onClick={() => {
-                                setFormData(initialFormState);
-                                setEditingId(null);
-                                setErrors({});
-                                // setDialogOpen(false);
-                            }}
-                            disabled={serverUnavailable}
-                        >
-                            {t('users.form.clear', 'CLEAR')}
-                        </Button>
-                        {editingId !== null && (
-                            <Button sx={{mr: 2}} onClick={() => {
-                                setFormData(initialFormState);
-                                setEditingId(null);
-                                setErrors({});
-                                // setDialogOpen(false);
-                            }} disabled={serverUnavailable}>{t('users.form.cancel', 'Cancel')}</Button>
-                        )}
-                    </Box>
-                </form>
-            </Paper>
-            {/* Filter section styled like Register Household, but separate from registration form */}
-            <Box sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 2,
-                mb: 2,
-                mt: 2,
-                opacity: serverUnavailable ? 0.5 : 1,
-                pointerEvents: serverUnavailable ? 'none' : 'auto'
-            }}>
-                <TextField
-                    label={t('users.filter.label', 'Filter by: Principal ID, Login Provider, First Name, Last Name, Email Address, Scopes')}
-                    value={filterText}
-                    onChange={e => setFilterText(e.target.value)}
-                    size="small"
-                    sx={{minWidth: 380, maxWidth: 500}}
-                    fullWidth={false}
-                    disabled={serverUnavailable}
+                                {t('buttons.clear')}
+                            </Button>
+                        </Box>
+                    </form>
+                </Paper>
+            </Grid>
+            <Grid sx={{mx: 'auto', mt: 2}}>
+                <EnhancedTable header={t('users.table.header.title')}
+                               columns={columns}
+                               rows={toUserList()}
+                               shouldFilterActive={true}
+                               activeColumnNane={'inactive'}
+                               initialOrderBy={'name'}
+                               initialOrder={Order.ASCENDING}
+                               isDisabled={usersLoadError}
+                               disabledRow={disabledRow}
+                               isRowSelectable={false}
+                               canEdit={() => {
+                                   return true;
+                               }}
+                               onEdit={handleEdit}
+                               canDelete={() => {
+                                   return true;
+                               }}
+                               onDelete={openDeleteDialog}
+                               canShowDoc={() => {
+                                   return false;
+                               }}
+                               onShowDoc={() => {
+                               }}
+                               onActivateToggle={handleListActiveToggle}
+                               onSelected={() => {
+                               }}
+                               defaultRowPerPage={noOfRosPerPage}
+                               onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
                 />
-                <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={() => setFilterText('')}
-                    sx={{height: 40}}
-                    disabled={serverUnavailable}
-                >
-                    {t('users.filter.clear', 'Clear')}
-                </Button>
-            </Box>
-            <Paper
-                sx={{p: 2, opacity: serverUnavailable ? 0.5 : 1, pointerEvents: serverUnavailable ? 'none' : 'auto'}}>
-                <Typography variant="h6" gutterBottom>{t('users.list.title', 'User List')}</Typography>
-                <TableContainer>
-                    <Table>
-                        <TableHead>
-                            <TableRow>
-                                {sortableColumns.map((column, index) => (
-                                    <TableCell key={index} onClick={() => handleSort(column.key)}
-                                               sx={{cursor: 'pointer', fontWeight: 'bold'}}>
-                                        {column.label}{sortConfig.key === column.key ? (sortConfig.direction === 'asc' ? ' ▲' : ' ▼') : ''}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {getFilteredUsers().map(user => (
-                                <TableRow key={user.principal_id} style={{
-                                    pointerEvents: serverUnavailable ? 'none' : 'auto',
-                                    opacity: serverUnavailable ? 0.5 : 1
-                                }}>
-                                    <TableCell>{user.principal_id}</TableCell>
-                                    <TableCell>{user.login_provider}</TableCell>
-                                    <TableCell>{user.first_name}</TableCell>
-                                    <TableCell>{user.last_name}</TableCell>
-                                    <TableCell>{user.email_address}</TableCell>
-                                    <TableCell>{Array.isArray(user.scopes) ? user.scopes.join(', ') : ''}</TableCell>
-                                    <TableCell>
-                                        <IconButton onClick={() => handleEdit(user)}
-                                                    disabled={serverUnavailable}><EditIcon/></IconButton>
-                                        <IconButton onClick={() => openDeleteDialog(user.principal_id)}
-                                                    disabled={serverUnavailable}><DeleteIcon/></IconButton>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
-            </Paper>
-            {/* Delete Confirmation Dialog */}
-            <Dialog open={deleteDialog.open} onClose={() => setDeleteDialog({open: false, id: null})}>
-                <DialogTitle>{t('users.delete.title', 'Delete User')}</DialogTitle>
-                <DialogContent>{t('users.delete.message', 'Are you sure you want to delete this user?')}</DialogContent>
-                <DialogActions>
-                    <Button onClick={() => setDeleteDialog({
-                        open: false,
-                        id: null
-                    })}>{t('users.delete.cancel', 'Cancel')}</Button>
-                    <Button onClick={handleDelete} color="error">{t('users.delete.delete', 'Delete')}</Button>
-                </DialogActions>
-            </Dialog>
+            </Grid>
+            <ErrorDialog errorKey={errorDialog.messageKey}
+                         openDialog={errorDialog.open}
+                         onClose={closeErrorDialog}/>
+
+            <DeleteDialog what={deleteDialog.name}
+                          openDialog={deleteDialog.open}
+                          onClose={closeDeleteDialog}
+                          onDelete={handleDelete}/>
         </Container>
     );
 }

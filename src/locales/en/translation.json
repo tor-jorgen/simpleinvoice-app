@@ -114,10 +114,6 @@
       "email": "Email",
       "phone": "Phone"
     },
-    "actions": {
-      "edit": "Edit",
-      "delete": "Delete"
-    },
     "filter": {
       "search": "Filter by any text field",
       "status": "Status",
@@ -146,10 +142,6 @@
       "required": "Required",
       "update": "Update Product",
       "add": "Add Product"
-    },
-    "actions": {
-      "edit": "Edit",
-      "delete": "Delete"
     },
     "table": {
       "header": {
@@ -233,10 +225,6 @@
       "total_price": "Sum",
       "tags": "Tags",
       "actions": "Actions"
-    },
-    "actions": {
-      "edit": "Edit",
-      "delete": "Delete"
     },
     "document_dialog": {
       "title": "Invoice document"
@@ -340,10 +328,6 @@
       "inactive_tooltip": "Activate",
       "actions": "Actions"
     },
-    "actions": {
-      "edit": "Edit",
-      "delete": "Delete"
-    },
     "filter": {
       "search": "Search by name"
     },
@@ -366,10 +350,9 @@
     "dutch": "Nederlands"
   },
   "users": {
-    "title": "Users",
+    "title": "Register Users",
     "register_user": "Register New User",
     "edit_user": "Edit User",
-    "delete_user": "Delete User",
     "form": {
       "principal_id": "Principal ID",
       "login_provider": "Login Provider",
@@ -377,11 +360,28 @@
       "last_name": "Last Name",
       "email": "Email",
       "scopes": "Scopes",
-      "required": "Required"
+      "inactive": "Inactive",
+      "add": "Add User",
+      "update": "Update User"
     },
-    "actions": {
-      "edit": "Edit",
-      "delete": "Delete"
+    "table": {
+      "header": {
+        "title": "Users"
+      },
+      "principal_id": "Principal ID",
+      "login_provider": "Login Provider",
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "email": "Email",
+      "scopes": "Scopes",
+      "active": "Active",
+      "active_tooltip": "Deactivate",
+      "inactive_tooltip": "Activate",
+      "actions": "Actions"
+    },
+    "error": {
+      "register": "Failed to register user!",
+      "update": "Failed to update user!"
     }
   },
   "login": {

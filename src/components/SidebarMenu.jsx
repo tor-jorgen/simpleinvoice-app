@@ -21,12 +21,13 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import SidebarLogo from './SidebarLogo';
 
 const drawerWidth = 220;
 const collapsedWidth = 64;
 
-function SidebarMenu({ onToggleCollapse }) {
+function SidebarMenu({onToggleCollapse}) {
     const navigate = useNavigate();
     const location = useLocation();
     const [collapsed, setCollapsed] = useState(false);
@@ -48,14 +49,14 @@ function SidebarMenu({ onToggleCollapse }) {
         {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},
         {divider: true},
         {text: t('sidebar.register_tags', 'Register Tags'), iconName: 'label', path: '/tags'},
-        // {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
+        {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
         {text: t('sidebar.maintenance', 'Maintenance'), iconName: 'build', path: '/maintenance'},
         {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
     ];
 
     function getListItemIcon(item) {
         return (
-            <ListItemIcon 
+            <ListItemIcon
                 sx={{
                     minWidth: 0,
                     mr: collapsed ? 0 : 2,
