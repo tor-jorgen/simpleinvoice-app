@@ -241,7 +241,7 @@ function Products() {
         e.preventDefault();
         closeErrorDialog();
         if (!validate()) return;
-        formData.currency = settings.defaultCurrency;
+        formData.currency = settings.defaultCurrency; //TODO
         await upsert(formData, editingId, true);
     };
 
