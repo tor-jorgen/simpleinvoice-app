@@ -47,7 +47,7 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
             >
                 {tags ? tags.map((tag) => (
                     <MenuItem key={tag.id} value={tag}>{tag.name}</MenuItem>
-                )) : (<></>)}
+                )) : ([])}
             </Select>
         </FormControl>
     );

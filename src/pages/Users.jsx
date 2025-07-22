@@ -210,7 +210,6 @@ function Users() {
     const handleEdit = (user) => {
         setFormData({...user});
         setEditingId(user.principalId);
-        // setDialogOpen(true);
     };
 
     const closeErrorDialog = () => {

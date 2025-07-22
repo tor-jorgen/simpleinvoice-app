@@ -18,14 +18,7 @@
     "symbol": "£"
   },
   "select_status": {
-    "label": "Status",
-    "status": {
-      "CREATED": "Created",
-      "DELIVERED": "Delivered",
-      "PAID": "Paid",
-      "REPLACED": "Replaced",
-      "CANCELLED": "Cancelled"
-    }
+    "label": "Status"
   },
   "enhanced_table": {
     "selected": "Selected",
@@ -89,6 +82,7 @@
     },
     "form": {
       "name": "Name",
+      "name_help": "Household name (will be set to the unique lastnames if not specified)",
       "address": "Address",
       "address2": "Address 2",
       "zip_code": "Zip Code",
@@ -391,14 +385,12 @@
     },
     "error": "Unable to connect to authentication server. Please try again later."
   },
-  "invoice": {
-    "status": {
-      "CREATED": "Created",
-      "DELIVERED": "Delivered",
-      "PAID": "Paid",
-      "REPLACED": "Replaced",
-      "CANCELLED": "Cancelled"
-    }
+  "invoice_status": {
+    "CREATED": "Created",
+    "DELIVERED": "Delivered",
+    "PAID": "Paid",
+    "REPLACED": "Replaced",
+    "CANCELLED": "Cancelled"
   },
   "buttons": {
     "ok": "OK",

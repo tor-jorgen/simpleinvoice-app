@@ -88,7 +88,6 @@ function SidebarMenu({onToggleCollapse}) {
         return (
             <ListItem
                 key={item.text}
-                button
                 selected={isSelected}
                 onClick={() => navigate(item.path)}
                 sx={{

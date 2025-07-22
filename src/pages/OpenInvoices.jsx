@@ -9,6 +9,7 @@ import {getInvoices} from "../api/invoice";
 import PdfDialog, {fetchPdfDocument} from "../components/PdfDialog";
 import ErrorDialog from "../components/ErrorDialog";
 import {toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
+import {getInvoiceStatusLabelKey} from "../model/InvoiceStatus";
 
 const NO_OF_ROWS_PER_PAGE = 'open_invoices.noOfRowsPerPage';
 
@@ -131,7 +132,7 @@ export default function OpenInvoices() {
                 invoiceNumber: inv.invoice_number,
                 householdName: inv.household.name,
                 address: inv.household.address,
-                status: t(`invoice.status.${inv.status}`),
+                status: t(getInvoiceStatusLabelKey(inv.status)),
                 generatedDate: toLocalizedDate(inv.generatedTime),
                 dueDate: toLocalizedDate(inv.dueDate),
                 lines: lines,

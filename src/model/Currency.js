@@ -1,6 +1,7 @@
-const Status = Object.freeze({
+const Currency = Object.freeze({
     NOK: 'NOK',
+    EUR: 'EUR',
     NONE: 'NONE',
 });
 
-export default Status;
+export default Currency;
