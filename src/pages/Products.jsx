@@ -15,6 +15,8 @@ import ErrorDialog from "../components/ErrorDialog";
 import DeleteDialog from "../components/DeleteDialog";
 import RequiredLabel from "../components/RequiredLabel";
 import ErrorCode from "../model/ErrorCodes";
+import Selector from "../components/Selector";
+import {getCurrencies, getCurrencyLabelKey} from "../model/Currency";
 
 const columns = [
     // {
@@ -42,6 +44,14 @@ const columns = [
         filterable: true,
     },
     {
+        id: 'quantity',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.quantity',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
         id: 'price',
         type: CellType.TEXT,
         disablePadding: false,
@@ -50,10 +60,26 @@ const columns = [
         filterable: true,
     },
     {
-        id: 'quantity',
+        id: 'currency',
         type: CellType.TEXT,
         disablePadding: false,
-        label: 'products.table.quantity',
+        label: 'products.table.currency',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'taxPercentage',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.tax_percentage',
+        align: Align.LEFT,
+        filterable: true,
+    },
+    {
+        id: 'totalPrice',
+        type: CellType.TEXT,
+        disablePadding: false,
+        label: 'products.table.total_price',
         align: Align.LEFT,
         filterable: true,
     },
@@ -88,8 +114,11 @@ const initialProduct = {
     id: null,
     code: '',
     name: '',
-    price: '',
     quantity: 1,
+    price: '',
+    currency: 'NOK',
+    taxPercentage: 0,
+    totalPrice: '',
     tags: [],
     inactive: false,
 };
@@ -131,6 +160,13 @@ function Products() {
         }
     }, [shouldFocusCode]);
 
+    // Calculate total price for the product, but only update if total has changed
+    useEffect(() => {
+        const taxPercentage = formData.taxPercentage ? formData.taxPercentage / 100 : 0;
+        const totalPrice = 1.0 * formData.price + (formData.price * taxPercentage);
+        handleUpdate(setFormData, 'totalPrice', totalPrice);
+    }, [formData.price, formData.taxPercentage]);
+
     const toProductList = () => {
         return products ? products.map(product => {
             return {
@@ -139,6 +175,9 @@ function Products() {
                 name: product.name,
                 price: toLocalizedCurrency(product.price),
                 quantity: product.quantity,
+                currency: t(getCurrencyLabelKey(product.currency)),
+                taxPercentage: product.taxPercentage,
+                totalPrice: toLocalizedCurrency(product.totalPrice),
                 inactive: product.inactive,
                 tags: product.tags.map(tag => tag.name),
                 actions: {
@@ -170,7 +209,7 @@ function Products() {
     const upsert = async (product, id, cleanup) => {
         setDisabledRow(id);
         try {
-            const response = await upsertProducts(product, id, settings);
+            const response = await upsertProducts(product, id);
             if (!response.ok) {
                 setErrorDialog({open: true, messageKey: id ? 'products.error.update' : 'products.error.register'})
                 return;
@@ -278,9 +317,8 @@ function Products() {
                     )}
                 </Paper>
 
-                <Grid sx={{mx: 'auto', mb: 2}}>
+                <Grid container>
                     <Paper sx={{
-                        p: 4, mx: 'auto', mt: 2,
                         opacity: productsLoadError ? 0.5 : 1,
                         pointerEvents: productsLoadError ? 'none' : 'auto'
                     }}>
@@ -288,57 +326,94 @@ function Products() {
                                     gutterBottom>{editingId !== null ? t('products.edit_product') : t('products.register_product')}</Typography>
                         <form onSubmit={handleSubmit}>
                             <Grid container spacing={2}>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <TextField
-                                        name="code"
-                                        label={RequiredLabel({label: t('products.form.code')})}
-                                        value={formData.code}
-                                        onChange={handleInputChange}
-                                        fullWidth
-                                        error={!!validationErrors.code}
-                                        helperText={!!validationErrors.code ? t('common.required') : ''}
-                                        disabled={productsLoadError}
-                                        inputRef={node => codeInputRef.current = node}
-                                    />
+                                <Grid container size={{xs: 12, sm: 12}}>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <TextField
+                                            name="code"
+                                            label={RequiredLabel({label: t('products.form.code')})}
+                                            value={formData.code}
+                                            onChange={handleInputChange}
+                                            fullWidth
+                                            error={!!validationErrors.code}
+                                            helperText={!!validationErrors.code ? t('common.required') : ''}
+                                            disabled={productsLoadError}
+                                            inputRef={node => codeInputRef.current = node}
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 10, sm: 5}}>
+                                        <TextField
+                                            name="name"
+                                            label={RequiredLabel({label: t('products.form.name')})}
+                                            value={formData.name}
+                                            onChange={handleInputChange}
+                                            fullWidth
+                                            error={!!validationErrors.name}
+                                            helperText={!!validationErrors.name ? t('common.required') : ''}
+                                            disabled={productsLoadError}
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <IntegerField
+                                            name='quantity'
+                                            labelKey={'products.form.quantity'}
+                                            required
+                                            value={formData.quantity}
+                                            disabled={productsLoadError}
+                                            minValue={1}
+                                            maxLength={6}
+                                            error={!!validationErrors.quantity}
+                                            helperText={!!validationErrors.quantity ? t('common.required') : t('products.form.quantity_help')}
+                                            onChange={handleInputChange}
+                                        />
+                                    </Grid>
                                 </Grid>
-                                <Grid size={{xs: 10, sm: 5}}>
-                                    <TextField
-                                        name="name"
-                                        label={RequiredLabel({label: t('products.form.name')})}
-                                        value={formData.name}
-                                        onChange={handleInputChange}
-                                        fullWidth
-                                        error={!!validationErrors.name}
-                                        helperText={!!validationErrors.name ? t('common.required') : ''}
-                                        disabled={productsLoadError}
-                                    />
-                                </Grid>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <DecimalField
-                                        name='price'
-                                        labelKey={'products.form.price'}
-                                        required={true}
-                                        value={formData.price}
-                                        disabled={productsLoadError}
-                                        maxLength={10}
-                                        error={!!validationErrors.price}
-                                        helperText={!!validationErrors.price ? t('common.required') : ''}
-                                        onChange={handleInputChange}
-                                    />
-                                </Grid>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <IntegerField
-                                        name='quantity'
-                                        labelKey={'products.form.quantity'}
-                                        required={true}
-                                        value={formData.quantity}
-                                        disabled={productsLoadError}
-                                        minValue={1}
-                                        maxLength={6}
-                                        error={!!validationErrors.quantity}
-                                        helperText={!!validationErrors.quantity ? t('common.required') : ''}
-                                        onChange={handleInputChange}
-                                    />
+                                <Grid container size={{xs: 12, sm: 12}} sx={{mb: 2}}>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <DecimalField
+                                            name='price'
+                                            labelKey={'products.form.price'}
+                                            required
+                                            value={formData.price}
+                                            disabled={productsLoadError}
+                                            maxLength={10}
+                                            error={!!validationErrors.price}
+                                            helperText={!!validationErrors.price ? t('common.required') : ''}
+                                            onChange={handleInputChange}
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <Selector
+                                            name="currency"
+                                            current={formData.currency}
+                                            labelKey={'products.form.currency'}
+                                            required
+                                            disabled={productsLoadError}
+                                            selectables={getCurrencies()}
+                                            onChange={handleInputChange}
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <IntegerField
+                                            name='taxPercentage'
+                                            labelKey={'products.form.tax_percentage'}
+                                            value={formData.taxPercentage}
+                                            disabled={productsLoadError}
+                                            maxLength={6}
+                                            onChange={handleInputChange}
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 4, sm: 2}}>
+                                        <DecimalField
+                                            name='totalPrice'
+                                            labelKey={'products.form.total_price'}
+                                            value={formData.totalPrice}
+                                            disabled
+                                            maxLength={10}
+                                            error={!!validationErrors.totalPrice}
+                                            helperText={!!validationErrors.totalPrice ? t('common.required') : ''}
+                                            onChange={handleInputChange}
+                                        />
+                                    </Grid>
                                 </Grid>
                                 <Grid size={{xs: 14, sm: 7}} mt={-2}>
                                     <TagControl disabled={productsLoadError} label={t('products.form.tags')}

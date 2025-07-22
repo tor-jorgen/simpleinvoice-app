@@ -12,7 +12,11 @@ const getCurrencies = () => {
     return [nok, eur, none];
 }
 
+const getCurrencyLabelKey = (currency) => {
+    return `currency.${currency}`
+}
+
 
 export default Currency;
 
-export {getCurrencies};
+export {getCurrencies, getCurrencyLabelKey};

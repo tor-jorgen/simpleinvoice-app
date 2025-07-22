@@ -1,6 +1,6 @@
 import {useEffect, useState} from "react";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import {deleteItem, getItems, stripEmpty, upsertItem} from "./api";
+import {deleteItem, getItems, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -10,6 +10,8 @@ const fromJson = (json) => {
         quantity: json.quantity,
         price: json.price,
         currency: json.currency,
+        taxPercentage: json.tax_percentage,
+        totalPrice: json.total_price,
         inactive: json.inactive,
         tags: (json.tags || []).map(tag => ({
             id: tag.id,
@@ -24,7 +26,9 @@ const toJson = (product) => {
         name: product.name,
         quantity: parseInt(product.quantity, 10),
         price: fromLocalizedNumber(product.price),
-        currency: stripEmpty(product.currency) || 'NOK', // TODO: Fix,
+        currency: product.currency,
+        tax_percentage: (product.taxPercentage && parseInt(product.taxPercentage, 10)) || 0,
+        total_price: product.totalPrice,
         inactive: product.inactive,
         tags: product.tags.map(tag => ({
             id: tag.id,

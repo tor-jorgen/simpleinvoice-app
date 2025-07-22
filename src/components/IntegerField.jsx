@@ -33,10 +33,10 @@ const IntegerField = ({
                         if (e.target.value && !/^[0-9]*$/.test(e.target.value)) {
                             e.target.value = e.target.value.slice(0, e.target.value.length - 1);
                         }
-                        const int = parseInt(e.target.value, 10);
-                        if (isNaN(int) || int < minValue) {
-                            e.target.value = minValue;
-                        }
+                        // const int = parseInt(e.target.value, 10);
+                        // if (isNaN(int) || int < minValue) {
+                        //     e.target.value = minValue;
+                        // }
                         if (e.target.value.length > maxLength) {
                             e.target.value = e.target.value.slice(0, maxLength);
                         }

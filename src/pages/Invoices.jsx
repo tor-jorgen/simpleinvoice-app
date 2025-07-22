@@ -12,10 +12,7 @@ import {
     FormControl,
     Grid,
     IconButton,
-    InputLabel,
-    MenuItem,
     Paper,
-    Select,
     TextField,
     Typography,
     useTheme
@@ -470,13 +467,12 @@ function Invoices() {
                                         value={formData.invoice_number}
                                         onChange={handleInputChange}
                                         fullWidth
-                                        margin="normal"
                                         disabled
                                         InputLabelProps={{required: false}}
                                     />
                                 </Grid>
                                 <Grid>
-                                    <FormControl fullWidth margin="normal" sx={{minWidth: 300}}
+                                    <FormControl fullWidth sx={{minWidth: 300}}
                                                  error={!!validationErrors.household}
                                                  disabled={loadError}>
                                         <SearchableSelect
@@ -519,7 +515,6 @@ function Invoices() {
                                         slotProps={{
                                             textField: {
                                                 fullWidth: true,
-                                                margin: 'normal',
                                                 InputProps: {
                                                     readOnly: true,
                                                     disabled: true,
@@ -540,7 +535,6 @@ function Invoices() {
                                         slotProps={{
                                             textField: {
                                                 fullWidth: true,
-                                                margin: 'normal',
                                                 error: !!validationErrors.dueDate,
                                                 helperText: !!validationErrors.dueDate ? t('invoices.form.required') : '',
                                                 disabled: loadError
