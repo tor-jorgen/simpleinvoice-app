@@ -401,6 +401,9 @@
     "EUR": "€",
     "NONE": "None"
   },
+  "login_provider": {
+    "GOOGLE": "Google"
+  },
   "buttons": {
     "ok": "OK",
     "cancel": "Cancel",

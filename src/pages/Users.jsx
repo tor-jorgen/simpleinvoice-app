@@ -24,6 +24,8 @@ import DeleteDialog from "../components/DeleteDialog";
 import {deleteUser, getUsers, upsertUser} from "../api/user";
 import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
 import ErrorCode from "../model/ErrorCodes";
+import Selector from "../components/Selector";
+import {getLoginProviderKey, getLoginProviders} from "../model/LoginProvider";
 
 const columns = [
     // {
@@ -44,7 +46,7 @@ const columns = [
     },
     {
         id: 'loginProvider',
-        type: CellType.SWITCH,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'users.table.login_provider',
         align: Align.LEFT,
@@ -52,7 +54,7 @@ const columns = [
     },
     {
         id: 'firstName',
-        type: CellType.SWITCH,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'users.table.first_name',
         align: Align.LEFT,
@@ -60,7 +62,7 @@ const columns = [
     },
     {
         id: 'lastName',
-        type: CellType.SWITCH,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'users.table.last_name',
         align: Align.LEFT,
@@ -68,7 +70,7 @@ const columns = [
     },
     {
         id: 'emailAddress',
-        type: CellType.SWITCH,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'users.table.email',
         align: Align.LEFT,
@@ -76,7 +78,7 @@ const columns = [
     },
     {
         id: 'scopes',
-        type: CellType.SWITCH,
+        type: CellType.TEXT,
         disablePadding: false,
         label: 'users.table.scopes',
         align: Align.LEFT,
@@ -109,6 +111,7 @@ const initialFormState = {
     lastName: '',
     emailAddress: '',
     scopes: [],
+    inactive: false,
 };
 
 const initialDeleteDialog = {open: false, id: null, name: null}
@@ -187,7 +190,7 @@ function Users() {
                 setEditingId(null);
             }
 
-            upsertArray(setUsers(), response.item);
+            upsertArray(setUsers, response.item);
             if (cleanup) {
                 setFormData(initialFormState);
                 setShouldFocusUserId(true);
@@ -207,9 +210,10 @@ function Users() {
         await upsert(formData, editingId, true);
     };
 
-    const handleEdit = (user) => {
+    const handleEdit = (id) => {
+        const user = users.find(u => u.id === id);
         setFormData({...user});
-        setEditingId(user.principalId);
+        setEditingId(user.id);
     };
 
     const closeErrorDialog = () => {
@@ -257,7 +261,7 @@ function Users() {
             return {
                 id: user.id,
                 principalId: user.principalId,
-                loginProvider: user.loginProvider,
+                loginProvider: t(getLoginProviderKey(user.loginProvider)),
                 firstName: user.firstName,
                 lastName: user.lastName,
                 emailAddress: user.emailAddress,
@@ -313,24 +317,20 @@ function Users() {
                                         value={formData.principalId}
                                         onChange={handleInputChange}
                                         fullWidth
-                                        margin="normal"
                                         disabled={editingId !== null || usersLoadError}
                                         inputRef={node => userIdInputRef.current = node}
                                     />
                                 </Grid>
-                                <Grid size={{xs: 4, sm: 2}}>
-                                    <FormControl fullWidth margin="normal" disabled={usersLoadError}>
-                                        <InputLabel>{t('users.form.login_provider')}</InputLabel>
-                                        <Select
-                                            name="loginProvider"
-                                            value={formData.loginProvider}
-                                            onChange={handleInputChange}
-                                            label={t('users.form.login_provider')}
-                                        >
-                                            <MenuItem value="GOOGLE">Google</MenuItem>
-                                            <MenuItem value="LOCAL">Local</MenuItem>
-                                        </Select>
-                                    </FormControl>
+                                <Grid size={{xs: 5, sm: 3}}>
+                                    <Selector
+                                        name="loginProvider"
+                                        current={formData.loginProvider}
+                                        labelKey={'users.form.login_provider'}
+                                        required
+                                        disabled={usersLoadError}
+                                        selectables={getLoginProviders()}
+                                        onChange={handleInputChange}
+                                    />
                                 </Grid>
                             </Grid>
                             <Grid size={{xs: 10, sm: 5}}>
@@ -340,7 +340,6 @@ function Users() {
                                     value={formData.firstName}
                                     onChange={handleInputChange}
                                     fullWidth
-                                    margin="normal"
                                     error={!!errors.firstName}
                                     helperText={!!errors.firstName ? t('common.required') : ''}
                                     disabled={usersLoadError}
@@ -353,7 +352,6 @@ function Users() {
                                     value={formData.lastName}
                                     onChange={handleInputChange}
                                     fullWidth
-                                    margin="normal"
                                     error={!!errors.lastName}
                                     helperText={!!errors.lastName ? t('common.required') : ''}
                                     disabled={usersLoadError}
@@ -367,14 +365,13 @@ function Users() {
                                     value={formData.emailAddress}
                                     onChange={handleInputChange}
                                     fullWidth
-                                    margin="normal"
                                     error={!!errors.emailAddress}
                                     helperText={!!errors.emailAddress ? t('common.required') : ''}
                                     disabled={usersLoadError}
                                 />
                             </Grid>
                             <Grid size={{xs: 10, sm: 5}}>
-                                <FormControl fullWidth margin="normal" disabled={usersLoadError}>
+                                <FormControl fullWidth disabled={usersLoadError}>
                                     <InputLabel>{t('users.form.scopes')}</InputLabel>
                                     <Select
                                         multiple
@@ -407,7 +404,7 @@ function Users() {
                                                 disabled={usersLoadError}
                                             />
                                         }
-                                        label={t('products.form.inactive')}
+                                        label={t('users.form.inactive')}
                                     />
                                 </Grid>
                             </Grid>
