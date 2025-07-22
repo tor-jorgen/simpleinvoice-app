@@ -281,7 +281,7 @@ function GenerateInvoice() {
                                 </Typography>
                                 <Grid container spacing={2}>
                                     <Grid size={{xs: 4, sm: 2}}>
-                                        <DatePicker fullWidth margin="normal"
+                                        <DatePicker fullWidth
                                                     label={RequiredLabel({label: t('generate_invoices.due_date')})}
                                                     value={formData.dueDate}
                                                     onChange={handleUpdateInvoice}
@@ -289,7 +289,6 @@ function GenerateInvoice() {
                                                     slotProps={{
                                                         textField: {
                                                             fullWidth: true,
-                                                            margin: 'normal',
                                                             error: errors && errors.dueDate,
                                                             helperText: errors && errors.dueDate,
                                                             disabled: disabled,

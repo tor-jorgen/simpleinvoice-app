@@ -35,3 +35,6 @@
 32. ~~Show spinner when importing households~~
 33. ~~Move from Maintenance.jsx to api~~
 34. ~~Show more precise error message when deletion fails because of foreign key constraint~~
+35. How to handle products that change their price? Old invoices should not be changed.
+36. Add tax and currency to invoice pages
+37. Align invoice total with invoice line total

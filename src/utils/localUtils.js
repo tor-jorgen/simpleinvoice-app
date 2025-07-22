@@ -48,7 +48,7 @@ const toLocalizedNumber = (number, localeCode = null) => {
 
 const fromLocalizedNumber = (number) => {
     const separator = getDecimalSeparator();
-    return number ? parseFloat(number.replace(separator, ".")) : null;
+    return number ? parseFloat(number.toString().replace(separator, ".")) : null;
 }
 
 const toLocalizedCurrency = (number, localeCode = null) => {

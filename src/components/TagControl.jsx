@@ -29,7 +29,7 @@ function TagControl({sx, disabled, label, onChange, selectedTags}) {
     };
 
     return (
-        <FormControl sx={{sx}} fullWidth margin="normal" disabled={disabled}>
+        <FormControl sx={{sx}} fullWidth disabled={disabled}>
             <InputLabel>{label}</InputLabel>
             <Select
                 multiple
