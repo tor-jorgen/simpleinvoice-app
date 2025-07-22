@@ -382,9 +382,16 @@ function Households() {
                     <form onSubmit={handleSubmit}>
                         <Grid container spacing={2}>
                             <Grid size={{xs: 8, sm: 4}}>
-                                <TextField label={t('households.form.name')} name="name" value={formData.name}
-                                           onChange={handleHouseholdChange} fullWidth margin="normal"
-                                           disabled={loadError} inputRef={nameInputRef}/>
+                                <TextField
+                                    label={t('households.form.name')}
+                                    helperText={t('households.form.name_help')}
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleHouseholdChange}
+                                    fullWidth
+                                    margin="normal"
+                                    disabled={loadError}
+                                    inputRef={nameInputRef}/>
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
@@ -425,7 +432,7 @@ function Households() {
                             </Grid>
                             <Grid size={{xs: 8, sm: 4}}>
                                 <TextField
-                                    label={RequiredLabel({label: ('households.form.city')})}
+                                    label={RequiredLabel({label: t('households.form.city')})}
                                     name="city"
                                     value={formData.city}
                                     onChange={handleHouseholdChange}

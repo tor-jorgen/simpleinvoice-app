@@ -1,6 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
 import {useTranslation} from "react-i18next";
-import {getStatusMenuItems, INVOICE_STATUS_CREATED} from "../components/Status";
 import {addDays} from "date-fns";
 import SearchableSelect from "../components/SearchableSelect";
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
@@ -43,8 +42,10 @@ import useProducts from "../api/product";
 import useHouseholds from "../api/household";
 import {getInvoices, upsertInvoice} from "../api/invoice";
 import {getLocale, toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
+import InvoiceStatus, {getInvoiceStatusLabelKey, getStatusMenuItems} from "../model/InvoiceStatus";
+import Selector from "../components/Selector";
 
-const defaultStatus = INVOICE_STATUS_CREATED
+const defaultStatus = InvoiceStatus.CREATED;
 const NO_OF_ROWS_PER_PAGE = 'invoices.noOfRowsPerPage';
 
 const columns = [
@@ -303,7 +304,7 @@ function Invoices() {
                 invoiceNumber: inv.invoice_number,
                 householdName: inv.household.name,
                 address: inv.household.address,
-                status: t(`invoice.status.${inv.status}`),
+                status: t(getInvoiceStatusLabelKey(inv.status)),
                 generatedDate: toLocalizedDate(inv.generatedTime),
                 dueDate: toLocalizedDate(inv.dueDate),
                 lines: lines,
@@ -500,24 +501,15 @@ function Invoices() {
                                     </FormControl>
                                 </Grid>
                                 <Grid>
-                                    <FormControl fullWidth margin="normal" sx={{minWidth: 240, maxWidth: 400}}
-                                                 error={!!validationErrors.status} disabled={loadError}>
-                                        <InputLabel>
-                                            <RequiredLabel label={t('invoices.form.status')}/>
-                                        </InputLabel>
-                                        <Select
-                                            name="status"
-                                            value={formData.status}
-                                            label={t('invoices.form.status')}
-                                            disabled={loadError}
-                                            onChange={handleInputChange}
-                                        >
-                                            {getStatusMenuItems(formData.status, formData.id).map((item) =>
-                                                <MenuItem
-                                                    value={item.value}>{t(item.labelId)}</MenuItem>
-                                            )}
-                                        </Select>
-                                    </FormControl>
+                                    <Selector
+                                        name="status"
+                                        current={formData.status}
+                                        labelKey={'invoices.form.status'}
+                                        required
+                                        disabled={loadError}
+                                        selectables={getStatusMenuItems(formData.status, formData.id)}
+                                        onChange={handleInputChange}
+                                    />
                                 </Grid>
                                 <Grid size={{xs: 5, sm: 3}}>
                                     <DateTimePicker
@@ -707,7 +699,7 @@ function Invoices() {
                                    disabledRow={disabledRow}
                                    isRowSelectable={false}
                                    canEdit={(invoiceId) => {
-                                       return getInvoice(invoiceId).status === INVOICE_STATUS_CREATED;
+                                       return getInvoice(invoiceId).status === InvoiceStatus.CREATED;
                                    }}
                                    onEdit={handleEdit}
                                    canDelete={() => {

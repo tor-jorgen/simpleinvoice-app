@@ -18,14 +18,7 @@
     "symbol": "NOK"
   },
   "select_status": {
-    "label": "Status",
-    "status": {
-      "CREATED": "Opprettet",
-      "DELIVERED": "Levert",
-      "PAID": "Beltalt",
-      "REPLACED": "Erstattet",
-      "CANCELLED": "Kansellert"
-    }
+    "label": "Status"
   },
   "enhanced_table": {
     "selected": "Valgt",
@@ -73,7 +66,7 @@
     "edit": "Rediger husstand",
     "table": {
       "header": {
-        "title": "Husholdninger"
+        "title": "Husstander"
       },
       "name": "Navn",
       "address": "Adresse",
@@ -89,10 +82,11 @@
     },
     "form": {
       "name": "Navn",
+      "name_help": "Navn på husstanden (vil settes til alle unike etternavn hvis ikke spesifisert)",
       "address": "Adresse",
       "address2": "Adresse 2",
       "zip_code": "Postnummer",
-      "city": "By",
+      "city": "Poststed",
       "country": "Land",
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
@@ -124,8 +118,8 @@
     },
     "delete": {
       "title": "Slett husholding",
-      "failed": "Kunne ikke slette husholdningen av ukjent grunn.",
-      "failed_foreign_key": "Kunne ikke slette husholdningen fordi husholdningen er i bruk."
+      "failed": "Kunne ikke slette husstanden av ukjent grunn.",
+      "failed_foreign_key": "Kunne ikke slette husstanden fordi husstanden er i bruk."
     }
   },
   "products": {
@@ -214,7 +208,7 @@
         "delete_tooltip": "Slett valgt(e) faktura(er)"
       },
       "invoice_number": "#",
-      "household": "Husholdning",
+      "household": "Husstand",
       "address": "Adresse",
       "zip_code": "Postnummer",
       "city": "Sted",
@@ -253,10 +247,10 @@
   },
   "maintenance": {
     "title": "Vedlikehold",
-    "import_households": "Importer husholdninger",
-    "import_households_help": "Last opp en CSV fil for å importere husholdninger. Filen må inneholde følgende kolonner:\n- Navn på husholdning (vil settes til alle unike etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer\n\nKolonner med en (*) er obligatoriske og må ha data, mens andre kan være tomme",
+    "import_households": "Importer husstander",
+    "import_households_help": "Last opp en CSV fil for å importere husstander. Filen må inneholde følgende kolonner:\n- Navn på husstanden (vil settes til alle unike etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer\n\nKolonner med en (*) er obligatoriske og må ha data, mens andre kan være tomme",
     "tags": "Merkelapper",
-    "tags_help": "Merkelapp(er) som skal legges til på de importerte husholdningene",
+    "tags_help": "Merkelapp(er) som skal legges til på de importerte husstandene",
     "lines_to_skip": "Linjer å hoppe over",
     "lines_to_skip_help": "Antall linjer å hoppe over på toppen av filen. Dette kan være nyttig hvis filen inneholder overskrifter eller annen informasjon som ikke er relevant for importen.",
     "select_household_button": "Velg fil",
@@ -283,8 +277,8 @@
       "total_price": "Sum"
     },
     "table": {
-      "title": "Velg Husholdninger",
-      "household": "Husholdning",
+      "title": "Velg husstander",
+      "household": "Husstand",
       "address": "Adresse",
       "zip_code": "Postnummer",
       "city": "By",
@@ -303,7 +297,7 @@
       "line_required": "Minst en fakturalinje er påkrevd!",
       "product_required": "Produkt er påkrevd!",
       "quantity_required": "Antall er påkrevd!",
-      "household_required": "Minst en husholdning er påkrevd!",
+      "household_required": "Minst en husstand er påkrevd!",
       "email_subject_required": "E-posttittel er påkrevd!",
       "generate_failed": "Generering feilet!"
     }
@@ -391,14 +385,12 @@
     },
     "error": "Kunne ikke koble til autentiseringstjenesten. Prøv igjen senere."
   },
-  "invoice": {
-    "status": {
-      "CREATED": "Opprettet",
-      "DELIVERED": "Levert",
-      "PAID": "Betalt",
-      "REPLACED": "Erstattet",
-      "CANCELLED": "Kansellert"
-    }
+  "invoice_status": {
+    "CREATED": "Opprettet",
+    "DELIVERED": "Levert",
+    "PAID": "Betalt",
+    "REPLACED": "Erstattet",
+    "CANCELLED": "Kansellert"
   },
   "buttons": {
     "ok": "OK",
