@@ -10,12 +10,12 @@ const SettingsContext = createContext(null);
  */
 function SettingsProvider({children}) {
     const initialSettings = {
-        id: null,
+        id: '',
         defaultDueDays: 30,
         lastInvoiceNumber: 0,
         defaultCurrency: 'NOK',
-        defaultEmailSubject: null,
-        defaultEmailText: null,
+        defaultEmailSubject: '',
+        defaultEmailText: '',
     }
     const [loading, setLoading] = useState(true);
     const [settings, setSettings] = useState(initialSettings);
