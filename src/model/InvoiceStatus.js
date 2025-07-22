@@ -12,7 +12,7 @@ let paid = {value: InvoiceStatus.PAID, labelKey: 'invoice_status.PAID'}
 let replaced = {value: InvoiceStatus.REPLACED, labelKey: 'invoice_status.REPLACED'}
 let cancelled = {value: InvoiceStatus.CANCELLED, labelKey: 'invoice_status.CANCELLED'}
 
-const getStatusMenuItems = (status, id) => {
+const getStatusesFromCurrentStatus = (status, id) => {
     let items = []
     if (!id) {
         // New invoice
@@ -39,4 +39,4 @@ const getInvoiceStatusLabelKey = (status) => {
 }
 
 export default InvoiceStatus;
-export {getStatusMenuItems, getInvoiceStatusLabelKey}
+export {getStatusesFromCurrentStatus, getInvoiceStatusLabelKey}

@@ -1,22 +1,13 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {
-    Box,
-    Container,
-    FormControl,
-    Grid,
-    InputLabel,
-    MenuItem,
-    Paper,
-    Select,
-    TextField,
-    Typography,
-} from '@mui/material';
+import {Box, Container, Grid, Paper, TextField, Typography,} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
 import {SettingsContext} from "../settings/SettingsContext";
 import {updateSettings} from "../api/settings";
 import ErrorDialog from "../components/ErrorDialog";
+import Selector from "../components/Selector";
+import {getCurrencies} from "../model/Currency";
 
 const Settings = () => {
     const {t} = useTranslation();
@@ -104,46 +95,47 @@ const Settings = () => {
                                         disabled={!isServerSettings}
                                     />
                                 </Grid>
-                                <Grid>
-                                    <FormControl sx={{minWidth: 200}} disabled={!isServerSettings}>
-                                        <InputLabel>{t('settings.default_currency')}</InputLabel>
-                                        <Select
-                                            name={'defaultCurrency'}
-                                            value={settings.defaultCurrency}
+                                <Grid size={{xs: 4, sm: 2}}>
+                                    <Selector
+                                        name="defaultCurrency"
+                                        current={settings.defaultCurrency}
+                                        labelKey={'settings.default_currency'}
+                                        required
+                                        disabled={!isServerSettings}
+                                        selectables={getCurrencies()}
+                                        onChange={handleChange}
+                                    />
+                                </Grid>
+                                <Grid container>
+                                    <Grid>
+                                        <Typography variant="h5" gutterBottom sx={{mb: 2}}>
+                                            {t('settings.email_settings')}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid size={{xs: 12, sm: 12}}>
+                                        <TextField
+                                            fullWidth
+                                            name={'defaultEmailSubject'}
+                                            label={t('settings.default_email_subject')}
+                                            type="text"
+                                            value={settings.defaultEmailSubject}
                                             onChange={handleChange}
-                                            label={t('settings.default_currency')}
                                             disabled={!isServerSettings}
-                                        >
-                                            <MenuItem value="NOK">NOK</MenuItem>
-                                        </Select>
-                                    </FormControl>
-                                </Grid>
-                                <Typography variant="h5" gutterBottom sx={{mb: 2}}>
-                                    {t('settings.email_settings')}
-                                </Typography>
-                                <Grid size={{xs: 12, sm: 12}}>
-                                    <TextField
-                                        fullWidth
-                                        name={'defaultEmailSubject'}
-                                        label={t('settings.default_email_subject')}
-                                        type="text"
-                                        value={settings.defaultEmailSubject}
-                                        onChange={handleChange}
-                                        disabled={!isServerSettings}
-                                    />
-                                </Grid>
-                                <Grid size={{xs: 12, sm: 12}} mt={2}>
-                                    <TextField
-                                        fullWidth
-                                        multiline
-                                        minRows={4}
-                                        name={'defaultEmailText'}
-                                        label={t('settings.default_email_text')}
-                                        type="text"
-                                        value={settings.defaultEmailText}
-                                        onChange={handleChange}
-                                        disabled={!isServerSettings}
-                                    />
+                                        />
+                                    </Grid>
+                                    <Grid size={{xs: 12, sm: 12}} mt={2}>
+                                        <TextField
+                                            fullWidth
+                                            multiline
+                                            minRows={4}
+                                            name={'defaultEmailText'}
+                                            label={t('settings.default_email_text')}
+                                            type="text"
+                                            value={settings.defaultEmailText}
+                                            onChange={handleChange}
+                                            disabled={!isServerSettings}
+                                        />
+                                    </Grid>
                                 </Grid>
                             </Grid>
                             <Grid mt={2}>

@@ -42,7 +42,7 @@ import useProducts from "../api/product";
 import useHouseholds from "../api/household";
 import {getInvoices, upsertInvoice} from "../api/invoice";
 import {getLocale, toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
-import InvoiceStatus, {getInvoiceStatusLabelKey, getStatusMenuItems} from "../model/InvoiceStatus";
+import InvoiceStatus, {getInvoiceStatusLabelKey, getStatusesFromCurrentStatus} from "../model/InvoiceStatus";
 import Selector from "../components/Selector";
 
 const defaultStatus = InvoiceStatus.CREATED;
@@ -507,7 +507,7 @@ function Invoices() {
                                         labelKey={'invoices.form.status'}
                                         required
                                         disabled={loadError}
-                                        selectables={getStatusMenuItems(formData.status, formData.id)}
+                                        selectables={getStatusesFromCurrentStatus(formData.status, formData.id)}
                                         onChange={handleInputChange}
                                     />
                                 </Grid>

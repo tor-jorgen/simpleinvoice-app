@@ -6,7 +6,7 @@ import RequiredLabel from "./RequiredLabel";
 const Selector = ({name, current, labelKey, required, disabled, selectables, onChange}) => {
     const {t} = useTranslation();
     return (
-        <FormControl fullWidth margin="normal">
+        <FormControl fullWidth>
             {required ?
                 <InputLabel>
                     <RequiredLabel label={t(labelKey)}/>

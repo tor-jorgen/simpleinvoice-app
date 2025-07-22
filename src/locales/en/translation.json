@@ -14,9 +14,6 @@
       "title": "Error!"
     }
   },
-  "currency": {
-    "symbol": "£"
-  },
   "select_status": {
     "label": "Status"
   },
@@ -391,6 +388,11 @@
     "PAID": "Paid",
     "REPLACED": "Replaced",
     "CANCELLED": "Cancelled"
+  },
+  "currency": {
+    "NOK": "NOK",
+    "EUR": "€",
+    "NONE": "None"
   },
   "buttons": {
     "ok": "OK",
