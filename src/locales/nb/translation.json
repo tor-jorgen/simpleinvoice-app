@@ -263,7 +263,7 @@
     "import_households_button": "Importer",
     "error": {
       "no_file_selected": "Ingen fil er valgt",
-      "import_error": "Import av brukere feilet!"
+      "import_household": "Import av husstander feilet!"
     }
   },
   "generate_invoices": {
@@ -312,6 +312,7 @@
     "edit": "Rediger merkelapp",
     "form": {
       "name": "Navn",
+      "name_help": "Gi den et unikt navn, slik at den kan søkes på",
       "inactive": "Deaktivert",
       "create": "Lag ny merkelapp",
       "update": "Oppdater merkelapp"

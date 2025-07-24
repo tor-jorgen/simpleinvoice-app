@@ -263,7 +263,7 @@
     "import_households_button": "Import",
     "error": {
       "no_file_selected": "No file selected",
-      "import_error": "Failed to import users!"
+      "import_household": "Failed to import households!"
     }
   },
   "generate_invoices": {
@@ -312,6 +312,7 @@
     "edit": "Edit Tag",
     "form": {
       "name": "Name",
+      "name_help": "Give it a unique name, so you can search for it",
       "inactive": "Inactive",
       "create": "Create Tag",
       "update": "Update Tag"
