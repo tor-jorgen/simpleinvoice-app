@@ -340,7 +340,7 @@ function Products() {
                                             inputRef={node => codeInputRef.current = node}
                                         />
                                     </Grid>
-                                    <Grid size={{xs: 10, sm: 5}}>
+                                    <Grid size={{xs: 12, sm: 6}}>
                                         <TextField
                                             name="name"
                                             label={RequiredLabel({label: t('products.form.name')})}

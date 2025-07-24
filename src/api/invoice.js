@@ -60,15 +60,19 @@ const toJson = (invoice) => {
         due_date: invoice.dueDate instanceof Date ? invoice.dueDate.toISOString() : invoice.dueDate,
         finalized_date: dateToString(invoice.finalizedDate),
         household_id: invoice.householdId,
+        price: fromLocalizedNumber(invoice.totalPrice),
+        tax: 0.0,
         total_price: fromLocalizedNumber(invoice.totalPrice),
-        currency: 'EUR',
+        currency: invoice.currency || 'NOK',
         invoice_lines: (invoice.lines || []).map((line, index) => ({
             id: line.id || null,
             line_number: index + 1,
             product_id: line.productId,
             quantity: parseInt(line.quantity, 10),
+            price: fromLocalizedNumber(line.totalPrice),
+            tax: 0.0,
             total_price: fromLocalizedNumber(line.totalPrice),
-            currency: line.currency || 'EUR'
+            currency: line.currency || 'NOK'
         })),
         tags: invoice.tags,
     });
@@ -85,14 +89,18 @@ const upsertInvoice = async (invoice, id) => {
 const generateInvoices = async (invoiceData, email) => {
     const json = {
         due_date: invoiceData.dueDate.toISOString(),
+        price: invoiceData.invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
+        tax: 0.0,
         total_price: invoiceData.invoiceLines.reduce((acc, line) => acc + line.totalPrice, 0),
-        currency: 'EUR',
+        currency: 'NOK',
         invoice_lines: invoiceData.invoiceLines.map((line, index) => ({
             line_number: index + 1,
             product_id: line.productId,
             quantity: line.quantity,
+            price: line.totalPrice,
+            tax: 0.0,
             total_price: line.totalPrice,
-            currency: 'EUR'
+            currency: 'NOK'
         })),
         household_ids: invoiceData.householdIds,
         tags: invoiceData.tags,

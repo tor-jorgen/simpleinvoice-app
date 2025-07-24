@@ -26,16 +26,17 @@ function Maintenance() {
     };
 
     const handleSubmit = (e) => {
+         e.preventDefault();
         const reader = new FileReader();
         reader.onload = async (e) => {
             const content = e.target.result;
             setImporting(true);
-            const response = await importHouseholds(content);
+            const response = await importHouseholds(content, linesToSkip, selectedTags);
             if (response.ok) {
                 // Display the imported households
                 navigate('/households', {state: {ids: response.list}});
             } else {
-                setErrorDialog({open: true, messageKey: 'maintenance.error.import_error'});
+                setErrorDialog({open: true, messageKey: 'maintenance.error.import_household'});
             }
             setImporting(false);
         };

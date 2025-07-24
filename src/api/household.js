@@ -75,16 +75,17 @@ const importHouseholds = async (households, linesToSkip, selectedTags) => {
         if (!response.ok) {
             const errorText = await response.text();
             result.ok = false;
+            result.errorCodes = JSON.parse(errorText)?.errors?.map(error => error.code);
             result.errorText = errorText;
-            console.error('Failed to import users:', errorText);
+            console.error('Failed to import households:', errorText);
         } else {
             const households = await response.json();
             result.list = households.household_ids
         }
     } catch (e) {
-        console.error('Failed to import users:', e);
+        console.error('Failed to import households:', e);
         result.ok = false;
-        result.errorText = 'Failed to import users';
+        result.errorText = 'Failed to import households';
     }
     return result;
 };

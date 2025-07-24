@@ -1,5 +1,17 @@
 # Simple Invoice App
 
+## Requirements
+
+* Node.js
+* NPM
+
+
+## Install dependencies
+```sh
+npm install
+
+``` 
+
 ## Fonts & icons
 
 * https://fonts.google.com

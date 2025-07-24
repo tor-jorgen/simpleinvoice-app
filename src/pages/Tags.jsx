@@ -224,7 +224,7 @@ function Tags() {
                                 gutterBottom>{editingId !== null ? t('tags.edit') : t('tags.register')}</Typography>
                     <form onSubmit={handleSubmit}>
                         <Grid container spacing={2}>
-                            <Grid size={{xs: 8, sm: 4}}>
+                            <Grid size={{xs: 10, sm: 5}}>
                                 <TextField
                                     name="name"
                                     label={RequiredLabel({label: t('tags.form.name')})}
@@ -232,7 +232,7 @@ function Tags() {
                                     onChange={handleTagChange}
                                     fullWidth
                                     error={!!errors.name}
-                                    helperText={!!errors.name ? t('common.required') : ''}
+                                    helperText={!!errors.name ? t('common.required') : t('tags.form.name_help')}
                                     disabled={loadError}
                                     inputRef={nameInputRef}
                                 />

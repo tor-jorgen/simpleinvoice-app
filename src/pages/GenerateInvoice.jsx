@@ -15,7 +15,7 @@ import useProducts from "../api/product";
 import {DatePicker} from "@mui/x-date-pickers/DatePicker";
 import {getLocale, toLocalizedCurrency} from "../utils/localUtils";
 import {focusItem} from "../utils/domUtil";
-import {handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
+import {handleUpdate, handleAddToArray, handleRemoveFromArray, handleReplaceArray, handleUpdateArray} from "../utils/stateUtils";
 import Checkbox from '@mui/material/Checkbox';
 import {generateInvoices} from "../api/invoice";
 import SpinnerButton from "../components/SpinnerButton";
@@ -161,10 +161,7 @@ function GenerateInvoice() {
 
     const handleUpdateEmail = (e) => {
         const {name, value} = e.target;
-        setEmail(prev => ({
-            ...prev,
-            [name]: value
-        }));
+        handleUpdate(setEmail, name, value);
     };
 
     const validate = () => {
@@ -405,7 +402,7 @@ function GenerateInvoice() {
                                             <Grid size={{xs: 12, sm: 12}}>
                                                 <TextField
                                                     fullWidth
-                                                    name={'emailSubject'}
+                                                    name={'subject'}
                                                     label={t('generate_invoices.email_subject')}
                                                     type="text"
                                                     value={email.subject}
@@ -420,7 +417,7 @@ function GenerateInvoice() {
                                                     fullWidth
                                                     multiline
                                                     minRows={4}
-                                                    name={'emailText'}
+                                                    name={'text'}
                                                     label={t('generate_invoices.email_text')}
                                                     type="text"
                                                     value={email.text}
