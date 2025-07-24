@@ -293,7 +293,7 @@ function Users() {
                 <Typography variant="h4" gutterBottom>{t('users.title')}</Typography>
                 {usersLoadError && (
                     <Typography color="error" sx={{mb: 0}}>
-                        {t('common.server_unavailable')}
+                        {t('common.error.server_unavailable')}
                     </Typography>
                 )}
             </Paper>
