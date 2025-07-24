@@ -10,7 +10,6 @@
     },
     "error": {
       "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
-      "load_failed": "Kunne ikke hente data fra server. Vennligst sjekk tilkoblingen og prøv igjen.",
       "title": "Feil!"
     }
   },

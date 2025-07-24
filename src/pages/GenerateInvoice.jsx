@@ -258,7 +258,7 @@ function GenerateInvoice() {
                         )}
                         {loadError && (
                             <Typography color="error" sx={{mb: 0}}>
-                                {t('common.error.load_failed')}
+                                {t('common.error.server_unavailable')}
                             </Typography>
                         )}
                     </Paper>
