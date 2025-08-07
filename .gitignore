@@ -1,6 +1,7 @@
-/.idea
-/build
-/node_modules
+.env
+.idea
+dist
+node_modules
 .env.local
 .env.development.local
 .env.test.local
