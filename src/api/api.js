@@ -1,4 +1,4 @@
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = process.env.VITE_API_BASE_URL || 'http://localhost:8080';
 
 const getResultTemplate = () => {
     return {
@@ -87,7 +87,7 @@ const upsertItem = async (apiName, urlPath, item, toJson, fromJson, id) => {
             headers: {
                 'Content-Type': 'application/json',
                 'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
             },
             body: toJson(item),
         });
@@ -131,7 +131,7 @@ const deleteItem = async (apiName, urlPath, id) => {
             headers: {
                 'Content-Type': 'application/json',
                 'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
             }
         });
         result.status = response.status;

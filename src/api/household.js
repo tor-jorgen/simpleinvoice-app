@@ -68,7 +68,7 @@ const importHouseholds = async (households, linesToSkip, selectedTags) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
             },
             body: JSON.stringify({lines_to_skip: linesToSkip, tags: selectedTags, households: households}),
         });

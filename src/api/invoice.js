@@ -116,7 +116,7 @@ const generateInvoices = async (invoiceData, email) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
             },
             body: JSON.stringify(json),
         });
