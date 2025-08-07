@@ -38,7 +38,8 @@
 35. How to handle products that change their price? Old invoices should not be changed.
 36. Add tax and currency to invoice pages
 37. Align invoice total with invoice line total
-38. Replace react-scripts because of vulnerabilities
+~~38. Replace react-scripts because of vulnerabilities~~
 39. Set currency
 40. Set tax and total price
 41. Make it clear when a limited number of items are shown
+42. Do not run Docker container as root

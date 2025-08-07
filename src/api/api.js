@@ -1,4 +1,5 @@
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+const CSRF_TOKEN = import.meta.env.VITE_CSRF_TOKEN || null;
 
 const getResultTemplate = () => {
     return {
@@ -19,7 +20,7 @@ const getResultTemplate = () => {
  * @param urlPath path to endpoint
  * @param listPropertyName name of property in the result that contains the list of items
  * @param fromJson function to convert from JSON to format expected by recipient
- * @param activeOnly `true` if only active items shouldbe fetched. Default `false` fetches all
+ * @param activeOnly `true` if only active items should be fetched. Default `false` fetches all
  * @param ids if given, only these IDs will be fetched
  * @param isArray set to `true` if an array is expected, else set to `false`
  * @returns {Promise<{ok: boolean, status: number, statusText: string, item: {}, errorText: string}>}
@@ -87,7 +88,7 @@ const upsertItem = async (apiName, urlPath, item, toJson, fromJson, id) => {
             headers: {
                 'Content-Type': 'application/json',
                 'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': CSRF_TOKEN,
             },
             body: toJson(item),
         });
@@ -131,7 +132,7 @@ const deleteItem = async (apiName, urlPath, id) => {
             headers: {
                 'Content-Type': 'application/json',
                 'Origin': window.location.origin,
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.REACT_APP_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': CSRF_TOKEN,
             }
         });
         result.status = response.status;
@@ -154,4 +155,4 @@ const deleteItem = async (apiName, urlPath, id) => {
 const stripEmpty = (str) => (str && str.trim() !== '' ? str : null);
 
 export default API_BASE_URL;
-export {getItems, upsertItem, deleteItem, getResultTemplate, stripEmpty};
+export {CSRF_TOKEN, getItems, upsertItem, deleteItem, getResultTemplate, stripEmpty};
