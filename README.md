@@ -12,7 +12,7 @@ docker build -t simpleinvoive-app:latest .
 
 ### Requirements
 
-* Node.js
+* Node.js 20+
 * NPM
 * Docker
 
@@ -28,13 +28,19 @@ npm install
 Run the following command:
 
 `````shell
-npm run start
+npm run dev
 `````
 
 This will start up the application at `http://localhost:3000` in your default browser.
 
 **Note!** You also need to run the backend.
 See [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server) for more information.
+
+SOmetimes the application does not pick up changes. Then you can try to run the following command first:
+
+```sh
+rm -rf node_modules/.vite
+```
 
 ## Build Docker Image
 

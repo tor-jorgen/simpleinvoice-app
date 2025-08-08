@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import API_BASE_URL, {deleteItem, getItems, getResultTemplate, stripEmpty, upsertItem} from "./api";
+import API_BASE_URL, {CSRF_TOKEN, deleteItem, getItems, getResultTemplate, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -68,7 +68,7 @@ const importHouseholds = async (households, linesToSkip, selectedTags) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': CSRF_TOKEN,
             },
             body: JSON.stringify({lines_to_skip: linesToSkip, tags: selectedTags, households: households}),
         });

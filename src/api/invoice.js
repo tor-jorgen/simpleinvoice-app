@@ -1,6 +1,6 @@
 import {dateToString, parseDate} from "../utils/dateUtils";
 import {fromLocalizedNumber} from "../utils/localUtils";
-import API_BASE_URL, {getItems, getResultTemplate, upsertItem} from "./api";
+import API_BASE_URL, {CSRF_TOKEN, getItems, getResultTemplate, upsertItem} from "./api";
 
 const fromJson = (json) => {
     return {
@@ -116,7 +116,7 @@ const generateInvoices = async (invoiceData, email) => {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-SIMPLEINVOICE-CSRF-TOKEN': process.env.VITE_CSRF_TOKEN,
+                'X-SIMPLEINVOICE-CSRF-TOKEN': CSRF_TOKEN,
             },
             body: JSON.stringify(json),
         });
