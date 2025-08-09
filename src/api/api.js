@@ -1,5 +1,5 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
-const CSRF_TOKEN = import.meta.env.VITE_CSRF_TOKEN || 'a02d94a4-0408-4153-af18-8d26d0966dfe';
+const CSRF_TOKEN = import.meta.env.VITE_CSRF_TOKEN || null;
 
 const getResultTemplate = () => {
     return {

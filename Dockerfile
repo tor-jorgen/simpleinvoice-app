@@ -1,5 +1,9 @@
 # Stage 1: Build the React app
-FROM node:18 AS builder
+FROM node:22-alpine AS builder
+ARG API_BASE_URL
+ARG CSRF_TOKEN
+ENV VITE_API_BASE_URL=$API_BASE_URL
+ENV VITE_CSRF_TOKEN=$CSRF_TOKEN
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
