@@ -1,22 +1,52 @@
 # Simple Invoice App
 
+The Simple Invoice App is a web application for managing invoices.
+
+It is built with React and Vite. It uses the API provided
+by  [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server).
+
+It started as [SimpleInvoice](https://github.com/tor-jorgen/simpleinvoice) - a simple command line tool.
+
+## Features
+
+* Register households
+* Register products
+* Register invoices
+* Generate and send invoices by email for households
+
+The following languages are currently supported:
+
+* English
+* Norwegian (bokmål)
+
 ## Run application
 
-You need to build the application (Docker image) before the first run. Run the following from the command line:
-
-````shell
-docker build -t simpleinvoive-app:latest .
-````
+The complete Simple Invoice system is run from the server. Have a look at the server for information about how to run
+how to run Simple Invoice.
 
 ## Development
 
 ### Requirements
 
 * Node.js 20+
-* NPM
-* Docker
+
+## Install required software
+
+This document assumes that Windows Subsystem for Linux (WSL) with Ubuntu is used to run the application on Windows.
+
+Go to the Ubuntu terminal and run the following commands to install Node Version Manager (NVM) and Node.js 22 (with
+NPM):
+
+```sh
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
+source ~/.nvm/nvm.sh
+nvm install 22
+nvm use 22
+```
 
 ### Install dependencies
+
+Run the following command to install the required dependencies from the root folder of the project:
 
 ```sh
 npm install
@@ -25,110 +55,30 @@ npm install
 
 ### Run application
 
-Run the following command:
+Run the following command from the root folder of the project:
 
 `````shell
 npm run dev
 `````
 
-This will start up the application at `http://localhost:3000` in your default browser.
+This will start up the application at `http://localhost:5173` in your default browser.
 
 **Note!** You also need to run the backend.
 See [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server) for more information.
 
-SOmetimes the application does not pick up changes. Then you can try to run the following command first:
+Sometimes the application does not pick up changes. Then you can try to run the following command first:
 
 ```sh
 rm -rf node_modules/.vite
 ```
 
-## Build Docker Image
+## Docker Image
+
+The `Dockerfile` provided is used when running the SimpleInvoice system from the server. The image will be then be
+automatically built.
 
 ## Fonts & icons
 
-* https://fonts.google.com
-* https://www.svgrepo.com
+The following fonts and icons are being used in the application:
 
-# Getting Started with Create React App
-
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
-
-## Available Scripts
-
-In the project directory, you can run:
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-### `npm test`
-
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more
-information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will
-remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right
-into your project so you have full control over them. All of the commands except `eject` will still work, but they will
-point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you
-shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't
-customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in
-the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved
-here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+* https://fonts.googleapis.com
