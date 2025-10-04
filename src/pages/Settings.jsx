@@ -32,14 +32,14 @@ const Settings = () => {
         if (response.ok) {
             setSettingsFn(settings); // Update SettingsContext
         } else {
-            setErrorDialog({open: true, message: 'settings.error.update'});
+            setErrorDialog({open: true, messageKey: 'settings.error.update'});
             console.error('Could not update settings context: ', e);
         }
         setSaving(false);
     };
 
     const closeErrorDialog = () => {
-        setErrorDialog({open: false, message: ''});
+        setErrorDialog({open: false, messageKey: ''});
     };
 
     const isServerSettings = settings.id !== '';

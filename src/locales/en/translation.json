@@ -18,7 +18,7 @@
   },
   "enhanced_table": {
     "selected": "Selected",
-    "rows_per_page": "Row per page",
+    "rows_per_page": "Rows per page",
     "edit_tooltip": "Edit",
     "delete_tooltip": "Delete",
     "doc_tooltip": "Show invoice document"
