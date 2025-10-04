@@ -19,6 +19,8 @@ import Maintenance from "./pages/Maintenance";
 import Tags from "./pages/Tags";
 import {SettingsProvider} from "./settings/SettingsContext";
 
+const applicationName = 'Simple Invoice 1.0.0'
+
 function HomePage() {
     const theme = useTheme();
     const {t} = useTranslation();
@@ -97,7 +99,7 @@ function Header({isLoggedIn, onLogout, collapsed = false}) {
                 pointerEvents: 'none',
                 userSelect: 'none'
             }}>
-                Simple Invoice v. 0.10.0
+                <h1>{applicationName}</h1>
             </Typography>
             <Box>
                 <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
