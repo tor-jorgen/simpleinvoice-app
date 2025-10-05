@@ -6,7 +6,7 @@ import {useTranslation} from 'react-i18next';
 import SearchableSelect from '../components/SearchableSelect';
 import TagControl from '../components/TagControl';
 import EnhancedTable, {Align, CellType, Order} from "../components/EnhancedTable";
-import {SettingsContext} from '../settings/SettingsContext';
+import {useSettings} from '../api/settings';
 import {AdapterDateFns} from '@mui/x-date-pickers/AdapterDateFns';
 import {LocalizationProvider} from '@mui/x-date-pickers/LocalizationProvider';
 import {dateAddDays} from '../utils/dateUtils'
@@ -78,10 +78,13 @@ const initialInvoiceLine = {productId: '', quantity: 1, totalPrice: 0};
 function GenerateInvoice() {
     const {t} = useTranslation();
     const navigate = useNavigate();
-    const {settings, loading: loadingSettings} = useContext(SettingsContext);
+
+    const settings = useSettings();
+    const products = useProducts(true);
+    const households = useHouseholds(true);
 
     const initialFormState = {
-        dueDate: dateAddDays(settings.defaultDueDays),
+        dueDate: dateAddDays(settings?.item?.defaultDueDays || 0),
         tags: [],
         invoiceLines: [initialInvoiceLine],
         totalPrice: 0,
@@ -91,8 +94,8 @@ function GenerateInvoice() {
 
     // To slow when having this in 'formState', since typing requires a fast state
     const initialEmail = {
-        subject: settings.defaultEmailSubject,
-        text: settings.defaultEmailText,
+        subject: settings?.item?.defaultEmailSubject || '',
+        text: settings?.item?.defaultEmailText || '',
     };
 
     const [formData, setFormData] = useState(initialFormState);
@@ -108,12 +111,14 @@ function GenerateInvoice() {
     const productInputRefs = useRef([]);
     const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
 
-    const products = useProducts(true);
-    const households = useHouseholds(true);
-
-    const loading = loadingSettings || !products?.list || !households?.list
-    const loadError = (products && !products.ok) || (households && !households.ok)
+    const loading = !settings?.item || !products?.list || !households?.list;
+    const loadError = (settings && !settings.ok) || (products && !products.ok) || (households && !households.ok);
     const disabled = loading || loadError || submitting;
+
+    useEffect(() => {
+        setFormData(initialFormState);
+        setEmail(initialEmail);
+    }, [settings]);
 
     useEffect(() => {
         if (shouldFocusDueDate) {

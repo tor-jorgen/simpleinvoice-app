@@ -1,3 +1,4 @@
+import {useEffect, useState} from "react";
 import {getItems, stripEmpty, upsertItem} from "./api";
 
 const fromJson = (json) => {
@@ -29,5 +30,15 @@ const updateSettings = async (settings) => {
     return upsertItem('settings', 'settings', settings, toJson, fromJson, settings.id);
 }
 
+const useSettings = () => {
+    const [state, setState] = useState(null);
+    useEffect(() => {
+        getSettings().then(result => {
+            setState(result);
+        });
+    }, []);
+    return state;
+}
+
 export default getSettings;
-export {updateSettings};
+export {updateSettings, useSettings};
