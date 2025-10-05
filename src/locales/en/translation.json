@@ -234,7 +234,6 @@
   },
   "settings": {
     "title": "Settings",
-    "loading": "Loading...",
     "invoice_settings": "Invoice Settings",
     "default_due_days": "Default Due Days",
     "default_due_days_help": "Number of days until invoice is due",

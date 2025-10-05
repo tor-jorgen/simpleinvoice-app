@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, Container, Grid, Paper, TextField, Typography,} from '@mui/material';
+import {Box, CircularProgress, Container, Grid, Paper, TextField, Typography,} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
@@ -8,9 +8,18 @@ import ErrorDialog from "../components/ErrorDialog";
 import Selector from "../components/Selector";
 import {getCurrencies} from "../model/Currency";
 
+const initialFormState = {
+    id: '',
+    defaultDueDays: 0,
+    lastInvoiceNumber: 0,
+    defaultCurrency: '',
+    defaultEmailSubject: '',
+    defaultEmailText: '',
+};
+
 const Settings = () => {
     const {t} = useTranslation();
-    const [settings, setSettings] = useState({});
+    const [settings, setSettings] = useState(initialFormState);
     const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
@@ -46,13 +55,22 @@ const Settings = () => {
         setErrorDialog({open: false, messageKey: ''});
     };
 
-    if (!settings) return <Typography>{t('settings.loading')}</Typography>;
-
     return (
         <Container maxWidth="md" sx={{mt: 2}}>
             <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('settings.title')}</Typography>
+                    {!settings.id && (
+                        <CircularProgress
+                            size={48}
+                            sx={{
+                                color: 'primary.main',
+                                position: 'absolute',
+                                top: '50%',
+                                left: '50%',
+                            }}
+                        />
+                    )}
                     {loadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('common.error.server_unavailable')}
