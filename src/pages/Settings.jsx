@@ -4,7 +4,7 @@ import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
 import {SettingsContext} from "../settings/SettingsContext";
-import {updateSettings} from "../api/settings";
+import getSettings, {updateSettings} from "../api/settings";
 import ErrorDialog from "../components/ErrorDialog";
 import Selector from "../components/Selector";
 import {getCurrencies} from "../model/Currency";
@@ -13,11 +13,18 @@ const Settings = () => {
     const {t} = useTranslation();
     const {settings: initialSettings, loading, setSettingsFn} = useContext(SettingsContext)
     const [settings, setSettings] = useState(initialSettings);
+    const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
     const dueDaysRef = useRef(null);
 
     useEffect(() => {
+        if (settings.id == '') {
+            // Settings were not loaded. This will happen if the user refreshes the page
+            getSettings().then(result => {
+                result.ok ? setSettings(result.item) : setLoadError(true);
+            })
+        }
         focusItem(dueDaysRef);
     }, []);
 
@@ -42,8 +49,6 @@ const Settings = () => {
         setErrorDialog({open: false, messageKey: ''});
     };
 
-    const isServerSettings = settings.id !== '';
-
     if (loading) return <Typography>{t('settings.loading')}</Typography>;
 
     return (
@@ -51,7 +56,7 @@ const Settings = () => {
             <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                 <Paper sx={{p: 3}}>
                     <Typography variant="h4" gutterBottom>{t('settings.title')}</Typography>
-                    {!isServerSettings && (
+                    {loadError && (
                         <Typography color="error" sx={{mb: 0}}>
                             {t('common.error.server_unavailable')}
                         </Typography>
@@ -78,7 +83,7 @@ const Settings = () => {
                                         inputProps={{min: 1}}
                                         helperText={t('settings.default_due_days_help')}
                                         sx={{width: 200}}
-                                        disabled={!isServerSettings}
+                                        disabled={loadError}
                                         inputRef={dueDaysRef}
                                     />
                                 </Grid>
@@ -92,7 +97,7 @@ const Settings = () => {
                                         inputProps={{min: 0}}
                                         helperText={t('settings.last_invoice_number_help')}
                                         sx={{width: 200}}
-                                        disabled={!isServerSettings}
+                                        disabled={loadError}
                                     />
                                 </Grid>
                                 <Grid size={{xs: 4, sm: 2}}>
@@ -101,7 +106,7 @@ const Settings = () => {
                                         current={settings.defaultCurrency}
                                         labelKey={'settings.default_currency'}
                                         required
-                                        disabled={!isServerSettings}
+                                        disabled={loadError}
                                         selectables={getCurrencies()}
                                         onChange={handleChange}
                                     />
@@ -120,7 +125,7 @@ const Settings = () => {
                                             type="text"
                                             value={settings.defaultEmailSubject}
                                             onChange={handleChange}
-                                            disabled={!isServerSettings}
+                                            disabled={loadError}
                                         />
                                     </Grid>
                                     <Grid size={{xs: 12, sm: 12}} mt={2}>
@@ -133,14 +138,14 @@ const Settings = () => {
                                             type="text"
                                             value={settings.defaultEmailText}
                                             onChange={handleChange}
-                                            disabled={!isServerSettings}
+                                            disabled={loadError}
                                         />
                                     </Grid>
                                 </Grid>
                             </Grid>
                             <Grid mt={2}>
                                 <SpinnerButton name={t('buttons.save')} busy={saving}
-                                               disabled={saving || !isServerSettings}/>
+                                               disabled={saving || loadError}/>
                             </Grid>
                         </Paper>
                     </Grid>

@@ -8,6 +8,7 @@ import {DatePicker} from '@mui/x-date-pickers/DatePicker';
 import {
     Box,
     Button,
+    CircularProgress,
     Container,
     FormControl,
     Grid,
@@ -34,26 +35,19 @@ import {
 } from "../utils/stateUtils";
 import ErrorDialog from "../components/ErrorDialog";
 import RequiredLabel, {REQUIRED_COLOR} from "../components/RequiredLabel";
-import {SettingsContext} from "../settings/SettingsContext";
 import useProducts from "../api/product";
 import useHouseholds from "../api/household";
+import {useSettings} from '../api/settings';
 import {getInvoices, upsertInvoice} from "../api/invoice";
 import {getLocale, toLocalizedCurrency, toLocalizedDate} from "../utils/localUtils";
 import InvoiceStatus, {getInvoiceStatusLabelKey, getStatusesFromCurrentStatus} from "../model/InvoiceStatus";
 import Selector from "../components/Selector";
+import SpinnerButton from "../components/SpinnerButton";
 
 const defaultStatus = InvoiceStatus.CREATED;
 const NO_OF_ROWS_PER_PAGE = 'invoices.noOfRowsPerPage';
 
 const columns = [
-    // {
-    //     id: 'checkbox',
-    //     type: CellType.CHECKBOX,
-    //     disablePadding: false,
-    //     label: '',
-    //     align: Align.NONE,
-    //     filterable: false,
-    // },
     {
         id: 'invoiceNumber',
         type: CellType.TEXT,
@@ -158,17 +152,16 @@ function Invoices() {
     const {t} = useTranslation();
     const theme = useTheme();
     const location = useLocation();
-    const {settings} = useContext(SettingsContext);
 
-    // Data loaded from backend
+    const settings = useSettings();
     const products = useProducts(true);
     const households = useHouseholds(true);
-    const [invoices, setInvoices] = useState([]);
 
+    const [submitting, setSubmitting] = useState(false);
+    const [invoices, setInvoices] = useState([]);
     const [selectedItems, setSelectedItems] = useState([]);
     const [disabledRow, setDisabledRow] = useState(null);
 
-    // Dialogs
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: null});
     const [pdfDocumentUrl, setPdfDocumentUrl] = useState(null);
 
@@ -204,6 +197,10 @@ function Invoices() {
         const ref = productInputRefs.current[idx];
         if (ref) ref.focus();
     };
+
+    useEffect(() => {
+        resetForm();
+    }, [settings]);
 
     useEffect(() => {
         if (shouldFocusProduct && productInputRefs.current.length > 0) {
@@ -246,6 +243,13 @@ function Invoices() {
         }
     }, [formData.lines]);
 
+    const loading = !settings?.item || !products?.list || !households?.list;
+    if ((settings && !settings.ok) || (products && !products.ok) || (households && !households.ok)) {
+        setLoadError(true);
+    }
+    const disabled = loading || loadError || submitting;
+
+
     const handleInputChange = (e) => {
         handleUpdate(setFormData, e.target.name, e.target.value);
     };
@@ -263,7 +267,7 @@ function Invoices() {
     };
 
     const getInitialDueDate = (generatedTime) => {
-        return addDays(generatedTime, settings.defaultDueDays);
+        return addDays(generatedTime, settings?.item?.defaultDueDays || 0);
     };
 
     const addProductLine = () => {
@@ -341,6 +345,7 @@ function Invoices() {
 
     const upsert = async (invoice, id, cleanup) => {
         setDisabledRow(id);
+        setSubmitting(true);
         try {
             const response = await upsertInvoice(invoice, id);
             if (!response.ok) {
@@ -366,6 +371,7 @@ function Invoices() {
             setErrorDialog({open: true, messageKey: id ? 'invoices.error.update' : 'invoices.error.register'})
         } finally {
             setDisabledRow(null);
+            setSubmitting(false);
         }
     }
 
@@ -448,6 +454,17 @@ function Invoices() {
                 <Box sx={{mx: 'auto', mt: 2, mb: 2}}>
                     <Paper>
                         <Typography variant="h4" gutterBottom>{t('invoices.title', 'Register Invoices')}</Typography>
+                        {loading && (
+                            <CircularProgress
+                                size={48}
+                                sx={{
+                                    color: 'primary.main',
+                                    position: 'absolute',
+                                    top: '50%',
+                                    left: '50%',
+                                }}
+                            />
+                        )}
                         {loadError && (
                             <Typography color="error" sx={{mb: 0}}>
                                 {t('server_unavailable', 'Server unavailable. Please try again later.')}
@@ -467,14 +484,14 @@ function Invoices() {
                                         value={formData.invoice_number}
                                         onChange={handleInputChange}
                                         fullWidth
-                                        disabled
+                                        disabled={true}
                                         InputLabelProps={{required: false}}
                                     />
                                 </Grid>
                                 <Grid>
                                     <FormControl fullWidth sx={{minWidth: 300}}
                                                  error={!!validationErrors.household}
-                                                 disabled={loadError}>
+                                                 disabled={disabled}>
                                         <SearchableSelect
                                             options={households?.list ? households.list.map(h => ({
                                                 label: h.name,
@@ -488,7 +505,7 @@ function Invoices() {
                                                 }
                                             })}
                                             label={RequiredLabel({label: t('invoices.form.household')})}
-                                            disabled={loadError}
+                                            disabled={disabled}
                                             error={!!validationErrors.household}
                                             helperText={validationErrors.household}
                                             name="household"
@@ -502,7 +519,7 @@ function Invoices() {
                                         current={formData.status}
                                         labelKey={'invoices.form.status'}
                                         required
-                                        disabled={loadError}
+                                        disabled={disabled}
                                         selectables={getStatusesFromCurrentStatus(formData.status, formData.id)}
                                         onChange={handleInputChange}
                                     />
@@ -537,13 +554,13 @@ function Invoices() {
                                                 fullWidth: true,
                                                 error: !!validationErrors.dueDate,
                                                 helperText: !!validationErrors.dueDate ? t('invoices.form.required') : '',
-                                                disabled: loadError
+                                                disabled: disabled
                                             }
                                         }}
                                     />
                                 </Grid>
                                 <Grid size={{xs: 8, sm: 4}}>
-                                    <TagControl sx={{minWidth: 500}} disabled={loadError}
+                                    <TagControl sx={{minWidth: 500}} disabled={disabled}
                                                 label={t('invoices.form.tags', 'Tags')}
                                                 selectedTags={formData.tags} onChange={handleTagsChanged}/>
                                 </Grid>
@@ -564,7 +581,7 @@ function Invoices() {
                                                     <Grid size={{xs: 8, sm: 4}}>
                                                         <FormControl fullWidth sx={{flexGrow: 1}}
                                                                      error={!!validationErrors[`product-${index}-productId`]}
-                                                                     disabled={loadError}>
+                                                                     disabled={disabled}>
                                                             <SearchableSelect
                                                                 options={products?.list ? products.list.map(p => ({
                                                                     label: p.name,
@@ -573,7 +590,7 @@ function Invoices() {
                                                                 value={line.productId}
                                                                 onChange={val => handleProductChange(index, val)}
                                                                 label={t('invoices.form.products.product')}
-                                                                disabled={loadError}
+                                                                disabled={disabled}
                                                                 error={!!validationErrors[`product-${index}-productId`]}
                                                                 helperText={validationErrors[`product-${index}-productId`]}
                                                                 name={`product-${index}-productId`}
@@ -593,7 +610,7 @@ function Invoices() {
                                                             sx={{width: 100}}
                                                             error={!!validationErrors[`product-${index}-quantity`]}
                                                             helperText={!!validationErrors[`product-${index}-quantity`] ? t('invoices.form.required') : ''}
-                                                            disabled={loadError}
+                                                            disabled={disabled}
                                                         />
                                                     </Grid>
                                                     <Grid>
@@ -608,7 +625,7 @@ function Invoices() {
                                                         <IconButton
                                                             onClick={() => removeProductLine(index)}
                                                             sx={{ml: 1}}
-                                                            disabled={loadError}
+                                                            disabled={disabled}
                                                         >
                                                             <DeleteIcon/>
                                                         </IconButton>
@@ -628,7 +645,7 @@ function Invoices() {
                                         color="primary"
                                         onClick={addProductLine}
                                         sx={{mb: 2}}
-                                        disabled={loadError}
+                                        disabled={disabled}
                                     >
                                         {t('invoices.form.products.add')}
                                     </Button>
@@ -639,7 +656,7 @@ function Invoices() {
                                         color="secondary"
                                         sx={{mb: 2}}
                                         onClick={clearLastLine()}
-                                        disabled={loadError || formData.lines.length === 0}
+                                        disabled={disabled || formData.lines.length === 0}
                                     >
                                         {t('invoices.form.products.clear')}
                                     </Button>
@@ -658,25 +675,20 @@ function Invoices() {
                             </Grid>
                             <Grid container spacing={2}>
                                 <Grid>
-                                    <Button
-                                        type="submit"
-                                        variant="contained"
-                                        sx={{backgroundColor: theme.palette.custom.invoices}}
-                                        disabled={loadError}
-                                    >
-                                        {editingId !== null ? t('invoices.form.edit') : t('invoices.form.add')}
-                                    </Button>
+                                    <SpinnerButton
+                                        name={editingId !== null ? t('invoices.form.edit') : t('invoices.form.add')}
+                                        busy={submitting}
+                                        disabled={disabled}/>
                                 </Grid>
-                                <Button
-                                    variant="outlined"
-                                    color="secondary"
-                                    onClick={clearForm}
-                                    disabled={loadError}
-                                >
-                                    {t('invoices.form.clear')}
-                                </Button>
                                 <Grid>
-
+                                    <Button
+                                        variant="outlined"
+                                        color="secondary"
+                                        onClick={clearForm}
+                                        disabled={disabled}
+                                    >
+                                        {t('invoices.form.clear')}
+                                    </Button>
                                 </Grid>
                             </Grid>
                         </form>
@@ -689,7 +701,7 @@ function Invoices() {
                                    rows={toInvoiceLines()}
                                    initialOrderBy={'invoiceNumber'}
                                    initialOrder={Order.DESCENDING}
-                                   isDisabled={loadError}
+                                   isDisabled={disabled}
                                    disabledRow={disabledRow}
                                    isRowSelectable={false}
                                    canEdit={(invoiceId) => {

@@ -99,7 +99,7 @@ function Header({isLoggedIn, onLogout, collapsed = false}) {
                 pointerEvents: 'none',
                 userSelect: 'none'
             }}>
-                <h1>{applicationName}</h1>
+                {applicationName}
             </Typography>
             <Box>
                 <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
