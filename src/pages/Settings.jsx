@@ -3,7 +3,6 @@ import {Box, Container, Grid, Paper, TextField, Typography,} from '@mui/material
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
-import {SettingsContext} from "../settings/SettingsContext";
 import getSettings, {updateSettings} from "../api/settings";
 import ErrorDialog from "../components/ErrorDialog";
 import Selector from "../components/Selector";
@@ -11,20 +10,16 @@ import {getCurrencies} from "../model/Currency";
 
 const Settings = () => {
     const {t} = useTranslation();
-    const {settings: initialSettings, loading, setSettingsFn} = useContext(SettingsContext)
-    const [settings, setSettings] = useState(initialSettings);
+    const [settings, setSettings] = useState({});
     const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
     const dueDaysRef = useRef(null);
 
     useEffect(() => {
-        if (settings.id == '') {
-            // Settings were not loaded. This will happen if the user refreshes the page
-            getSettings().then(result => {
-                result.ok ? setSettings(result.item) : setLoadError(true);
-            })
-        }
+        getSettings().then(result => {
+            result.ok ? setSettings(result.item) : setLoadError(true);
+        })
         focusItem(dueDaysRef);
     }, []);
 
@@ -35,21 +30,23 @@ const Settings = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setSaving(true);
+        try {
         const response = await updateSettings(settings);
-        if (response.ok) {
-            setSettingsFn(settings); // Update SettingsContext
-        } else {
+            if (!response.ok) {
+                setErrorDialog({open: true, messageKey: 'settings.error.update'});
+            }
+        } catch (err) {
             setErrorDialog({open: true, messageKey: 'settings.error.update'});
-            console.error('Could not update settings context: ', e);
+        } finally {
+            setSaving(false);
         }
-        setSaving(false);
     };
 
     const closeErrorDialog = () => {
         setErrorDialog({open: false, messageKey: ''});
     };
 
-    if (loading) return <Typography>{t('settings.loading')}</Typography>;
+    if (!settings) return <Typography>{t('settings.loading')}</Typography>;
 
     return (
         <Container maxWidth="md" sx={{mt: 2}}>
