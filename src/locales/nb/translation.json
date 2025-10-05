@@ -234,7 +234,6 @@
   },
   "settings": {
     "title": "Innstillinger",
-    "loading": "Laster inn...",
     "invoice_settings": "Fakturainnstillinger",
     "default_due_days": "Standard forfallsdager",
     "default_due_days_help": "Antall dager til forfall",
