@@ -1,5 +1,5 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, CircularProgress, Container, Grid, Paper, TextField, Typography,} from '@mui/material';
+import {Alert, Box, CircularProgress, Container, Grid, Paper, Snackbar, TextField, Typography,} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
@@ -23,6 +23,7 @@ const Settings = () => {
     const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
+    const [successSnackbar, setSuccessSnackbar] = useState({open: false, messageKey: ''});
     const dueDaysRef = useRef(null);
 
     useEffect(() => {
@@ -41,7 +42,9 @@ const Settings = () => {
         setSaving(true);
         try {
         const response = await updateSettings(settings);
-            if (!response.ok) {
+            if (response.ok) {
+                setSuccessSnackbar({open: true, messageKey: 'settings.success.update'});
+            } else {
                 setErrorDialog({open: true, messageKey: 'settings.error.update'});
             }
         } catch (err) {
@@ -53,6 +56,10 @@ const Settings = () => {
 
     const closeErrorDialog = () => {
         setErrorDialog({open: false, messageKey: ''});
+    };
+
+    const closeSuccessSnackbar = () => {
+        setSuccessSnackbar({open: false, messageKey: ''});
     };
 
     return (
@@ -168,6 +175,17 @@ const Settings = () => {
             </Box>
 
             <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
+
+            <Snackbar
+                open={successSnackbar.open}
+                autoHideDuration={4000}
+                onClose={closeSuccessSnackbar}
+                anchorOrigin={{vertical: 'absolute', horizontal: 'center'}}
+            >
+                <Alert onClose={closeSuccessSnackbar} severity="success" sx={{width: '100%'}}>
+                    {t(successSnackbar.messageKey)}
+                </Alert>
+            </Snackbar>
 
         </Container>
     );

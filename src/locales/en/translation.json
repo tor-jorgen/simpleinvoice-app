@@ -245,6 +245,9 @@
     "default_email_text": "Default e-mail text",
     "error": {
       "update": "Could not update settings!"
+    },
+    "success": {
+      "update": "Settings updated successfully!"
     }
   },
   "maintenance": {
