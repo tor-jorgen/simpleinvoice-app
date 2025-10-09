@@ -24,7 +24,7 @@ const Settings = () => {
     const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
-    const [successSnackbar, setSuccessSnackbar] = useState({open: false, messageKey: ''});
+    const [snackbar, setSnackbar] = useState({open: false, messageKey: ''});
     const dueDaysRef = useRef(null);
 
     useEffect(() => {
@@ -44,7 +44,7 @@ const Settings = () => {
         try {
         const response = await updateSettings(settings);
             if (response.ok) {
-                setSuccessSnackbar({open: true, messageKey: 'settings.success.update'});
+                setSnackbar({open: true, messageKey: 'settings.success.update'});
             } else {
                 setErrorDialog({open: true, messageKey: 'settings.error.update'});
             }
@@ -60,7 +60,7 @@ const Settings = () => {
     };
 
     const closeSuccessSnackbar = () => {
-        setSuccessSnackbar({open: false, messageKey: ''});
+        setSnackbar({open: false, messageKey: ''});
     };
 
     return (
@@ -176,7 +176,7 @@ const Settings = () => {
             </Box>
 
             <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
-            <SnackbarInfo msgKey={successSnackbar.messageKey} openDialog={successSnackbar.open} onClose={closeSuccessSnackbar}/>
+            <SnackbarInfo msgKey={snackbar.messageKey} openDialog={snackbar.open} onClose={closeSuccessSnackbar}/>
         </Container>
     );
 }

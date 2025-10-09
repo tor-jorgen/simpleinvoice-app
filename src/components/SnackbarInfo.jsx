@@ -7,7 +7,7 @@ const SnackbarInfo = ({msgKey, openDialog, onClose}) => {
     return (
         <Snackbar
             open={openDialog}
-            autoHideDuration={3000}
+            autoHideDuration={2000}
             onClose={onClose}
             anchorOrigin={{vertical: 'top', horizontal: 'center'}}
         >
