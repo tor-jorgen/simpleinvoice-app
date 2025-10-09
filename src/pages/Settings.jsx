@@ -5,6 +5,7 @@ import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
 import getSettings, {updateSettings} from "../api/settings";
 import ErrorDialog from "../components/ErrorDialog";
+import SnackbarInfo from "../components/SnackbarInfo";
 import Selector from "../components/Selector";
 import {getCurrencies} from "../model/Currency";
 
@@ -175,18 +176,7 @@ const Settings = () => {
             </Box>
 
             <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
-
-            <Snackbar
-                open={successSnackbar.open}
-                autoHideDuration={4000}
-                onClose={closeSuccessSnackbar}
-                anchorOrigin={{vertical: 'absolute', horizontal: 'center'}}
-            >
-                <Alert onClose={closeSuccessSnackbar} severity="success" sx={{width: '100%'}}>
-                    {t(successSnackbar.messageKey)}
-                </Alert>
-            </Snackbar>
-
+            <SnackbarInfo msgKey={successSnackbar.messageKey} openDialog={successSnackbar.open} onClose={closeSuccessSnackbar}/>
         </Container>
     );
 }
