@@ -245,6 +245,9 @@
     "default_email_text": "Standard tekst på e-post",
     "error": {
       "update": "Kunne ikke oppdatere innstillinger!"
+    },
+    "success": {
+      "update": "Innstillinger oppdatert!"
     }
   },
   "maintenance": {

@@ -1,10 +1,11 @@
 import React, {useContext, useEffect, useRef, useState} from 'react';
-import {Box, CircularProgress, Container, Grid, Paper, TextField, Typography,} from '@mui/material';
+import {Alert, Box, CircularProgress, Container, Grid, Paper, Snackbar, TextField, Typography,} from '@mui/material';
 import {useTranslation} from 'react-i18next';
 import {focusItem} from "../utils/domUtil";
 import SpinnerButton from "../components/SpinnerButton";
 import getSettings, {updateSettings} from "../api/settings";
 import ErrorDialog from "../components/ErrorDialog";
+import SnackbarInfo from "../components/SnackbarInfo";
 import Selector from "../components/Selector";
 import {getCurrencies} from "../model/Currency";
 
@@ -23,6 +24,7 @@ const Settings = () => {
     const [loadError, setLoadError] = useState(false);
     const [errorDialog, setErrorDialog] = useState({open: false, messageKey: ''});
     const [saving, setSaving] = useState(false);
+    const [snackbar, setSnackbar] = useState({open: false, messageKey: ''});
     const dueDaysRef = useRef(null);
 
     useEffect(() => {
@@ -41,7 +43,9 @@ const Settings = () => {
         setSaving(true);
         try {
         const response = await updateSettings(settings);
-            if (!response.ok) {
+            if (response.ok) {
+                setSnackbar({open: true, messageKey: 'settings.success.update'});
+            } else {
                 setErrorDialog({open: true, messageKey: 'settings.error.update'});
             }
         } catch (err) {
@@ -53,6 +57,10 @@ const Settings = () => {
 
     const closeErrorDialog = () => {
         setErrorDialog({open: false, messageKey: ''});
+    };
+
+    const closeSuccessSnackbar = () => {
+        setSnackbar({open: false, messageKey: ''});
     };
 
     return (
@@ -168,7 +176,7 @@ const Settings = () => {
             </Box>
 
             <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog}/>
-
+            <SnackbarInfo msgKey={snackbar.messageKey} openDialog={snackbar.open} onClose={closeSuccessSnackbar}/>
         </Container>
     );
 }
