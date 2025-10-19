@@ -5,6 +5,10 @@ The Simple Invoice App is a web application for managing invoices.
 It is built with React and Vite. It uses the API provided
 by [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server).
 
+Simple Invoice currently runs on a local computer and only supports a single user. However, both the app and the server
+run in Docker containers, so it is possible to run them on a server (e.g. in the cloud). Anyway, that requires some more
+work, and support for that will hopefully be added in the future.
+
 The project started as [SimpleInvoice](https://github.com/tor-jorgen/simpleinvoice) - a simple command line tool.
 
 ## Features
@@ -21,8 +25,11 @@ The following languages are currently supported:
 
 ## Run application
 
-The complete Simple Invoice system is run from the server. Have a look at the server for information about how to run
-how to run Simple Invoice.
+Simple Invoice is started from the server. Have a look
+at [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server) for information about how to run Simple
+Invoice.
+
+No configuration is needed on the App side.
 
 ## Development
 
@@ -110,3 +117,5 @@ automatically built.
 The following fonts and icons are being used in the application:
 
 * https://fonts.googleapis.com
+* www.svgrepo.com
+
