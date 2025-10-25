@@ -47,6 +47,8 @@ The following fonts and icons are being used in the application:
 * https://fonts.googleapis.com
 * www.svgrepo.com
 
+[RealFaviconGenerator](https://realfavicongenerator.net/) was used to generate the favicons.
+
 ## Development
 
 See [Simple Invoice App Development](src/README.md)
