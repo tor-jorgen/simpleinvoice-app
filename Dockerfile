@@ -13,7 +13,8 @@ RUN npm run build
 # Stage 2: Serve with nginx
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=builder /app/dist /usr/share/nginx/html
-EXPOSE 80
+COPY --chown=nginx:nginx nginx.conf /etc/nginx/nginx.conf
+COPY --from=builder --chown=nginx:nginx  /app/dist /usr/share/nginx/html
+USER nginx
+EXPOSE 8000
 CMD ["nginx", "-g", "daemon off;"]
