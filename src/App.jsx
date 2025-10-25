@@ -105,11 +105,11 @@ function Header({isLoggedIn, onLogout, collapsed = false}) {
             </Typography>
             <Box>
                 <Button color="inherit" onClick={() => navigate('/user-settings')}>Settings</Button>
-                {isLoggedIn ? (
-                    <Button color="inherit" onClick={handleLogout}>Logout</Button>
-                ) : (
-                    <Button color="inherit" onClick={() => navigate('/login')}>Login</Button>
-                )}
+{/*                 {isLoggedIn ? ( */}
+{/*                     <Button color="inherit" onClick={handleLogout}>Logout</Button> */}
+{/*                 ) : ( */}
+{/*                     <Button color="inherit" onClick={() => navigate('/login')}>Login</Button> */}
+{/*                 )} */}
             </Box>
         </Box>
     );
