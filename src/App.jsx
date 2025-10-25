@@ -19,7 +19,9 @@ import Maintenance from "./pages/Maintenance";
 import Tags from "./pages/Tags";
 import {SettingsProvider} from "./settings/SettingsContext";
 
-const applicationName = 'Simple Invoice 1.0.0'
+const appVersion = import.meta.env.VITE_APP_VERSION || 'N/A';
+
+const applicationName = 'Simple Invoice ' + appVersion
 
 function HomePage() {
     const theme = useTheme();
