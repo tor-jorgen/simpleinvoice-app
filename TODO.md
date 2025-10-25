@@ -43,3 +43,4 @@
 40. Set tax and total price
 41. Make it clear when a limited number of items are shown
 42. ~~Do not run Docker container as root~~
+43. Translate to TypeScript

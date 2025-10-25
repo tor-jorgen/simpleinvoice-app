@@ -42,16 +42,16 @@ function SidebarMenu({onToggleCollapse}) {
     };
 
     const menuItems = [
-        {text: t('sidebar.open_invoices', 'Open Invoices'), icon: <MarkEmailUnreadIcon/>, path: '/open-invoices'},
-        {text: t('sidebar.register_invoices', 'Register Invoices'), icon: <ReceiptIcon/>, path: '/invoices'},
-        {text: t('sidebar.generate_invoices', 'Generate Invoices'), icon: <AddCircleIcon/>, path: '/generate-invoice'},
-        {text: t('sidebar.register_households', 'Register Households'), icon: <GroupIcon/>, path: '/households'},
-        {text: t('sidebar.register_products', 'Register Products'), icon: <Inventory2Icon/>, path: '/products'},
+        {text: t('sidebar.open_invoices'), icon: <MarkEmailUnreadIcon/>, path: '/open-invoices'},
+        {text: t('sidebar.register_invoices'), icon: <ReceiptIcon/>, path: '/invoices'},
+        {text: t('sidebar.generate_invoices'), icon: <AddCircleIcon/>, path: '/generate-invoice'},
+        {text: t('sidebar.register_households'), icon: <GroupIcon/>, path: '/households'},
+        {text: t('sidebar.register_products'), icon: <Inventory2Icon/>, path: '/products'},
         {divider: true},
-        {text: t('sidebar.register_tags', 'Register Tags'), iconName: 'label', path: '/tags'},
-//         {text: t('sidebar.register_users', 'Register Users'), icon: <PersonAddIcon/>, path: '/users'},
-        {text: t('sidebar.maintenance', 'Maintenance'), iconName: 'build', path: '/maintenance'},
-        {text: t('sidebar.settings', 'Settings'), icon: <SettingsIcon/>, path: '/settings'},
+        {text: t('sidebar.register_tags'), iconName: 'label', path: '/tags'},
+//         {text: t('sidebar.register_users'), icon: <PersonAddIcon/>, path: '/users'},
+        {text: t('sidebar.maintenance'), iconName: 'build', path: '/maintenance'},
+        {text: t('sidebar.settings'), icon: <SettingsIcon/>, path: '/settings'},
     ];
 
     function getListItemIcon(item) {
@@ -140,7 +140,7 @@ function SidebarMenu({onToggleCollapse}) {
         >
             <Toolbar disableGutters sx={{minHeight: 56, px: 0, justifyContent: 'flex-start', position: 'relative'}}>
                 <Tooltip
-                    title={collapsed ? t('sidebar.expand_menu', 'Expand menu') : t('sidebar.collapse_menu', 'Collapse menu')}>
+                    title={collapsed ? t('sidebar.expand_menu') : t('sidebar.collapse_menu')}>
                     <IconButton
                         onClick={handleToggleCollapse}
                         size="medium"
