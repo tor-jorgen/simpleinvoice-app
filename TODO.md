@@ -45,3 +45,4 @@
 42. ~~Do not run Docker container as root~~
 43. Translate to TypeScript
 44. Do not show "Invoice No 0" in "Register Invoices". Show blank instead
+45. "Register Invoices" goes blank when server is unavailable
