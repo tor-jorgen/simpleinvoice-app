@@ -28,7 +28,7 @@
 26. ~~Add and strip blanks when converting from/to JSON~~
 27. Show ids in URL / Possible to open object by ID
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
-28. Possible to show all items when initially loaded with a limited set of items
+28. Possible to show all items when page initially was loaded with a limited set of items
 29. ~~Update OpenInvoices.jsx~~
 30. ~~Fix date formats. It is OK in GenerateInvoice.jsx~~
 31. ~~Fix decimal formats (should use , in Norway)~~
@@ -38,8 +38,8 @@
 35. How to handle products that change their price? Old invoices should not be changed.
 36. Add tax and currency to invoice pages
 37. Align invoice total with invoice line total
-~~38. Replace react-scripts because of vulnerabilities~~
+38. ~~Replace react-scripts because of vulnerabilities~~
 39. Set currency
 40. Set tax and total price
 41. Make it clear when a limited number of items are shown
-42. Do not run Docker container as root
+42. ~~Do not run Docker container as root~~
