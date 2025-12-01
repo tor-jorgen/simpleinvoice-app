@@ -1,0 +1,202 @@
+name: Build Pipeline
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+  packages: write
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  NODE_VERSION: 22.x
+  IMAGE_NAME: ${{ github.repository }}
+  BUILD_ARTIFACT_NAME: static-build-dist
+
+jobs:
+  lint-workflow:
+    name: Lint Workflow YAML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Actionlint
+        uses: reviewdog/action-actionlint@v1
+        with:
+          reporter: github-check
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Need to clean-up code before enabling
+  #  lint-code:
+  #    name: Lint Code Base
+  #    runs-on: ubuntu-latest
+  #    steps:
+  #      - name: Checkout repository
+  #        uses: actions/checkout@v6
+  #        with:
+  #          fetch-depth: 0
+  #      - name: Setup Node.js
+  #        uses: actions/setup-node@v6
+  #        with:
+  #          node-version: ${{ env.NODE_VERSION }}
+  #          cache: npm
+  #
+  #      - name: Install Dependencies
+  #        run: npm install
+  #
+  #      - name: Run ESLint/Standard (or your configured linter)
+  #        run: npm run lint
+
+  node-build-and-test:
+    name: Node.js Build and Test
+    runs-on: ubuntu-latest
+    #    needs: [ lint-code, lint-workflow ]
+    needs: [ lint-workflow ]
+    outputs:
+      build-artifact-name: node-artifacts
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+#      # Run Build (if applicable) and Tests
+#      - name: Run Node.js Tests and Coverage
+#        # ASSUMPTION: Your test script generates JUnit XML (for Sonar) and coverage reports (e.g., LCOV)
+#        run: npm run test-with-coverage
+#
+#      # Archive the reports (e.g., JUnit XML and LCOV coverage files)
+#      - name: Upload Node.js reports artifact
+#        uses: actions/upload-artifact@v5
+#        with:
+#          name: node-artifacts
+#          # Adjust path to where your test/coverage reports are generated (e.g., jest/mocha output)
+#          path: |
+#            coverage/lcov.info # Coverage report for Sonar
+#            build/ # Assuming your project's build output (e.g., /dist or /build) is here
+#            # Add any other required reports like JUnit XML if needed
+
+  sonar-analysis:
+    name: SonarCloud Analysis
+    needs: [ node-build-and-test ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+#      - name: Download Node.js reports artifact
+#        uses: actions/download-artifact@v6
+#        with:
+#          name: ${{ needs.node-build-and-test.outputs.build-artifact-name }}
+#          path: .
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarcloud-github-action@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          # SONAR_ARGS: >
+          #   -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+
+  publish-and-scan-image:
+    name: Publish and scan image
+    needs: [ sonar-analysis, node-build-and-test ]
+    runs-on: ubuntu-latest
+    outputs:
+      app-version: ${{ steps.get_version.outputs.VERSION }}
+    if: success()
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+#      # Download reports (if needed for the build/Docker context, usually not for Node)
+#      - name: Download Node.js reports artifact
+#        uses: actions/download-artifact@v6
+#        with:
+#          name: node-artifacts
+#          path: .
+
+      - name: Get version
+        id: get_version
+        run: echo "VERSION=$(npm pkg get version --json | tr -d '\"')" >> $GITHUB_OUTPUT
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image (Dry Run)
+        id: build-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false # Dry run for scan
+          tags: ghcr.io/${{ env.IMAGE_NAME }}:latest
+
+      - name: Scan image for vulnerabilities with Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          version: latest
+          image-ref: ghcr.io/${{ env.IMAGE_NAME }}:latest
+          severity: HIGH,CRITICAL
+          vuln-type: os,library
+          exit-code: 1
+
+      - name: Push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/${{ env.IMAGE_NAME }}:latest,ghcr.io/${{ env.IMAGE_NAME }}:${{ github.sha }},ghcr.io/${{ env.IMAGE_NAME }}:${{ steps.get_version.outputs.VERSION }}
+
+  create-github-release:
+    name: Create GitHub Release
+    needs: [ publish-and-scan-image ]
+    runs-on: ubuntu-latest
+    # Only run this job if the previous step succeeded AND the event was a push to the main branch
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    steps:
+      - name: Set Release Tag
+        id: tag_variable
+        run: |
+          VERSION=${{ needs.publish-and-scan-image.outputs.app-version }}
+          TAG_NAME="v$VERSION"
+          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_OUTPUT
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ steps.tag_variable.outputs.TAG_NAME }}
+          name: Release ${{ steps.tag_variable.outputs.TAG_NAME }}
+          body: "Release for version ${{ steps.tag_variable.outputs.VERSION }}"
+          draft: false
+          prerelease: false
