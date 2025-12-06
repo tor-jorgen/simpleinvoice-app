@@ -111,6 +111,12 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v6
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: src
+          args: >
+            -Dsonar.organization=tor-jorgen
+            -Dsonar.projectKey=tor-jorgen_simpleinvoice-app
+            "-Dsonar.projectName=Simple Invoice App"
 
   publish-and-scan-image:
     name: Publish and scan image
