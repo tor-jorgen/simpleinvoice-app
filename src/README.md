@@ -74,6 +74,30 @@ Sometimes the application does not pick up changes. Then you can try to run the 
 rm -rf node_modules/.vite
 ```
 
+## Lint code
+
+Run the following scrip to lint the code:
+
+```shell
+npm run lint
+```
+
+## Lint Github workflows
+
+Run the following scrip to lint the Github workflows:
+
+```shell
+npm run lint:actions
+```
+
+## Check image vulnerabilities
+
+Run the following script to check the image for vulnerabilities:
+
+```shell
+./trivy.sh
+```
+
 # Docker Image
 
 The `Dockerfile` provided is used when running the Simple Invoice App from the server project. The image will then be
