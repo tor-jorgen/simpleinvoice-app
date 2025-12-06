@@ -107,13 +107,16 @@ jobs:
 #          name: ${{ needs.node-build-and-test.outputs.build-artifact-name }}
 #          path: .
 
-      - name: SonarCloud Scan
-        uses: SonarSource/sonarcloud-github-action@v5
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@v6
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-          # SONAR_ARGS: >
-          #   -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+        with:
+          projectBaseDir: src
+          args: >
+            -Dsonar.organization=tor-jorgen
+            -Dsonar.projectKey=tor-jorgen_simpleinvoice-app
+            "-Dsonar.projectName=Simple Invoice App"
 
   publish-and-scan-image:
     name: Publish and scan image
@@ -140,7 +143,9 @@ jobs:
 
       - name: Get version
         id: get_version
-        run: echo "VERSION=$(npm pkg get version --json | tr -d '\"')" >> $GITHUB_OUTPUT
+        run: |
+          VER="$(npm pkg get version --json | tr -d '"')"
+          echo "VERSION=${VER}" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -185,10 +190,10 @@ jobs:
       - name: Set Release Tag
         id: tag_variable
         run: |
-          VERSION=${{ needs.publish-and-scan-image.outputs.app-version }}
+          VERSION="${{ needs.publish-and-scan-image.outputs.app-version }}"
           TAG_NAME="v$VERSION"
-          echo "TAG_NAME=$TAG_NAME" >> $GITHUB_OUTPUT
-          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "TAG_NAME=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
