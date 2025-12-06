@@ -11,7 +11,7 @@ COPY . .
 RUN npm run build
 
 # Stage 2: Serve with nginx
-FROM nginx:alpine
+FROM nginx:alpine-slim
 RUN rm /etc/nginx/conf.d/default.conf
 COPY --chown=nginx:nginx nginx.conf /etc/nginx/nginx.conf
 COPY --from=builder --chown=nginx:nginx  /app/dist /usr/share/nginx/html
