@@ -1,6 +1,6 @@
-import {CircularProgress, Switch, Tooltip} from "@mui/material";
-import IconButton from "@mui/material/IconButton";
-import React from "react";
+import { CircularProgress, Switch, Tooltip } from '@mui/material';
+import IconButton from '@mui/material/IconButton';
+import React from 'react';
 
 /**
  * A switch that spins while busy.
@@ -13,33 +13,27 @@ import React from "react";
  * @param tooltipOff tooltip while switch is off
  * @param onClick on click handler
  */
-const SpinnerSwitch = ({id, on, busy, disabled, tooltipOn, tooltipOff, onClick}) => {
-    return (
-        <Tooltip title={on ? tooltipOn : tooltipOff}>
-            <IconButton size={"small"} disabled={disabled} onClick={() => onClick(id)}>
-                <Switch
-                    checked={on}
-                    color="primary"
-                    disabled={disabled}
-                    size="small"
-                >
-                </Switch>
-                {busy && (
-                    <CircularProgress
-                        size={24}
-                        sx={{
-                            color: 'primary.main',
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            marginTop: '-12px',
-                            marginLeft: '-12px',
-                        }}
-                    />
-                )}
-            </IconButton>
-        </Tooltip>
-    )
-}
+const SpinnerSwitch = ({ id, on, busy, disabled, tooltipOn, tooltipOff, onClick }) => {
+  return (
+    <Tooltip title={on ? tooltipOn : tooltipOff}>
+      <IconButton size={'small'} disabled={disabled} onClick={() => onClick(id)}>
+        <Switch checked={on} color="primary" disabled={disabled} size="small"></Switch>
+        {busy && (
+          <CircularProgress
+            size={24}
+            sx={{
+              color: 'primary.main',
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              marginTop: '-12px',
+              marginLeft: '-12px',
+            }}
+          />
+        )}
+      </IconButton>
+    </Tooltip>
+  );
+};
 
 export default SpinnerSwitch;

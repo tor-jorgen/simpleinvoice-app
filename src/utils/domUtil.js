@@ -6,21 +6,24 @@
  * @param iteration how many times we have tried to set the focus
  */
 const focus = (item, iteration) => {
-    if (item) {
-        item.focus();
-        return;
-    }
-    if (iteration && iteration === 5) return;
+  if (item) {
+    item.focus();
+    return;
+  }
+  if (iteration && iteration === 5) return;
 
-    let i = iteration ? iteration : 0;
-    setTimeout(() => {
-        if (item) {
-            item.focus();
-        } else {
-            focus(item, i + 1);
-        }
-    }, 5 * (i + 1));
-}
+  let i = iteration ? iteration : 0;
+  setTimeout(
+    () => {
+      if (item) {
+        item.focus();
+      } else {
+        focus(item, i + 1);
+      }
+    },
+    5 * (i + 1),
+  );
+};
 
 /**
  * Set focus on an item in the DOM.
@@ -28,13 +31,18 @@ const focus = (item, iteration) => {
  * @param itemRef reference to the item to focus on, or reference to a list of items, in which case the last will be focused
  */
 const focusItem = (itemRef) => {
-    const item = (itemRef.current && Array.isArray(itemRef.current)) ? itemRef.current[itemRef.current.length - 1] : (itemRef.current ? itemRef.current : null);
-    if (item) {
-        focus(item);
-    }
-}
+  const item =
+    itemRef.current && Array.isArray(itemRef.current)
+      ? itemRef.current[itemRef.current.length - 1]
+      : itemRef.current
+        ? itemRef.current
+        : null;
+  if (item) {
+    focus(item);
+  }
+};
 
-export {focusItem};
+export { focusItem };
 
 // try {
 //     // If empty, set caret to start

@@ -27,21 +27,17 @@ const SearchableSelect = ({
   inputRef,
 }) => {
   // Find the option object for the current value
-  const selectedOption = options.find(opt => opt.value === value) || null;
+  const selectedOption = options.find((opt) => opt.value === value) || null;
   return (
     <Autocomplete
       options={options}
-      getOptionLabel={option => (option && option.label ? option.label : '')}
+      getOptionLabel={(option) => (option && option.label ? option.label : '')}
       isOptionEqualToValue={(option, val) => option.value === val.value}
       value={selectedOption}
       onChange={(_, newValue) => onChange(newValue ? newValue.value : '')}
       disabled={disabled}
       onKeyDown={(event) => {
-        if (
-          event.key === 'Tab' &&
-          document.activeElement &&
-          event.currentTarget.contains(document.activeElement)
-        ) {
+        if (event.key === 'Tab' && document.activeElement && event.currentTarget.contains(document.activeElement)) {
           // If an option is highlighted, select it before tabbing away
           const listbox = event.currentTarget.querySelector('ul[role="listbox"]');
           if (listbox) {
@@ -54,10 +50,14 @@ const SearchableSelect = ({
       }}
       renderOption={(props, option) => {
         const { key, ...rest } = props;
-        return <li key={key} {...rest}>{option.label}</li>;
+        return (
+          <li key={key} {...rest}>
+            {option.label}
+          </li>
+        );
       }}
       noOptionsText=""
-      renderInput={params => (
+      renderInput={(params) => (
         <TextField
           {...params}
           label={label}

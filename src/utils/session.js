@@ -1,10 +1,10 @@
 // Utility to check if a session cookie exists (for login status)
 
 export function hasSessionCookie(cookieName = 'auth-session') {
-  console.log("Checking for cookie: ", cookieName);
+  console.log('Checking for cookie: ', cookieName);
   if (typeof document === 'undefined') return false;
-  console.log("Cookies ", document.cookie)
-  return document.cookie.split(';').some(cookie => cookie.trim().startsWith(cookieName + '='));
+  console.log('Cookies ', document.cookie);
+  return document.cookie.split(';').some((cookie) => cookie.trim().startsWith(cookieName + '='));
 }
 
 // Optionally, you could check with a backend endpoint for session validation

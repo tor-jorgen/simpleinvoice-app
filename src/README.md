@@ -2,7 +2,7 @@
 
 ## Requirements
 
-* Node.js 20+
+- Node.js 20+
 
 ## Install required software
 
@@ -24,13 +24,13 @@ Run the following command to install the required dependencies from the root fol
 
 ```sh
 npm install
-``` 
+```
 
 To upgrade all the dependencies, you can run:
 
 ```sh
 ncu --upgrade
-``` 
+```
 
 If, ncu is not installed, run:
 
@@ -62,9 +62,9 @@ information.
 
 Run the following command from the root folder of the project:
 
-`````shell
+```shell
 npm run dev
-`````
+```
 
 This will start up the application at `http://localhost:5173` in your default browser.
 

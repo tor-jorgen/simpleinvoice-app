@@ -11,10 +11,10 @@ const PROVIDERS = [
 
 export default function Login({ onLogin }) {
   const { t } = useTranslation();
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
   const handleLogin = async (provider) => {
-    setError("");
+    setError('');
     try {
       // Try to open the provider URL to check server availability
       const res = await fetch(provider.url, { method: 'HEAD', mode: 'no-cors' });
@@ -32,10 +32,18 @@ export default function Login({ onLogin }) {
           <IconButton onClick={() => window.history.back()} color="inherit" sx={{ mr: 1 }}>
             <ArrowBackIcon />
           </IconButton>
-          <Typography variant="h4" gutterBottom>{t('login.title', 'Login')}</Typography>
+          <Typography variant="h4" gutterBottom>
+            {t('login.title', 'Login')}
+          </Typography>
         </Box>
-        <Typography variant="h5" gutterBottom>{t('login.sign_in_with', 'Sign in with')}</Typography>
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{t('login.error', error)}</Alert>}
+        <Typography variant="h5" gutterBottom>
+          {t('login.sign_in_with', 'Sign in with')}
+        </Typography>
+        {error && (
+          <Alert severity="error" sx={{ mb: 2 }}>
+            {t('login.error', error)}
+          </Alert>
+        )}
         {PROVIDERS.map((provider) => (
           <Button
             key={provider.name}

@@ -28,10 +28,11 @@
     "dev": "vite",
     "build": "VITE_APP_VERSION=$npm_package_version vite build",
     "preview": "vite preview",
-    "lint:js": "npx eslint --ext js,jsx,ts,tsx",
+    "lint:js": "npx eslint .",
     "lint": "npm run lint:js",
     "lint:actions": "npx node-actionlint",
-    "lint:full": "npm run lint:js && npm run lint:actions"
+    "lint:full": "npm run lint:js && npm run lint:actions",
+    "prettier": "npx prettier --check ."
   },
   "eslintConfig": {
     "extends": [
@@ -54,13 +55,14 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@vitejs/plugin-react": "^5.1.1",
-    "eslint": "^9.39.1",
+    "eslint": "9.39.2",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
     "jest": "^30.2.0",
     "node-actionlint": "^1.2.2",
+    "prettier": "3.7.4",
     "vite-plugin-eslint": "^1.8.1"
   }
 }

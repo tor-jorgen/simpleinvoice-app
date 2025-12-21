@@ -18,15 +18,15 @@ The project started as [SimpleInvoice](https://github.com/tor-jorgen/simpleinvoi
 
 ## Features
 
-* Register households
-* Register products
-* Register invoices
-* Generate and send invoices by email to households
+- Register households
+- Register products
+- Register invoices
+- Generate and send invoices by email to households
 
 The following languages are currently supported:
 
-* English
-* Norwegian (bokmål)
+- English
+- Norwegian (bokmål)
 
 ## Run application
 
@@ -44,8 +44,8 @@ No configuration is needed on the App side.
 
 The following fonts and icons are being used in the application:
 
-* https://fonts.googleapis.com
-* www.svgrepo.com
+- https://fonts.googleapis.com
+- www.svgrepo.com
 
 [RealFaviconGenerator](https://realfavicongenerator.net/) was used to generate the favicons.
 

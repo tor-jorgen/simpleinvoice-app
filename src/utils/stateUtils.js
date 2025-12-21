@@ -6,10 +6,10 @@
  * @param value the value to set
  */
 const handleUpdate = (stateFn, name, value) => {
-    stateFn(prev => ({
-        ...prev,
-        [name]: value
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [name]: value,
+  }));
 };
 
 /**
@@ -20,10 +20,10 @@ const handleUpdate = (stateFn, name, value) => {
  * @param item the item to add to the array
  */
 const handleAddToArray = (stateFn, array, item) => {
-    stateFn(prev => ({
-        ...prev,
-        [array]: [...prev[array], {...item}]
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [array]: [...prev[array], { ...item }],
+  }));
 };
 
 /**
@@ -36,10 +36,10 @@ const handleAddToArray = (stateFn, array, item) => {
  * @param value the value to update to
  */
 const handleUpdateArray = (stateFn, array, index, property, value) => {
-    stateFn(prev => ({
-        ...prev,
-        [array]: prev[array].map((p, i) => i === index ? {...p, [property]: value} : p),
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [array]: prev[array].map((p, i) => (i === index ? { ...p, [property]: value } : p)),
+  }));
 };
 
 /**
@@ -49,18 +49,18 @@ const handleUpdateArray = (stateFn, array, index, property, value) => {
  * @param object the object to add/update with. It must have an `id` property
  */
 const upsertArray = (stateFn, object) => {
-    stateFn(prev => {
-        const idx = prev.findIndex(p => p.id === object.id);
-        if (idx !== -1) {
-            // Replace existing
-            const existing = [...prev];
-            existing[idx] = object;
-            return existing;
-        } else {
-            // Add new
-            return [...prev, object];
-        }
-    });
+  stateFn((prev) => {
+    const idx = prev.findIndex((p) => p.id === object.id);
+    if (idx !== -1) {
+      // Replace existing
+      const existing = [...prev];
+      existing[idx] = object;
+      return existing;
+    } else {
+      // Add new
+      return [...prev, object];
+    }
+  });
 };
 
 /**
@@ -71,10 +71,10 @@ const upsertArray = (stateFn, object) => {
  * @param values the values to replace with
  */
 const handleReplaceArray = (stateFn, array, values) => {
-    stateFn(prev => ({
-        ...prev,
-        [array]: values
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [array]: values,
+  }));
 };
 
 /**
@@ -86,10 +86,10 @@ const handleReplaceArray = (stateFn, array, values) => {
  * @param item the object to replace with
  */
 const handleReplaceArrayItem = (stateFn, array, index, item) => {
-    stateFn(prev => ({
-        ...prev,
-        [array]: prev[array].map((p, i) => i === index ? item : p)
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [array]: prev[array].map((p, i) => (i === index ? item : p)),
+  }));
 };
 
 /**
@@ -100,10 +100,10 @@ const handleReplaceArrayItem = (stateFn, array, index, item) => {
  * @param index the index of the object in the array to remove
  */
 const handleRemoveFromArray = (stateFn, array, index) => {
-    stateFn(prev => ({
-        ...prev,
-        [array]: prev[array].filter((_, i) => i !== index)
-    }));
+  stateFn((prev) => ({
+    ...prev,
+    [array]: prev[array].filter((_, i) => i !== index),
+  }));
 };
 
 /**
@@ -113,22 +113,22 @@ const handleRemoveFromArray = (stateFn, array, index) => {
  * @param item the object, or value, or array to add to the array
  */
 const handleAddToStateArray = (stateFn, item) => {
-    if (item && typeof item === 'object' && !Array.isArray(item)) {
-        stateFn(prev => [...prev, {...item}]);
-    } else if (Array.isArray(item)) {
-        stateFn(prev => [...prev, ...item]);
-    } else {
-        stateFn(prev => [...prev, item]);
-    }
+  if (item && typeof item === 'object' && !Array.isArray(item)) {
+    stateFn((prev) => [...prev, { ...item }]);
+  } else if (Array.isArray(item)) {
+    stateFn((prev) => [...prev, ...item]);
+  } else {
+    stateFn((prev) => [...prev, item]);
+  }
 };
 
 export {
-    handleUpdate,
-    handleAddToArray,
-    upsertArray,
-    handleReplaceArray,
-    handleReplaceArrayItem,
-    handleRemoveFromArray,
-    handleUpdateArray,
-    handleAddToStateArray
+  handleUpdate,
+  handleAddToArray,
+  upsertArray,
+  handleReplaceArray,
+  handleReplaceArrayItem,
+  handleRemoveFromArray,
+  handleUpdateArray,
+  handleAddToStateArray,
 };

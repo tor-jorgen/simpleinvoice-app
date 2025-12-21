@@ -1,18 +1,17 @@
 const LoginProvider = Object.freeze({
-    GOOGLE: 'GOOGLE',
+  GOOGLE: 'GOOGLE',
 });
 
-let google = {value: LoginProvider.GOOGLE, labelKey: 'login_provider.GOOGLE'}
+let google = { value: LoginProvider.GOOGLE, labelKey: 'login_provider.GOOGLE' };
 
 const getLoginProviders = () => {
-    return [google];
-}
+  return [google];
+};
 
 const getLoginProviderKey = (loginProvider) => {
-    return `login_provider.${loginProvider}`
-}
-
+  return `login_provider.${loginProvider}`;
+};
 
 export default LoginProvider;
 
-export {getLoginProviders, getLoginProviderKey};
+export { getLoginProviders, getLoginProviderKey };

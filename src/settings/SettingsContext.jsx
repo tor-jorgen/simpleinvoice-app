@@ -1,5 +1,5 @@
-import React, {createContext, useEffect, useState} from "react";
-import getSettings from "../api/settings";
+import React, { createContext, useEffect, useState } from 'react';
+import getSettings from '../api/settings';
 
 const SettingsContext = createContext(null);
 
@@ -8,38 +8,42 @@ const SettingsContext = createContext(null);
  * @param children child elements, i.e. the rest of the app
  * @returns {Element}
  */
-function SettingsProvider({children}) {
-    const initialSettings = {
-        id: '',
-        defaultDueDays: 30,
-        lastInvoiceNumber: 0,
-        defaultCurrency: 'NOK',
-        defaultEmailSubject: '',
-        defaultEmailText: '',
-    }
-    const [loading, setLoading] = useState(true);
-    const [settings, setSettings] = useState(initialSettings);
+function SettingsProvider({ children }) {
+  const initialSettings = {
+    id: '',
+    defaultDueDays: 30,
+    lastInvoiceNumber: 0,
+    defaultCurrency: 'NOK',
+    defaultEmailSubject: '',
+    defaultEmailText: '',
+  };
+  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState(initialSettings);
 
-    useEffect(() => {
-        getSettings().then(result => {
-            setLoading(false);
-            if (result.ok) {
-                setSettings(result.item)
-            } else {
-                // TODO: What to do?
-            }
-        });
-    }, []);
+  useEffect(() => {
+    getSettings().then((result) => {
+      setLoading(false);
+      if (result.ok) {
+        setSettings(result.item);
+      } else {
+        // TODO: What to do?
+      }
+    });
+  }, []);
 
-    return (
-        <SettingsContext.Provider value={{
-            settings, loading, setSettingsFn: (update) => {
-                setSettings(update)
-            }
-        }}>
-            {children}
-        </SettingsContext.Provider>
-    );
+  return (
+    <SettingsContext.Provider
+      value={{
+        settings,
+        loading,
+        setSettingsFn: (update) => {
+          setSettings(update);
+        },
+      }}
+    >
+      {children}
+    </SettingsContext.Provider>
+  );
 }
 
-export {SettingsContext, SettingsProvider}
+export { SettingsContext, SettingsProvider };
