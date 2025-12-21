@@ -42,14 +42,6 @@ npm install -g npm-check-updates
 
 ## Configure application
 
-Create a `.env` file with the following content:
-
-```properties
-VITE_CSRF_TOKEN=<token>
-```
-
-`<token>` should contain the same as `CSRF_TOKEN` in Simple Invoice Server.
-
 **Note!** Ensure that the server allows traffic from `http://localhost:5173`. See `ALLOW_HOSTS`
 in [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server#developingdebugging-the-backend) for more
 information.
@@ -73,6 +65,19 @@ Sometimes the application does not pick up changes. Then you can try to run the 
 ```sh
 rm -rf node_modules/.vite
 ```
+
+### Debug application
+
+Do the following to debug the application in Intellij:
+
+1. Run application (see above)
+2. Create a Javascript Debug configuration with the following properties:
+    1. URL: http://localhost:5173/
+    2. Browser Chrome
+3. Debug the configuration
+
+**Note!** Chrome is the only supported browser for debugging, so it must be installed if it is not already (Chromium
+does not work)
 
 ## Lint code
 
@@ -102,3 +107,17 @@ Run the following script to check the image for vulnerabilities:
 
 The `Dockerfile` provided is used when running the Simple Invoice App from the server project. The image will then be
 automatically built.
+
+# Notes
+
+## Setting focus on an input element
+
+Use `autoFocus` to set focus when the page is initially loaded (after the component has been mounted). After that, use a
+ref to set focus. Using a ref initially is not a good idea, as we don't know when the component is available for setting
+focus.
+
+## Decimal numbers
+
+You loose precision if you represent a decimal number as a `number`. Therefor `Decimal` is used instead. When
+transferring the number with JSON, it is better to use a string representation of the number, otherwise you might lose
+precision again.

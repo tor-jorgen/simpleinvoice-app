@@ -9,7 +9,7 @@
       "confirm": "Er du sikker på at du vil slette: {0}?"
     },
     "error": {
-      "server_unavailable": "Server er utilgjengelig. Vennligst prøv igjen senere.",
+      "server_unavailable": "Server er utilgjengelig. Vennligst vent, eller prøv igjen senere.",
       "title": "Feil!"
     }
   },
@@ -37,6 +37,11 @@
     "register_users": "Registrer brukere",
     "expand_menu": "Utvid meny",
     "collapse_menu": "Slå sammen meny"
+  },
+  "tag_control": {
+    "error": {
+      "cannot_load": "Kan ikke laste merkelapper."
+    }
   },
   "open_invoices": {
     "title": "Åpne fakturaer",
@@ -113,6 +118,10 @@
       "inactive": "Deaktiverte",
       "clear": "Tøm filtere"
     },
+    "error": {
+      "update": "Kunne ikke oppdatere husholdningen.",
+      "register": "Kunnne ikke lagre husholdningen."
+    },
     "delete": {
       "title": "Slett husholding",
       "failed": "Kunne ikke slette husstanden av ukjent grunn.",
@@ -121,14 +130,14 @@
   },
   "products": {
     "title": "Registrer produkter",
-    "register_product": "Registrer nytt produkt",
-    "edit_product": "Rediger produkt",
+    "register": "Registrer nytt produkt",
+    "edit": "Rediger produkt",
     "form": {
       "code": "Kode",
       "name": "Produkt",
       "price": "Pris",
       "quantity": "Antall",
-      "quantity_help": "Antall enheter i en pakke",
+      "quantity_help": "Antall enheter i en pakning",
       "currency": "Valuta",
       "tax_percentage": "Moms (%)",
       "total_price": "Totalt",
@@ -174,14 +183,13 @@
   },
   "invoices": {
     "title": "Registrer fakturaer",
-    "new_invoice": "Registrer Ny Faktura",
-    "edit_invoice": "Rediger Faktura",
-    "add_invoice": "Legg til Faktura",
-    "delete_invoice": "Slett Faktura",
+    "register": "Registrer Ny Faktura",
+    "edit": "Rediger Faktura",
     "form": {
       "invoice_no": "Fakturanr.",
+      "invoice_no_help": "Vil genereres automatisk",
       "household": "Husstand",
-      "date": "Generert dato",
+      "date": "Generert tid",
       "due_date": "Forfallsdato",
       "status": "Status",
       "add": "Legg til faktura",
@@ -235,11 +243,14 @@
   },
   "settings": {
     "title": "Innstillinger",
+    "general_settings": "Generelle instillinger",
     "invoice_settings": "Fakturainnstillinger",
     "default_due_days": "Standard forfallsdager",
     "default_due_days_help": "Antall dager til forfall",
     "last_invoice_number": "Siste fakturanummer",
     "last_invoice_number_help": "Sist brukte fakturanummer. Den første fakturaen vil få dette nummeret + 1",
+    "default_tax_percentage": "Standard moms i %",
+    "default_tax_percentage_help": "Standard moms i %. Sett den til den mest brukte hvis det er flere",
     "default_currency": "Standard valuta",
     "email_settings": "E-postinstillinger",
     "default_email_subject": "Standard tittel på e-post",
@@ -248,7 +259,7 @@
       "update": "Kunne ikke oppdatere innstillinger!"
     },
     "success": {
-      "update": "Innstillinger oppdatert!"
+      "update": "Innstillinger lagret!"
     }
   },
   "maintenance": {
@@ -400,13 +411,11 @@
     "CANCELLED": "Kansellert"
   },
   "currency": {
-    "NOK": "NOK",
-    "EUR": "€",
-    "NONE": "None"
+    "NOK": { "name": "Norske kroner", "symbol": "Kr" },
+    "EUR": { "name": "Euro", "symbol": "€" },
+    "NONE": { "name": "Ingen", "symbol": "" }
   },
-  "login_provider": {
-    "GOOGLE": "Google"
-  },
+  "login_provider": { "GOOGLE": { "Name": "Google" } },
   "buttons": {
     "ok": "OK",
     "cancel": "Avbryt",

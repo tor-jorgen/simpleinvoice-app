@@ -1,5 +1,6 @@
 .env
 .idea
+coverage
 dist
 node_modules
 .env.local

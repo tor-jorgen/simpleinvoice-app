@@ -9,7 +9,7 @@
       "confirm": "Are you sure you want to delete: {0}?"
     },
     "error": {
-      "server_unavailable": "Server unavailable. Please try again later.",
+      "server_unavailable": "Server unavailable. Please wait, or try again later.",
       "title": "Error!"
     }
   },
@@ -37,6 +37,11 @@
     "register_users": "Register Users",
     "expand_menu": "Expand Menu",
     "collapse_menu": "Collapse Menu"
+  },
+  "tag_control": {
+    "error": {
+      "cannot_load": "Cannot load tags."
+    }
   },
   "open_invoices": {
     "title": "Open Invoices",
@@ -113,6 +118,10 @@
       "inactive": "Inactive",
       "clear": "Clear Filters"
     },
+    "error": {
+      "update": "Failed to update household.",
+      "register": "Failed to register household."
+    },
     "delete": {
       "title": "Delete Household",
       "failed": "Failed to delete household for unknown reason.",
@@ -121,8 +130,8 @@
   },
   "products": {
     "title": "Register Products",
-    "register_product": "Register New Product",
-    "edit_product": "Edit Product",
+    "register": "Register New Product",
+    "edit": "Edit Product",
     "form": {
       "code": "Code",
       "name": "Product",
@@ -168,20 +177,19 @@
       "clear": "Clear Filters"
     },
     "error": {
-      "update": "Failed to update household.",
-      "register": "Failed to register household."
+      "update": "Failed to update product.",
+      "register": "Failed to register product."
     }
   },
   "invoices": {
     "title": "Register Invoices",
-    "new_invoice": "Register New Invoice",
-    "edit_invoice": "Edit invoice",
-    "add_invoice": "Add Invoice",
-    "delete_invoice": "Delete Invoice",
+    "register": "Register New Invoice",
+    "edit": "Edit invoice",
     "form": {
       "invoice_no": "Invoice No",
+      "invoice_no_help": "Will be automatically generated",
       "household": "Household",
-      "date": "Generated Date",
+      "date": "Generated Time",
       "due_date": "Due Date",
       "status": "Status",
       "add": "Add Invoice",
@@ -235,11 +243,14 @@
   },
   "settings": {
     "title": "Settings",
+    "general_settings": "General Settings",
     "invoice_settings": "Invoice Settings",
     "default_due_days": "Default Due Days",
     "default_due_days_help": "Number of days until invoice is due",
     "last_invoice_number": "Last Invoice Number",
     "last_invoice_number_help": "Last used invoice number. First invoice will get this number + 1",
+    "default_tax_percentage": "Default Tax Percentage",
+    "default_tax_percentage_help": "Default tax percentage. Set it to the most used if there are several",
     "default_currency": "Default Currency",
     "email_settings": "E-mail settings",
     "default_email_subject": "Default e-mail subject",
@@ -248,7 +259,7 @@
       "update": "Could not update settings!"
     },
     "success": {
-      "update": "Settings updated successfully!"
+      "update": "Settings saved successfully!"
     }
   },
   "maintenance": {
@@ -338,7 +349,7 @@
     },
     "error": {
       "update": "Failed to update tags!",
-      "register": "Failed to register tags!"
+      "register": "Failed to register tag!"
     }
   },
   "user_settings": {
@@ -400,13 +411,11 @@
     "CANCELLED": "Cancelled"
   },
   "currency": {
-    "NOK": "NOK",
-    "EUR": "€",
-    "NONE": "None"
+    "NOK": { "name": "Norwegian kroner", "symbol": "Kr" },
+    "EUR": { "name": "Euro", "symbol": "€" },
+    "NONE": { "name": "None", "symbol": "" }
   },
-  "login_provider": {
-    "GOOGLE": "Google"
-  },
+  "login_provider": { "GOOGLE": { "Name": "Google" } },
   "buttons": {
     "ok": "OK",
     "cancel": "Cancel",
