@@ -1,12 +1,14 @@
 # Stage 1: Build the React app
 FROM node:22-alpine AS builder
 ARG API_BASE_URL=http://localhost:8080
-ARG CSRF_TOKEN=d2477104-adc0-405f-a2eb-7b49c1371ea3
 ENV VITE_API_BASE_URL=$API_BASE_URL
-ENV VITE_CSRF_TOKEN=$CSRF_TOKEN
 WORKDIR /app
+
+# Layer with dependencies
 COPY package*.json ./
 RUN npm install
+
+# Layer with source
 COPY . .
 RUN npm run build
 

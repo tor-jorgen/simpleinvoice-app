@@ -21,7 +21,7 @@ i18n.use(initReactI18next).init({
   react: {
     useSuspense: false,
   },
-  debug: true,
+  debug: import.meta.env.MODE === 'development',
 });
 
 export default i18n;

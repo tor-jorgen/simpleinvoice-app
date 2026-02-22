@@ -29,11 +29,11 @@
 27. Show ids in URL / Possible to open object by ID
     1. If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page
 28. Possible to show all items when page initially was loaded with a limited set of items
-29. ~~Update OpenInvoices.jsx~~
-30. ~~Fix date formats. It is OK in GenerateInvoice.jsx~~
+29. ~~Update OpenInvoices.tsx~~
+30. ~~Fix date formats. It is OK in GenerateInvoice.tsx~~
 31. ~~Fix decimal formats (should use , in Norway)~~
 32. ~~Show spinner when importing households~~
-33. ~~Move from Maintenance.jsx to api~~
+33. ~~Move from Maintenance.tsx to api~~
 34. ~~Show more precise error message when deletion fails because of foreign key constraint~~
 35. How to handle products that change their price? Old invoices should not be changed.
 36. Add tax and currency to invoice pages

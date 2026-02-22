@@ -1,0 +1,120 @@
+import API_BASE_URL, { ApiResult, getItems, getResultTemplate, upsertItem, useData, UseDataResult } from '../api.ts';
+import Invoice from '../../model/Invoice.ts';
+import { fromInvoice, toInvoice } from './InvoiceJson.ts';
+import InvoiceLine from '../../model/InvoiceLine.ts';
+import { useCallback } from 'react';
+import InvoiceData from '../../model/InvoiceData.ts';
+import EmailData from '../../model/EmailData.ts';
+
+/**
+ * Get invoice
+ *
+ * @param activeOnly only get active invoices
+ * @param _openOnly currently not in use
+ * @param ids the IDs of the invoices til get. Note that `ids` has a default value of `null`, not `[]`, as `ids` is
+ * used in a dependency array, and `[]` will change on every render and will cause endless calls to the API
+ */
+const getInvoices = async (activeOnly = false, _openOnly = false, ids: string[] | null = null) => {
+  return getItems('invoices', 'invoices', 'data', toInvoice, activeOnly, ids);
+};
+
+const upsertInvoice = async (invoice: Invoice, id: string | null): Promise<ApiResult<Invoice>> => {
+  return upsertItem('invoices', 'invoices', invoice, fromInvoice, toInvoice, id);
+};
+
+interface GenerateInvoiceResult {
+  invoice_ids: string[];
+}
+
+// TODO: Don't calculate totals here, since they will not be sent to the server
+const generateInvoices = async (invoiceData: InvoiceData, email: EmailData) => {
+  const json = {
+    due_date: invoiceData.dueDate.toISOString(),
+    price: 0.0,
+    tax: 0.0,
+    total_price: 0.0,
+    currency: 'NOK', // TODO
+    invoice_lines: invoiceData.lines.map((line: InvoiceLine, index: number) => ({
+      line_number: index + 1,
+      product_id: line.product.id,
+      quantity: line.quantity,
+      price: line.totalPrice,
+      tax: 0.0,
+      total_price: line.totalPrice,
+      currency: line.currency,
+    })),
+    household_ids: invoiceData.householdIds,
+    tags: invoiceData.tags,
+    email: invoiceData.sendEmail
+      ? {
+          subject: email.subject,
+          text: email.text,
+        }
+      : null,
+  };
+
+  const result = getResultTemplate();
+  try {
+    const response = await fetch(`${API_BASE_URL}/invoices/generate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(json),
+    });
+    result.status = response.status;
+    result.statusText = response.statusText;
+    if (response.ok) {
+      const json: GenerateInvoiceResult = await response.json();
+      result.list = json.invoice_ids; // TODO: Changed from invoiceIds to list
+    } else {
+      const errorText = await response.text();
+      result.ok = false;
+      result.errorText = errorText;
+      console.error('Failed to generate invoices!: ', errorText);
+    }
+  } catch (e) {
+    console.error('Failed to generate invoices!: ', e);
+    result.ok = false;
+  }
+  return result;
+};
+
+const fetchInvoiceDocument = async (id: string): Promise<ApiResult<string>> => {
+  const result: ApiResult<string> = getResultTemplate();
+  try {
+    const response = await fetch(`${API_BASE_URL}/invoices/${id}/document`, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/pdf',
+      },
+    });
+    result.status = response.status;
+    result.statusText = response.statusText;
+    if (response.ok) {
+      const blob: Blob = await response.blob();
+      result.item = URL.createObjectURL(blob);
+    } else {
+      const errorText = await response.text();
+      result.ok = false;
+      result.errorText = errorText;
+      console.error('Failed to fetch document for invoice with id: ', id, ', response: ', response);
+    }
+  } catch (error) {
+    console.error('Failed to fetch document for invoice with id: ', id, ', error: ', error);
+    result.ok = false;
+  }
+  return result;
+};
+
+const useInvoices = (activeOnly: boolean, _openOnly: boolean, ids: string[] | null = null): UseDataResult<Invoice> => {
+  const getWrapper = useCallback(
+    (activeOnly: boolean, _openOnly: boolean, ids: string[] | null) => getInvoices(activeOnly, _openOnly, ids),
+    [],
+  );
+
+  return useData(activeOnly, _openOnly, ids, getWrapper);
+};
+
+export default useInvoices;
+export { getInvoices, upsertInvoice, generateInvoices, fetchInvoiceDocument };
