@@ -17,7 +17,7 @@ The project started as [SimpleInvoice](https://github.com/tor-jorgen/simpleinvoi
 
 <figure>
   <img src="images/simple-invoice.png" width="800" alt="Simple Invoice">
-  <figcaption>Screenshot from the Generate Invoices page in Simple Invoice App</figcaption>
+  <figcaption>Screenshot from the Generate Invoices page in the Simple Invoice App</figcaption>
 </figure>
 
 ## Features

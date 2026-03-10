@@ -21,10 +21,13 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import AddCircleIcon from '@mui/icons-material/AddCircle';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MarkEmailUnreadIcon from '@mui/icons-material/MarkEmailUnread';
+import LabelIcon from '@mui/icons-material/Label';
+import BuildIcon from '@mui/icons-material/Build';
 import SidebarLogo from './SidebarLogo.tsx';
 
 const drawerWidth = 220;
 const collapsedWidth = 64;
+const initialPage = 'open-invoices';
 
 interface SidebarMenuProps {
   onToggleCollapse: (collapsed: boolean) => void;
@@ -51,9 +54,9 @@ const SidebarMenu = ({ onToggleCollapse }: SidebarMenuProps) => {
     { text: t('sidebar.register_households'), icon: <GroupIcon />, path: '/households' },
     { text: t('sidebar.register_products'), icon: <Inventory2Icon />, path: '/products' },
     { isDivider: true, text: '', path: '' },
-    { text: t('sidebar.register_tags'), iconName: 'label', path: '/tags' },
+    { text: t('sidebar.register_tags'), icon: <LabelIcon />, path: '/tags' },
     //         {text: t('sidebar.register_users'), icon: <PersonAddIcon/>, path: '/users'},
-    { text: t('sidebar.maintenance'), iconName: 'build', path: '/maintenance' },
+    { text: t('sidebar.maintenance'), icon: <BuildIcon />, path: '/maintenance' },
     { text: t('sidebar.settings'), icon: <SettingsIcon />, path: '/settings' },
   ];
 
@@ -94,7 +97,9 @@ const SidebarMenu = ({ onToggleCollapse }: SidebarMenuProps) => {
   };
 
   const getListItem = (item: MenuItem) => {
-    const isSelected = location.pathname === item.path || (location.pathname === '/' && item.path === '/open-invoices');
+    const selectedPage = location.pathname.split('/')[1];
+    const itemPage = item.path.split('/')[1];
+    const isSelected = selectedPage === itemPage || (selectedPage === '' && itemPage === initialPage);
     return (
       <ListItemButton
         key={item.text}
@@ -176,7 +181,9 @@ const SidebarMenu = ({ onToggleCollapse }: SidebarMenuProps) => {
       </Box>
       <Divider />
       <List>
-        {menuItems.map((item, idx) => (item?.isDivider ? <Divider key={idx} sx={{ my: 1 }} /> : getListItem(item)))}
+        {menuItems.map((item) =>
+          item?.isDivider ? <Divider key={`divider-${item.path}`} sx={{ my: 1 }} /> : getListItem(item),
+        )}
       </List>
     </Drawer>
   );

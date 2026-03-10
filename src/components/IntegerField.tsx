@@ -23,7 +23,7 @@ const handleChange = (
 ) => {
   let value: number = 0;
   if (event.target.value !== '') {
-    value = parseInt(event.target.value, 10);
+    value = Number.parseInt(event.target.value, 10);
   }
 
   return onChange(ComponentType.INTEGER, event.target.name, value);
@@ -57,13 +57,9 @@ const IntegerField = ({
           inputMode: 'numeric',
           onInput: (e: React.InputEvent<HTMLInputElement>) => {
             const input = e.target as HTMLInputElement;
-            if (input.value && !/^[0-9]*$/.test(input.value)) {
-              input.value = input.value.slice(0, input.value.length - 1);
+            if (input.value && !/^\d*$/.test(input.value)) {
+              input.value = input.value.slice(0, -1);
             }
-            // const int = parseInt(input.value, 10);
-            // if (isNaN(int) || int < minValue) {
-            //     input.value = minValue;
-            // }
             if (input.value.length > maxLength) {
               input.value = input.value.slice(0, maxLength);
             }

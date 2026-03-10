@@ -1,4 +1,4 @@
-import React, { FormEvent, use, useRef, useState } from 'react';
+import React, { SubmitEvent, use, useRef, useState } from 'react';
 import { Container, Grid, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import SpinnerButton from '../components/SpinnerButton.tsx';
@@ -43,7 +43,7 @@ const Settings = () => {
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!saveFn) {
       return;
@@ -123,7 +123,7 @@ const Settings = () => {
                     onChange={handleChange}
                     slotProps={{
                       htmlInput: {
-                        min: 1,
+                        min: 0,
                       },
                     }}
                     helperText={t('settings.default_due_days_help')}
@@ -177,7 +177,7 @@ const Settings = () => {
               </Grid>
             </Grid>
             <Grid mt={2}>
-              <SpinnerButton name={t('buttons.save')} busy={saving} disabled={saving} />
+              <SpinnerButton name={t('buttons.save')} busy={saving} disabled={saving || loadError} />
             </Grid>
           </Grid>
         </form>

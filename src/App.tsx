@@ -64,7 +64,7 @@ interface HeaderProps {
   collapsed: boolean;
 }
 
-function Header({ _isLoggedIn, _onLogout, collapsed = false }: HeaderProps) {
+function Header({ _isLoggedIn, _onLogout, collapsed = false }: Readonly<HeaderProps>) {
   const navigate = useNavigate();
   // const _handleLogout = (e) => {
   //   e.preventDefault();

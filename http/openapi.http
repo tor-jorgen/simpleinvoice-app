@@ -1,0 +1,3 @@
+###
+GET {{host}}/docs.json
+Accept: application/json

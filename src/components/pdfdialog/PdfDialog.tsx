@@ -20,31 +20,29 @@ const PdfDialog = ({ titleKey, pdfDocumentUrl, onClose }: PdfDialogProps) => {
     }
   };
   return (
-    <>
-      <Dialog
-        open={pdfDocumentUrl != null}
-        fullWidth
-        maxWidth="lg"
-        slotProps={{
-          paper: {
-            sx: {
-              resize: 'both',
-              overflow: 'auto',
-              minWidth: '300px',
-              minHeight: '1000px',
-            },
+    <Dialog
+      open={pdfDocumentUrl != null}
+      fullWidth
+      maxWidth="lg"
+      slotProps={{
+        paper: {
+          sx: {
+            resize: 'both',
+            overflow: 'auto',
+            minWidth: '300px',
+            minHeight: '1000px',
           },
-        }}
-      >
-        <DialogTitle>{t(titleKey)}</DialogTitle>
-        <DialogContent sx={{ height: '80vh', p: 0 }}>
-          <iframe src={pdfDocumentUrl || undefined} width="100%" height="100%" title="document" />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={onClick}>{t('buttons.close')}</Button>
-        </DialogActions>
-      </Dialog>
-    </>
+        },
+      }}
+    >
+      <DialogTitle>{t(titleKey)}</DialogTitle>
+      <DialogContent sx={{ height: '80vh', p: 0 }}>
+        <iframe src={pdfDocumentUrl || undefined} width="100%" height="100%" title="document" />
+      </DialogContent>
+      <DialogActions>
+        <Button onClick={onClick}>{t('buttons.close')}</Button>
+      </DialogActions>
+    </Dialog>
   );
 };
 

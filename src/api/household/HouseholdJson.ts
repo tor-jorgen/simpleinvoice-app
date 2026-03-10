@@ -1,8 +1,7 @@
 import Household from '../../model/Household.ts';
-import { stripEmpty } from '../api.ts';
 import TagJson, { fromTagArray, toTagArray } from '../tag/TagJson.ts';
-import PersonJson, { fromPersonArray, toPersonArray } from './PersonJson.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
+import PersonJson, { fromPersonArray, PersonOptionalIdJson, toPersonArray } from './PersonJson.ts';
+import { getRequired, stripEmpty } from '../../utils/propertyUtil.ts';
 
 interface HouseholdJson {
   id: string;
@@ -25,7 +24,7 @@ interface HouseholdJsonNoId {
   city: string;
   country: string | null;
   inactive: boolean;
-  persons: PersonJson[];
+  persons: PersonOptionalIdJson[];
   tags: TagJson[];
 }
 

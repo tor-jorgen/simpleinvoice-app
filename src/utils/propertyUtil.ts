@@ -7,4 +7,6 @@ const getRequired = <T>(name: string, value: T | null | undefined): T => {
   );
 };
 
-export { getRequired };
+const stripEmpty = (str: string | null | undefined): string | null => (str && str.trim() !== '' ? str : null);
+
+export { getRequired, stripEmpty };

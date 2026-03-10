@@ -2,8 +2,7 @@ import { currencyFromString } from '../../model/Currency.ts';
 import Product from '../../model/Product.ts';
 import TagJson, { fromTagArray, toTagArray } from '../tag/TagJson.ts';
 import { createDecimalNumber } from '../../model/DecimalNumber.ts';
-import { stripEmpty } from '../api.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
+import { getRequired, stripEmpty } from '../../utils/propertyUtil.ts';
 
 interface ProductJson {
   id: string;

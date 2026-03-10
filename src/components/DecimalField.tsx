@@ -37,7 +37,8 @@ const DecimalField = ({
   }, [i18n.resolvedLanguage]);
 
   const decimalPattern = useMemo(() => {
-    return new RegExp(`^(\\d*${decimalSeparator ? `\\${decimalSeparator}?` : ''})?\\d*$`);
+    const separator = decimalSeparator ? `\\${decimalSeparator}?` : '';
+    return new RegExp(String.raw`^(\d*${separator})?\d*$`);
   }, [decimalSeparator]);
 
   const label = required ? RequiredLabel({ label: t(labelKey) }) : <span>{t(labelKey)}</span>;
@@ -45,7 +46,7 @@ const DecimalField = ({
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     let value: Decimal | null = null;
     let stringValue: string = '';
-    if (event.target.value !== '') {
+    if (event.target.value !== '' && event.target.value !== decimalSeparator) {
       // Replace with internal separators
       stringValue = event.target.value.replace(decimalSeparator, '.');
       value = new Decimal(stringValue);
@@ -68,6 +69,7 @@ const DecimalField = ({
           onInput: (e: React.InputEvent<HTMLDivElement>) => {
             const input = e.target as HTMLInputElement;
             if (!decimalPattern.test(input.value)) {
+              // Drop last character if it is not a decimal
               input.value = input.value.slice(0, -1);
             }
             if (input.value.length > maxLength) {

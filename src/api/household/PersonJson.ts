@@ -1,6 +1,13 @@
 import Person from '../../model/Person.ts';
-import { stripEmpty } from '../api.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
+import { getRequired, stripEmpty } from '../../utils/propertyUtil.ts';
+
+interface PersonOptionalIdJson {
+  id: string | null;
+  first_name: string;
+  last_name: string;
+  email_address: string | null;
+  phone_number: string | null;
+}
 
 interface PersonJson {
   id: string;
@@ -24,9 +31,9 @@ const toPersonArray = (persons: PersonJson[]): Person[] => {
   return Array.isArray(persons) ? persons.map((person) => toPerson(person)) : [];
 };
 
-const fromPerson = (person: Person): PersonJson => {
+const fromPerson = (person: Person): PersonOptionalIdJson => {
   return {
-    id: getRequired<string>('id', stripEmpty(person.id)),
+    id: stripEmpty(person.id),
     first_name: getRequired<string>('firstName', stripEmpty(person.firstName)),
     last_name: getRequired<string>('lastName', stripEmpty(person.lastName)),
     email_address: stripEmpty(person.emailAddress),
@@ -34,9 +41,10 @@ const fromPerson = (person: Person): PersonJson => {
   };
 };
 
-const fromPersonArray = (persons: Person[]): PersonJson[] => {
+const fromPersonArray = (persons: Person[]): PersonOptionalIdJson[] => {
   return Array.isArray(persons) ? persons.map((person) => fromPerson(person)) : [];
 };
 
 export default PersonJson;
+export type { PersonOptionalIdJson };
 export { toPerson, toPersonArray, fromPerson, fromPersonArray };

@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, SubmitEvent, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -117,16 +117,6 @@ interface UserRow extends Identifiable {
   inactive: boolean;
 }
 
-// interface FormUser {
-//   principalId: string;
-//   loginProvider: LoginProvider;
-//   firstName: string;
-//   lastName: string;
-//   emailAddress: string;
-//   scopes: string[];
-//   inactive: boolean;
-// }
-
 const initialFormState: User = {
   id: '',
   principalId: '',
@@ -220,7 +210,7 @@ function Users() {
     try {
       const response = await upsertUser(user, id);
       if (!response.ok) {
-        setErrorDialog({ open: true, messageKey: id ? 'users.error.update' : 'users.error.register' });
+        setErrorDialog({ open: true, messageKey: id ? 'users.error.update' : 'users.error.create' });
         return;
       }
 
@@ -239,14 +229,15 @@ function Users() {
         setShouldFocusUserId(true);
         setErrors({});
       }
-    } catch (_err) {
-      setErrorDialog({ open: true, messageKey: id ? 'users.error.update' : 'users.error.register' });
+    } catch (error) {
+      console.error('Failed to create/update user:', error);
+      setErrorDialog({ open: true, messageKey: id ? 'users.error.update' : 'users.error.create' });
     } finally {
       setIdDisabledRow(null);
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     closeErrorDialog();
     if (!validate()) return;
@@ -282,12 +273,10 @@ function Users() {
       setFormData(initialFormState);
       setEditingId(null);
       setShouldFocusUserId(true);
+    } else if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
+      setErrorDialog({ open: true, messageKey: 'users.delete.failed_foreign_key' });
     } else {
-      if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
-        setErrorDialog({ open: true, messageKey: 'users.delete.failed_foreign_key' });
-      } else {
-        setErrorDialog({ open: true, messageKey: 'users.delete.failed' });
-      }
+      setErrorDialog({ open: true, messageKey: 'users.delete.failed' });
     }
     setDeleteDialog(initialDeleteDialog);
   };
@@ -320,6 +309,7 @@ function Users() {
             inactive: user.inactive,
             name: `${user.firstName} ${user.lastName}`,
             actions: {
+              view: false,
               edit: true,
               delete: true,
               doc: false,
@@ -465,7 +455,7 @@ function Users() {
             </Grid>
             <Box sx={{ mt: 2 }}>
               <Button type="submit" variant="contained" sx={{ mr: 2 }} disabled={loadError}>
-                {editingId !== null ? t('users.form.update') : t('users.form.add')}
+                {editingId === null ? t('users.form.add') : t('users.form.update')}
               </Button>
               <Button variant="outlined" color="secondary" sx={{ mr: 2 }} onClick={handleClear} disabled={loadError}>
                 {t('buttons.clear')}
@@ -485,19 +475,10 @@ function Users() {
           initialOrder={Order.ASCENDING}
           isDisabled={loadError}
           idDisabledRow={idDisabledRow}
-          isRowSelectable={false}
-          canEdit={() => {
-            return true;
-          }}
+          canEdit={() => true}
           onEdit={handleEdit}
-          canDelete={() => {
-            return true;
-          }}
+          canDelete={() => true}
           onDelete={openDeleteDialog}
-          canShowDoc={() => {
-            return false;
-          }}
-          onShowDoc={() => {}}
           onActivateToggle={handleListActiveToggle}
           onSelected={() => {}}
           defaultRowPerPage={noOfRosPerPage}

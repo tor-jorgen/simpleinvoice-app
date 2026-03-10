@@ -9,7 +9,7 @@ import ErrorDialog from '../components/ErrorDialog.tsx';
 import { toLocalizedCurrency, toLocalizedDate } from '../utils/localUtils.ts';
 import { Align } from '../components/Align.ts';
 import DialogDef from '../model/DialogDef.ts';
-import Invoice from '../model/Invoice.ts';
+import Invoice, { invoiceIsEditable } from '../model/Invoice.ts';
 import Identifiable from '../model/Identifiable.ts';
 import InvoiceLine from '../model/InvoiceLine.ts';
 import Tag from '../model/Tag.ts';
@@ -109,7 +109,7 @@ export default function OpenInvoices() {
   const [errorDialog, setErrorDialog] = useState<DialogDef>({ open: false, messageKey: null });
   const [pdfDocumentUrl, setPdfDocumentUrl] = useState<string | null>(null);
 
-  const { values: invoices, loading, error: loadError } = useInvoices(false, false);
+  const { values: invoices, loading: isLoading, error: isLoadError } = useInvoices(false, false);
 
   const noOfRowsPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
 
@@ -148,7 +148,8 @@ export default function OpenInvoices() {
             name: invoice.household.name || '',
             inactive: invoice.household.inactive,
             actions: {
-              edit: true,
+              view: !invoiceIsEditable(invoice.status),
+              edit: invoiceIsEditable(invoice.status),
               delete: false,
               doc: true,
             },
@@ -177,10 +178,10 @@ export default function OpenInvoices() {
 
   return (
     <Container maxWidth="lg">
-      <PointerEventsCapturer captureEvents={loadError} />
+      <PointerEventsCapturer captureEvents={isLoadError} />
       <Header
-        isLoading={loading}
-        isError={loading}
+        isLoading={isLoading}
+        isError={isLoadError}
         titleKey="open_invoices.title"
         errorKey={'common.error.server_unavailable'}
       />
@@ -191,23 +192,17 @@ export default function OpenInvoices() {
           rows={toInvoiceLines()}
           initialOrderBy={'invoiceNumber'}
           initialOrder={Order.DESCENDING}
-          isDisabled={loadError}
-          isRowSelectable={false}
-          canEdit={(_) => {
-            return true;
-          }}
+          isDisabled={isLoadError}
+          canView={() => true}
+          onView={handleEdit}
+          canEdit={() => true}
           onEdit={handleEdit}
-          canDelete={() => {
-            return false;
-          }}
-          onDelete={() => {}}
-          canShowDoc={() => {
-            return true;
-          }}
+          canShowDoc={() => true}
           onShowDoc={handleShowDoc}
           defaultRowPerPage={noOfRowsPerPage}
           onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
           shouldFocusFilter={true}
+          viewTooltipKey={'open_invoices.table.view_tooltip'}
           editTooltipKey={'open_invoices.table.edit_tooltip'}
         />
       </Box>

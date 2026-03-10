@@ -126,7 +126,7 @@ const upsertItem = async <R, S, T extends Identifiable>(
       method: method,
       headers: {
         'Content-Type': 'application/json',
-        Origin: window.location.origin,
+        Origin: globalThis.location.origin,
       },
       body: JSON.stringify(toJson(item)),
     });
@@ -172,7 +172,7 @@ const deleteItem = async <T extends Identifiable>(
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
-        Origin: window.location.origin,
+        Origin: globalThis.location.origin,
       },
     });
     result.status = response.status;
@@ -180,7 +180,7 @@ const deleteItem = async <T extends Identifiable>(
     if (!response.ok) {
       const errorText = await response.text();
       result.ok = false;
-      result.errorCodes = JSON.parse(errorText)?.errors?.map((error: ErrorResponse) => error.code);
+      result.errorCodes = JSON.parse(errorText)?.errors?.map((error: ErrorResponse) => error);
       result.errorText = errorText;
       console.error('Failed to delete', id, 'from', apiName, '!: ', errorText);
     }
@@ -202,12 +202,12 @@ interface UseDataResult<T extends Identifiable> {
 // TODO: Add exponential backoff
 const useData = <T extends Identifiable>(
   activeOnly: boolean,
+  getValues: (activeOnly: boolean, _openOnly: boolean, ids: string[] | null) => Promise<ApiResult<T>>,
   _openOnly: boolean = false,
   ids: string[] | null = null,
-  getValues: (activeOnly: boolean, _openOnly: boolean, ids: string[] | null) => Promise<ApiResult<T>>,
 ): UseDataResult<T> => {
   const [values, setValues] = useState<Array<T>>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<boolean>(false);
   useEffect(() => {
     const fetchValues = async () => {
@@ -233,8 +233,6 @@ const useData = <T extends Identifiable>(
   return { values, loading, error, setValues };
 };
 
-const stripEmpty = (str: string | null | undefined): string | null => (str && str.trim() !== '' ? str : null);
-
 export default API_BASE_URL;
-export { useData, getItems, upsertItem, deleteItem, getResultTemplate, stripEmpty, apiHasError };
+export { useData, getItems, upsertItem, deleteItem, getResultTemplate, apiHasError };
 export type { ApiResult, Identifiable, UseDataResult };

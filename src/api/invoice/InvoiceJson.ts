@@ -39,7 +39,7 @@ interface InvoiceJsonOut {
 const toInvoice = (json: InvoiceJson): Invoice => {
   return {
     id: json.id,
-    invoiceNumber: json.invoice_number !== undefined && json.invoice_number !== null ? json.invoice_number : 0,
+    invoiceNumber: json.invoice_number ?? 0,
     status: InvoiceStatus[json.status as keyof typeof InvoiceStatus],
     generatedTime: getRequired<Date>('generated_date', parseDate(json.generated_date)),
     dueDate: getRequired<Date>('due_date', parseDate(json.due_date)),

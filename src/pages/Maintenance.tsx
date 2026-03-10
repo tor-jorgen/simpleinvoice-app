@@ -1,5 +1,5 @@
-import React, { ChangeEvent, FormEvent, useRef, useState } from 'react';
-import { Box, Button, Container, Grid, Paper, TextField, Typography } from '@mui/material';
+import React, { ChangeEvent, SubmitEvent, use, useRef, useState } from 'react';
+import { Button, Container, Grid, TextField, Typography } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import TagControl from '../components/TagControl.tsx';
@@ -12,10 +12,13 @@ import IntegerField from '../components/IntegerField.tsx';
 import { ComponentType } from '../components/ComponentType.ts';
 import PointerEventsCapturer from '../components/PointerEventsCapturer.tsx';
 import OpaqueBox from '../components/OpaqueBox.tsx';
+import SettingsContext from '../store/SettingsContext.tsx';
+import Header from '../components/Header.tsx';
 
 function Maintenance() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { loading, loadError } = use(SettingsContext);
 
   const [importing, setImporting] = useState<boolean>(false);
   const [linesToSkip, setLinesToSkip] = useState<number>(0);
@@ -42,22 +45,18 @@ function Maintenance() {
     }
   };
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const content = e.target?.result as string;
-      setImporting(true);
-      const response = await importHouseholds(content, linesToSkip, selectedTags);
-      if (response.ok) {
-        // Display the imported households
-        navigate('/households', { state: { ids: response.list } });
-      } else {
-        setErrorDialog({ open: true, messageKey: 'maintenance.error.import_household' });
-      }
-      setImporting(false);
-    };
-    reader.readAsText(importFile as File);
+    const content = await (importFile as File).text();
+    setImporting(true);
+    const response = await importHouseholds(content, linesToSkip, selectedTags);
+    if (response.ok) {
+      // Display the imported households
+      navigate('/households', { state: { ids: response.list } });
+    } else {
+      setErrorDialog({ open: true, messageKey: 'maintenance.error.import_household' });
+    }
+    setImporting(false);
   };
 
   const handleTagsChanged = (_type: ComponentType, _name: string, value: Tag[]) => {
@@ -70,27 +69,28 @@ function Maintenance() {
 
   return (
     <Container maxWidth="md">
-      <PointerEventsCapturer captureEvents={importing} />
-      <Box sx={{ mx: 'auto', mt: 2, mb: 2 }}>
-        <Paper sx={{ p: 3 }}>
-          <Typography variant="h4" gutterBottom sx={{ mb: 2 }}>
-            {t('maintenance.import_households')}
-          </Typography>
-          <Typography variant="body2">
-            {t('maintenance.import_households_help')
-              .split('\n')
-              .map((line, index) => (
-                <React.Fragment key={index}>
-                  {line}
-                  <br />
-                </React.Fragment>
-              ))}
-          </Typography>
-        </Paper>
-      </Box>
-      <OpaqueBox isOpaque={importing}>
+      <PointerEventsCapturer captureEvents={importing || loadError} />
+      <Header
+        isLoading={loading}
+        isError={loadError}
+        titleKey="maintenance.import_households"
+        errorKey={'common.error.server_unavailable'}
+      />
+      <OpaqueBox isOpaque={importing || loadError}>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
+            <Grid>
+              <Typography variant="body2">
+                {t('maintenance.import_households_help')
+                  .split('\n')
+                  .map((line) => (
+                    <React.Fragment key={line}>
+                      {line}
+                      <br />
+                    </React.Fragment>
+                  ))}
+              </Typography>
+            </Grid>
             <Grid size={{ xs: 20, sm: 10 }}>
               <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>
                 {t('maintenance.tags')}
@@ -134,7 +134,12 @@ function Maintenance() {
               </Grid>
               <Grid container alignItems="center" spacing={2} sx={{ width: '100%' }}>
                 <Grid>
-                  <Button variant="contained" color="primary" onClick={handleHouseholdSelected} disabled={importing}>
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    onClick={handleHouseholdSelected}
+                    disabled={importing || loadError}
+                  >
                     {t('maintenance.select_household_button')}
                   </Button>
                 </Grid>

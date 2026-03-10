@@ -104,12 +104,12 @@ const upsertArray = <T extends { id: string | number }>(stateFn: Dispatch<SetSta
   stateFn((prev) => {
     const idx = prev.findIndex((p) => p.id === object.id);
 
-    if (idx !== -1) {
-      // Replace existing: map is the cleanest way to do this in React
-      return prev.map((item, i) => (i === idx ? object : item));
-    } else {
+    if (idx === -1) {
       // Add new
       return [...prev, object];
+    } else {
+      // Replace existing: map is the cleanest way to do this in React
+      return prev.map((item, i) => (i === idx ? object : item));
     }
   });
 };

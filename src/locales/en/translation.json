@@ -19,6 +19,7 @@
   "enhanced_table": {
     "selected": "Selected",
     "rows_per_page": "Rows per page",
+    "view_tooltip": "View",
     "edit_tooltip": "Edit",
     "delete_tooltip": "Delete",
     "doc_tooltip": "Show invoice document"
@@ -45,8 +46,6 @@
   },
   "open_invoices": {
     "title": "Open Invoices",
-    "filter": "Filter by any text field",
-    "clear_filter": "Clear",
     "table": {
       "invoice_no": "#",
       "household": "Household",
@@ -58,7 +57,8 @@
       "total_price": "Sum",
       "tags": "Tags",
       "actions": "Actions",
-      "edit_tooltip": "Open i Register Invoices"
+      "view_tooltip": "View in Register Invoices",
+      "edit_tooltip": "Edit in Register Invoices"
     },
     "no_results": "No open invoices found."
   },
@@ -92,35 +92,23 @@
       "country": "Country",
       "tags": "Tags",
       "inactive": "Inactive",
-      "add_person": "Add Person",
-      "remove_person": "Remove Person",
-      "required": "Required",
-      "register": "Register Household",
+      "create": "Save Household",
       "update": "Update Household",
-      "clear": "Clear",
+      "clear": "Clear Household",
       "persons": {
         "header": "Persons in Household",
+        "first_name": "First Name",
+        "last_name": "Last Name",
+        "email": "Email",
+        "phone": "Phone",
         "add": "Add Person",
-        "clear": "Clear last Person"
+        "clear": "Clear last Person",
+        "delete_tooltip": "Delete Person from Household"
       }
-    },
-    "persons": {
-      "first_name": "First Name",
-      "last_name": "Last Name",
-      "email": "Email",
-      "phone": "Phone"
-    },
-    "filter": {
-      "search": "Filter by any text field",
-      "status": "Status",
-      "all": "All",
-      "active": "Active",
-      "inactive": "Inactive",
-      "clear": "Clear Filters"
     },
     "error": {
       "update": "Failed to update household.",
-      "register": "Failed to register household."
+      "create": "Failed to save household."
     },
     "delete": {
       "title": "Delete Household",
@@ -143,9 +131,8 @@
       "total_price": "Total price",
       "tags": "Tags",
       "inactive": "Inactive",
-      "required": "Required",
       "update": "Update Product",
-      "add": "Add Product"
+      "create": "Save Product"
     },
     "table": {
       "header": {
@@ -169,20 +156,14 @@
       "failed": "Failed to delete product of unknow reason.",
       "failed_foreign_key": "Failed to delete product because the product is in use."
     },
-    "filter": {
-      "search": "Filter by any text field",
-      "active": "Active",
-      "inactive": "Inactive",
-      "all": "All",
-      "clear": "Clear Filters"
-    },
     "error": {
       "update": "Failed to update product.",
-      "register": "Failed to register product."
+      "create": "Failed to register product."
     }
   },
   "invoices": {
     "title": "Register Invoices",
+    "view": "View Invoice",
     "register": "Register New Invoice",
     "edit": "Edit invoice",
     "form": {
@@ -192,27 +173,20 @@
       "date": "Generated Time",
       "due_date": "Due Date",
       "status": "Status",
-      "add": "Add Invoice",
-      "edit": "Update Invoice",
+      "create": "Save Invoice",
       "update": "Update Invoice",
       "tags": "Tags",
       "total_price": "Total",
       "clear": "Clear Invoice",
-      "products": {
+      "invoice_lines": {
+        "header": "Invoice Lines",
         "product": "Product",
         "quantity": "Quantity",
         "total_price": "Sum",
-        "header": "Products",
-        "add": "Add Product",
-        "clear": "Clear Last Product"
+        "add": "Add Line",
+        "clear": "Clear Last Line",
+        "delete_tooltip": "Delete Invoice Line"
       }
-    },
-    "filter": {
-      "search": "Search by Invoice No or Household",
-      "status": "Status",
-      "year": "Due Year",
-      "all": "All",
-      "clear": "Clear Filters"
     },
     "table": {
       "header": {
@@ -236,7 +210,7 @@
       "title": "Invoice document"
     },
     "error": {
-      "register": "Failed to save invoice. Please try again.",
+      "create": "Failed to save invoice. Please try again.",
       "update": "Failed to update invoice. Please try again.",
       "document": "Failed to fetch invoice document!"
     }
@@ -284,14 +258,15 @@
     "details": "Invoice Details",
     "due_date": "Due Date",
     "tags": "Tags",
-    "invoice_lines": "Invoice Lines",
     "total_price": "Total",
     "add_invoice_line": "Add Line",
     "clear_last_invoice_line": "Clear Last Line",
-    "line": {
+    "invoice_lines": {
+      "header": "Invoice Lines",
       "product": "Product",
       "quantity": "Quantity",
-      "total_price": "Sum"
+      "total_price": "Sum",
+      "delete_tooltip": "Delete Invoice Line"
     },
     "table": {
       "title": "Select Households",
@@ -327,7 +302,7 @@
       "name": "Name",
       "name_help": "Give it a unique name, so you can search for it",
       "inactive": "Inactive",
-      "create": "Create Tag",
+      "create": "Save Tag",
       "update": "Update Tag"
     },
     "table": {
@@ -340,16 +315,13 @@
       "inactive_tooltip": "Activate",
       "actions": "Actions"
     },
-    "filter": {
-      "search": "Search by name"
-    },
     "delete": {
       "failed": "Failed to delete tag of unknown reason.",
       "failed_foreign_key": "Failed to delete tag because the tag is in use."
     },
     "error": {
-      "update": "Failed to update tags!",
-      "register": "Failed to register tag!"
+      "update": "Failed to update tag!",
+      "create": "Failed to save tag!"
     }
   },
   "user_settings": {
@@ -392,7 +364,7 @@
       "actions": "Actions"
     },
     "error": {
-      "register": "Failed to register user!",
+      "create": "Failed to save user!",
       "update": "Failed to update user!"
     }
   },
@@ -429,7 +401,8 @@
   "filter": {
     "field": "Filter on any text (use | to separate)",
     "active": "Active",
-    "clear": "Clear Filter"
+    "clear": "Clear Filter",
+    "load_all": "Load all"
   },
   "active": {
     "all": "All",

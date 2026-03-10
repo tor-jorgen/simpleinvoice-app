@@ -1,9 +1,7 @@
 import { currencyFromString } from '../../model/Currency.ts';
 import InvoiceLine from '../../model/InvoiceLine.ts';
 import ProductJson, { toProduct } from '../product/ProductJson.ts';
-import { stripEmpty } from '../api.ts';
 import { createDecimalNumber } from '../../model/DecimalNumber.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
 
 interface InvoiceLineJson {
   id: string;
@@ -17,7 +15,7 @@ interface InvoiceLineJson {
 }
 
 interface InvoiceLineJsonOut {
-  id: string;
+  id: string | null;
   line_number: number;
   product_id: string;
   quantity: number;
@@ -42,7 +40,7 @@ const toInvoiceLineArray = (invoiceLines: InvoiceLineJson[]): InvoiceLine[] => {
 
 const fromInvoiceLine = (line: InvoiceLine): InvoiceLineJsonOut => {
   return {
-    id: getRequired<string>('id', stripEmpty(line.id)),
+    id: line.id || null,
     line_number: 0, // TODO: implement line number
     product_id: line.product.id,
     quantity: line.quantity,

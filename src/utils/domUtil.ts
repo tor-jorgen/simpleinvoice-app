@@ -14,7 +14,7 @@ const focus = (item: HTMLElement | null, iteration: number) => {
   }
   if (iteration && iteration === 5) return;
 
-  const i = iteration ? iteration : 0;
+  const i = iteration ?? 0;
   setTimeout(
     () => {
       if (item) {
@@ -33,12 +33,8 @@ const focus = (item: HTMLElement | null, iteration: number) => {
  * @param itemRef reference to the item to focus on, or reference to a list of items, in which case the last will be focused
  */
 const focusItem = (itemRef: RefObject<HTMLElement | HTMLElement[] | null>) => {
-  const item: HTMLElement | null =
-    (itemRef.current && Array.isArray(itemRef.current)
-      ? itemRef.current[itemRef.current.length - 1]
-      : itemRef.current
-        ? (itemRef.current as HTMLElement)
-        : null) ?? null;
+  const currentItem = itemRef.current;
+  const item: HTMLElement | null = Array.isArray(currentItem) ? (currentItem.at(-1) ?? null) : (currentItem ?? null);
   if (item) {
     focus(item, 0);
   }

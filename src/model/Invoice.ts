@@ -14,7 +14,7 @@ interface Invoice extends Identifiable {
   dueDate: Date;
   finalizedDate: Date | null;
   household: Household;
-  invoiceFilePath: string;
+  invoiceFilePath: string | null;
   price: DecimalNumber;
   tax: DecimalNumber;
   totalPrice: DecimalNumber;
@@ -24,7 +24,7 @@ interface Invoice extends Identifiable {
 }
 
 /**
- * Copy the properties than can be edited
+ * Copy the properties that can be edited
  * @param invoice the object to copy
  */
 const editCopyInvoice = (invoice: Invoice): Invoice => {
@@ -39,5 +39,9 @@ const editCopyInvoice = (invoice: Invoice): Invoice => {
   };
 };
 
+const invoiceIsEditable = (status: InvoiceStatus | undefined) => {
+  return status != InvoiceStatus.DELIVERED;
+};
+
 export default Invoice;
-export { editCopyInvoice };
+export { editCopyInvoice, invoiceIsEditable };
