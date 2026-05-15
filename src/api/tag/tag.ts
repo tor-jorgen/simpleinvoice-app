@@ -24,7 +24,7 @@ const deleteTag = async (id: string): Promise<ApiResult<Tag>> => {
  */
 const useTags = (activeOnly: boolean, ids: string[] | null = null): UseDataResult<Tag> => {
   const getWrapper = useCallback((activeOnly: boolean) => getTags(activeOnly), []);
-  return useData(activeOnly, false, ids, getWrapper);
+  return useData(activeOnly, getWrapper, false, ids);
 };
 
 export default useTags;

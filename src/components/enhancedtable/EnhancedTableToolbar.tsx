@@ -15,7 +15,12 @@ interface EnhancedTableToolbarProps {
   canDeleteInHeader: boolean;
 }
 
-function EnhancedTableToolbar({ header, error = null, numSelected, canDeleteInHeader }: EnhancedTableToolbarProps) {
+function EnhancedTableToolbar({
+  header,
+  error = null,
+  numSelected,
+  canDeleteInHeader,
+}: Readonly<EnhancedTableToolbarProps>) {
   const { t } = useTranslation();
   return (
     <Toolbar

@@ -3,7 +3,7 @@ const parseInteger = (value: string | null, defaultValue: number = 0) => {
     return defaultValue;
   }
 
-  return parseInt(value, 10);
+  return Number.parseInt(value, 10);
 };
 
 export { parseInteger };

@@ -18,7 +18,7 @@ interface TagControlProps {
   selectedTags: Tag[];
 }
 
-function TagControl({ sx, name, disabled, label, onChange, selectedTags }: TagControlProps) {
+function TagControl({ sx, name, disabled, label, onChange, selectedTags }: Readonly<TagControlProps>) {
   const { t } = useTranslation();
   const { values: tags, loading, error } = useTags(true);
 

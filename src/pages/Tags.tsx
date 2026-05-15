@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, SubmitEvent, useEffect, useRef, useState } from 'react';
 import { Box, Button, Container, FormControlLabel, Grid, Switch, TextField, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import EnhancedTable, { CellType, Column, Order, Row } from '../components/enhancedtable';
@@ -99,6 +99,7 @@ function Tags() {
             name: tag.name,
             inactive: tag.inactive,
             actions: {
+              view: false,
               edit: true,
               delete: true,
               doc: false,
@@ -128,7 +129,7 @@ function Tags() {
     try {
       const response = await upsertTag(tag, id);
       if (!response.ok) {
-        setErrorDialog({ open: true, messageKey: id ? 'tags.error.update' : 'tags.error.register' });
+        setErrorDialog({ open: true, messageKey: id ? 'tags.error.update' : 'tags.error.create' });
         return;
       }
 
@@ -140,14 +141,15 @@ function Tags() {
         setFormData(initialFormState);
         setShouldFocusName(true);
       }
-    } catch (_err) {
-      setErrorDialog({ open: true, messageKey: id ? 'tags.error.update' : 'tags.error.register' });
+    } catch (error) {
+      console.error('Failed to create/update tag:', error);
+      setErrorDialog({ open: true, messageKey: id ? 'tags.error.update' : 'tags.error.create' });
     } finally {
       setIdDisabledRow(null);
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     closeErrorDialog();
     if (!validate()) return;
@@ -185,12 +187,10 @@ function Tags() {
       setFormData(initialFormState);
       setEditingId(null);
       setShouldFocusName(true);
+    } else if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
+      setErrorDialog({ open: true, messageKey: 'tags.delete.failed_foreign_key' });
     } else {
-      if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
-        setErrorDialog({ open: true, messageKey: 'tags.delete.failed_foreign_key' });
-      } else {
-        setErrorDialog({ open: true, messageKey: 'tags.delete.failed' });
-      }
+      setErrorDialog({ open: true, messageKey: 'tags.delete.failed' });
     }
     closeDeleteDialog();
   };
@@ -222,7 +222,7 @@ function Tags() {
       />
       <OpaqueBox isOpaque={loadError}>
         <Typography variant="h5" sx={{ mb: 4 }} gutterBottom>
-          {editingId !== null ? t('tags.edit') : t('tags.register')}
+          {editingId === null ? t('tags.register') : t('tags.edit')}
         </Typography>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
@@ -257,7 +257,7 @@ function Tags() {
           </Grid>
           <Grid mt={2}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }} disabled={loadError}>
-              {editingId !== null ? t('tags.form.update') : t('tags.form.create')}
+              {editingId === null ? t('tags.form.create') : t('tags.form.update')}
             </Button>
             <Button variant="outlined" color="secondary" onClick={handleClear} disabled={loadError}>
               {t('buttons.clear')}
@@ -277,19 +277,10 @@ function Tags() {
           initialOrder={Order.DESCENDING}
           isDisabled={loadError}
           idDisabledRow={idDisabledRow}
-          isRowSelectable={false}
-          canEdit={(_) => {
-            return true;
-          }}
+          canEdit={(_) => true}
           onEdit={handleEdit}
-          canDelete={(_) => {
-            return true;
-          }}
+          canDelete={(_) => true}
           onDelete={openDeleteDialog}
-          canShowDoc={(_) => {
-            return false;
-          }}
-          onShowDoc={(_) => {}}
           onActivateToggle={handleListActiveToggle}
           onSelected={(_) => {}}
           defaultRowPerPage={noOfRosPerPage}

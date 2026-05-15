@@ -1,12 +1,12 @@
-import React, { FormEvent, use, useCallback, useEffect, useRef, useState } from 'react';
+import React, { SubmitEvent, use, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addDays } from 'date-fns';
 import SearchableSelect from '../components/SearchableSelect.tsx';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { Box, Button, Container, FormControl, Grid, IconButton, TextField, Typography } from '@mui/material';
+import { Box, Button, Container, FormControl, Grid, IconButton, TextField, Tooltip, Typography } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import EnhancedTable, { CellType, Column, Order, Row } from '../components/enhancedtable';
 import TagControl from '../components/TagControl.tsx';
 import PdfDialog, { fetchPdfDocument } from '../components/pdfdialog';
@@ -47,10 +47,10 @@ import Header from '../components/Header.tsx';
 import SettingsContext from '../store/SettingsContext.tsx';
 import Currency from '../model/Currency.ts';
 import { parseInteger } from '../utils/numberUtils.ts';
-import { focusLast } from '../utils/refUtils.ts';
 import { getRequired } from '../utils/propertyUtil.ts';
-import Invoice, { editCopyInvoice } from '../model/Invoice.ts';
+import Invoice, { editCopyInvoice, invoiceIsEditable } from '../model/Invoice.ts';
 import { PickerValue } from '@mui/x-date-pickers/internals';
+import { focusLast } from '../utils/refUtils.ts';
 
 const DEFAULT_STATUS = InvoiceStatus.CREATED;
 const NO_OF_ROWS_PER_PAGE = 'invoices.noOfRowsPerPage';
@@ -200,7 +200,7 @@ const toInvoice = (form: FormInvoice): Invoice => {
     dueDate: form.dueDate,
     finalizedDate: form.finalizedDate,
     household: getRequired<Household>('household', form.household),
-    invoiceFilePath: getRequired('invoiceFilePath', form.invoiceFilePath),
+    invoiceFilePath: form.invoiceFilePath,
     price: zero(),
     tax: zero(),
     totalPrice: zero(),
@@ -260,6 +260,7 @@ const Invoices = () => {
     currency: settings?.defaultCurrency || Currency.NONE,
   };
 
+  const navigate = useNavigate();
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [idDisabledRow, setIdDisabledRow] = useState<string | null>(null);
@@ -270,12 +271,15 @@ const Invoices = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<FormInvoice>(initialInvoice);
   const [errors, setErrors] = useState<ErrorDef>({});
+  const isInitialized = useRef(false);
+  const initiallyLimited = useRef(false);
 
   // Check if page was opened with a limited set of invoices
   const invoiceIds = location.state?.ids || [];
   if (invoiceIds.length > 0) {
     if (!selectedItems || selectedItems.length === 0) {
       setSelectedItems(invoiceIds);
+      initiallyLimited.current = true;
     }
   }
 
@@ -295,15 +299,52 @@ const Invoices = () => {
   const [shouldFocusHousehold, setShouldFocusHousehold] = useState<boolean>(false);
   const productInputRefs = useRef<HTMLInputElement[]>([]); // One ref for each product line
   const [shouldFocusProduct, setShouldFocusProduct] = useState(false);
+  const [currentInvoiceIsEditable, setCurrentInvoiceIsEditable] = useState(false);
+
+  const singleInvoiceSelected = selectedItems?.length == 1;
+
+  // Set initial form data if there is only one selected invoice
+  // isInitialized is needed, because invoices is an array and it changes every time
+  useEffect(() => {
+    if (!isInitialized.current && singleInvoiceSelected && invoices.length > 0) {
+      // Invoices have been fetched
+      const firstInvoiceId: string = invoices[0]?.id || '';
+      const invoice = invoices.find((invoice) => invoice.id === firstInvoiceId);
+      setFormData(editCopyInvoice(getRequired('invoice', invoice)));
+      setEditingId(firstInvoiceId);
+      isInitialized.current = true;
+      if (invoice) {
+        setCurrentInvoiceIsEditable(invoiceIsEditable(invoice.status));
+      }
+    }
+  }, [singleInvoiceSelected, invoices, formData]);
+
+  useEffect(() => {
+    if (!invoicesLoading && !singleInvoiceSelected && invoiceIsEditable(formData.status)) {
+      setCurrentInvoiceIsEditable(true);
+    }
+  }, [invoicesLoading, singleInvoiceSelected, formData]);
+
+  useEffect(() => {
+    if (currentInvoiceIsEditable && householdInputRef.current) {
+      householdInputRef.current.focus();
+    }
+  }, [currentInvoiceIsEditable]);
 
   useEffect(() => {
     if (shouldFocusHousehold && householdInputRef.current) {
       householdInputRef.current.focus();
+      if (!invoiceIsEditable(formData.status)) {
+        // Remove focus after focusing
+        // Focus is first set to scroll the form into view
+        // It is possible to set a ref on Container, and scroll to that, but that does not scroll completely to the top
+        householdInputRef.current.blur();
+      }
       setShouldFocusHousehold(false);
-    } else if (shouldFocusProduct && focusLast(productInputRefs)) {
+    } else if (invoiceIsEditable(formData.status) && shouldFocusProduct && focusLast(productInputRefs)) {
       setShouldFocusProduct(false);
     }
-  }, [shouldFocusHousehold, shouldFocusProduct]);
+  }, [formData, shouldFocusHousehold, shouldFocusProduct]);
 
   useEffect(() => {
     if (settings?.defaultDueDays) {
@@ -402,25 +443,27 @@ const Invoices = () => {
     resetForm();
     setEditingId(null);
     setErrors({});
+    setShouldFocusHousehold(true);
   };
 
   const toInvoiceList = (): Row<InvoiceRow>[] => {
     return invoices
-      ? invoices.map((inv: FormInvoice) => {
+      ? invoices.map((invoice: Invoice) => {
           return {
-            id: inv.id,
-            invoiceNumber: inv.invoiceNumber,
-            householdName: inv.household?.name || '',
-            address: getRequired('address', inv.household?.address),
-            status: t(inv.status.labelKey),
-            generatedDate: toLocalizedDate(inv.generatedTime),
-            dueDate: toLocalizedDate(inv.dueDate),
-            totalPrice: toLocalizedCurrency(inv.totalPrice.value),
-            lines: inv.lines.map((l) => `${l.product?.name} x ${l.quantity}`),
-            tags: inv.tags ? inv.tags.map((t) => t.name) : [],
-            name: inv.household?.name || '',
+            id: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            householdName: invoice.household?.name || '',
+            address: getRequired('address', invoice.household?.address),
+            status: t(invoice.status.labelKey),
+            generatedDate: toLocalizedDate(invoice.generatedTime),
+            dueDate: toLocalizedDate(invoice.dueDate),
+            totalPrice: toLocalizedCurrency(invoice.totalPrice.value),
+            lines: invoice.lines.map((l) => `${l.product?.name} x ${l.quantity}`),
+            tags: invoice.tags ? invoice.tags.map((t) => t.name) : [],
+            name: invoice.household?.name || '',
             actions: {
-              edit: true,
+              view: !invoiceIsEditable(invoice.status),
+              edit: invoiceIsEditable(invoice.status),
               delete: true,
               doc: true,
             },
@@ -457,7 +500,7 @@ const Invoices = () => {
     try {
       const response = await upsertInvoice(toInvoice(invoice), id);
       if (!response.ok) {
-        setErrorDialog({ open: true, messageKey: id ? 'invoices.error.update' : 'invoices.error.register' });
+        setErrorDialog({ open: true, messageKey: id ? 'invoices.error.update' : 'invoices.error.create' });
         return;
       }
 
@@ -475,15 +518,16 @@ const Invoices = () => {
         resetForm();
         setErrors({});
       }
-    } catch (_err) {
-      setErrorDialog({ open: true, messageKey: id ? 'invoices.error.update' : 'invoices.error.register' });
+    } catch (error) {
+      setErrorDialog({ open: true, messageKey: id ? 'invoices.error.update' : 'invoices.error.create' });
+      console.error('Failed to create/update invoice:', error);
     } finally {
       setIdDisabledRow(null);
       setSubmitting(false);
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     closeErrorDialog();
     if (!validate()) return;
@@ -503,6 +547,14 @@ const Invoices = () => {
     setShouldFocusProduct(true);
   };
 
+  const handleView = (invoiceId: string) => {
+    setCurrentInvoiceIsEditable(false);
+    setFormData(editCopyInvoice(getRequired('invoiceId', getInvoice(invoiceId))));
+    setEditingId(invoiceId);
+    // Set focus to scroll to the top
+    setShouldFocusHousehold(true);
+  };
+
   const handleEdit = (invoiceId: string) => {
     setFormData(editCopyInvoice(getRequired('invoiceId', getInvoice(invoiceId))));
     setEditingId(invoiceId);
@@ -519,10 +571,18 @@ const Invoices = () => {
     }).then((url) => setPdfDocumentUrl(url));
   };
 
-  const canEdit = (invoiceId: string) => {
-    return getInvoice(invoiceId)?.status === InvoiceStatus.CREATED;
+  const handleLoadAll = () => {
+    location.state.ids = [];
+    setSelectedItems([]);
+    navigate(`/invoices/`, { state: {} });
   };
 
+  let header: string | null;
+  if (editingId) {
+    header = invoiceIsEditable(calculatedFormData.status) ? t('invoices.edit') : t('invoices.view');
+  } else {
+    header = t('invoices.register');
+  }
   return (
     <Container maxWidth="lg">
       <PointerEventsCapturer captureEvents={isLoadError} />
@@ -532,9 +592,10 @@ const Invoices = () => {
         titleKey="invoices.title"
         errorKey={'common.error.server_unavailable'}
       />
-      <OpaqueBox isOpaque={isLoadError}>
+      <OpaqueBox isOpaque={isLoadError || !currentInvoiceIsEditable}>
+        <PointerEventsCapturer captureEvents={!currentInvoiceIsEditable} />
         <Typography variant="h5" gutterBottom sx={{ mb: 4 }}>
-          {editingId ? t('invoices.edit') : t('invoices.register')}
+          {header}
         </Typography>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
@@ -566,7 +627,7 @@ const Invoices = () => {
                   helperText={errors.household ? t('common.required') : ''}
                   name="household"
                   inputRef={householdInputRef}
-                  autoFocus={true}
+                  autoFocus={currentInvoiceIsEditable}
                 />
               </FormControl>
             </Grid>
@@ -580,7 +641,7 @@ const Invoices = () => {
                 onChange={handleInputChange}
               />
             </Grid>
-            <Grid size={{ xs: 4, sm: 2 }}>
+            <Grid size={{ xs: 6, sm: 3 }}>
               <DateTimePicker
                 label={RequiredLabel({ label: t('invoices.form.date') })}
                 value={calculatedFormData.generatedTime}
@@ -623,7 +684,7 @@ const Invoices = () => {
             </Grid>
           </Grid>
           <Typography variant="h6" sx={{ mt: 3, mb: 2 }}>
-            <RequiredLabel label={t('invoices.form.products.header')} />
+            <RequiredLabel label={t('invoices.form.invoice_lines.header')} />
           </Typography>
           {errors.lines && calculatedFormData.lines.length === 0 && (
             <Typography variant="caption" sx={{ color: REQUIRED_COLOR, mb: 2, display: 'block' }}>
@@ -632,7 +693,7 @@ const Invoices = () => {
           )}
           {calculatedFormData.lines.map((line, index) => {
             return (
-              <Grid container key={index} spacing={2} sx={{ mb: 2 }}>
+              <Grid container key={line.id} spacing={2} sx={{ mb: 2 }}>
                 <Grid size={{ xs: 8, sm: 4 }}>
                   <FormControl fullWidth sx={{ flexGrow: 1 }} error={!!errors[`product-${index}-productId`]}>
                     <SearchableSelect
@@ -646,24 +707,21 @@ const Invoices = () => {
                       }
                       value={line.product}
                       onChange={(val) => handleProductChange(index, val as Product)}
-                      label={t('invoices.form.products.product')}
+                      label={t('invoices.form.invoice_lines.product')}
                       error={!!errors[`product-${index}-productId`]}
                       helperText={errors[`product-${index}-productId`] ? t('common.required') : ''}
                       name={`product-${index}-productId`}
                       inputRef={handleProductRef(index)}
-                      autoFocus={true}
+                      autoFocus={currentInvoiceIsEditable}
                     />
                   </FormControl>
                 </Grid>
                 <Grid size={{ xs: 2, sm: 1 }}>
                   <TextField
                     name="quantity"
-                    label={RequiredLabel({ label: t('invoices.form.products.quantity') })}
+                    label={RequiredLabel({ label: t('invoices.form.invoice_lines.quantity') })}
                     value={line.quantity}
-                    onChange={(e) =>
-                      // handleInvoiceLineChange(index, 'quantity', e.target.value.replace(/[^0-9]/g, ''))
-                      handleInvoiceLineChange(index, 'quantity', Number(e.target.value))
-                    }
+                    onChange={(e) => handleInvoiceLineChange(index, 'quantity', Number(e.target.value))}
                     slotProps={{
                       htmlInput: {
                         min: 1,
@@ -675,13 +733,15 @@ const Invoices = () => {
                   />
                 </Grid>
                 <Grid size={{ xs: 4, sm: 2 }}>
-                  <ReadOnlyCurrency labelKey="invoices.form.products.total_price" value={line.totalPrice} />
+                  <ReadOnlyCurrency labelKey="invoices.form.invoice_lines.total_price" value={line.totalPrice} />
                 </Grid>
                 {/* flex will center the switch vertically */}
                 <Grid display={'flex'}>
-                  <IconButton onClick={() => removeProductLine(index)} sx={{ ml: 1 }}>
-                    <DeleteIcon />
-                  </IconButton>
+                  <Tooltip title={t('invoices.form.invoice_lines.delete_tooltip')}>
+                    <IconButton onClick={() => removeProductLine(index)} sx={{ ml: 1 }}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </Tooltip>
                 </Grid>
               </Grid>
             );
@@ -695,7 +755,7 @@ const Invoices = () => {
                 onClick={addProductLine}
                 sx={{ mb: 2 }}
               >
-                {t('invoices.form.products.add')}
+                {t('invoices.form.invoice_lines.add')}
               </Button>
             </Grid>
             <Grid>
@@ -706,7 +766,7 @@ const Invoices = () => {
                 onClick={clearLastLine}
                 disabled={calculatedFormData.lines.length === 0}
               >
-                {t('invoices.form.products.clear')}
+                {t('invoices.form.invoice_lines.clear')}
               </Button>
             </Grid>
           </Grid>
@@ -721,7 +781,7 @@ const Invoices = () => {
           <Grid container spacing={2}>
             <Grid>
               <SpinnerButton
-                name={editingId !== null ? t('invoices.form.edit') : t('invoices.form.add')}
+                name={editingId === null ? t('invoices.form.create') : t('invoices.form.update')}
                 busy={submitting}
               />
             </Grid>
@@ -741,12 +801,15 @@ const Invoices = () => {
           rows={toInvoiceList()}
           initialOrderBy={'invoiceNumber'}
           initialOrder={Order.DESCENDING}
+          isDisabled={isLoadError}
           idDisabledRow={idDisabledRow}
-          isRowSelectable={false}
-          canEdit={canEdit}
+          canLoadAll={initiallyLimited.current}
+          onLoadAll={handleLoadAll}
+          loadingButtonEnabled={selectedItems.length > 0}
+          canView={() => true}
+          onView={handleView}
+          canEdit={() => true}
           onEdit={handleEdit}
-          canDelete={() => false}
-          onDelete={() => {}}
           canShowDoc={getCanShowDoc}
           onShowDoc={handleShowDoc}
           defaultRowPerPage={noOfRowsPerPage}

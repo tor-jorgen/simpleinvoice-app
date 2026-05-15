@@ -1,8 +1,8 @@
 import SettingsType from '../../model/SettingsType.ts';
 import { currencyFromString } from '../../model/Currency.ts';
-import { stripEmpty } from '../api.ts';
 import Decimal from 'decimal.js';
 import { createDecimalNumber } from '../../model/DecimalNumber.ts';
+import { stripEmpty } from '../../utils/propertyUtil.ts';
 
 interface SettingsJson {
   id: string;

@@ -45,15 +45,15 @@ const importHouseholds = async (
       },
       body: JSON.stringify({ lines_to_skip: linesToSkip, tags: selectedTags, households: households }),
     });
-    if (!response.ok) {
+    if (response.ok) {
+      const households = await response.json();
+      result.list = households.household_ids.map((id: string) => id);
+    } else {
       const errorText = await response.text();
       result.ok = false;
       result.errorCodes = JSON.parse(errorText)?.errors?.map((error: { code: string }) => error.code);
       result.errorText = errorText;
       console.error('Failed to import households:', errorText);
-    } else {
-      const households = await response.json();
-      result.list = households.household_ids.map((id: string) => id);
     }
   } catch (e) {
     console.error('Failed to import households:', e);
@@ -69,7 +69,7 @@ const useHouseholds = (activeOnly: boolean, ids: string[] | null = null): UseDat
     [],
   );
 
-  return useData(activeOnly, false, ids, getWrapper);
+  return useData(activeOnly, getWrapper, false, ids);
 };
 
 export default useHouseholds;

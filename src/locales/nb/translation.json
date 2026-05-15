@@ -19,6 +19,7 @@
   "enhanced_table": {
     "selected": "Valgt",
     "rows_per_page": "Rader per side",
+    "view_tooltip": "Se på",
     "edit_tooltip": "Rediger",
     "delete_tooltip": "Slett",
     "doc_tooltip": "Vis fakturadokument"
@@ -45,8 +46,6 @@
   },
   "open_invoices": {
     "title": "Åpne fakturaer",
-    "filter": "Filtrere på ethvert tekstfelt",
-    "clear_filter": "Tøm filter",
     "table": {
       "invoice_no": "#",
       "household": "Husstand",
@@ -58,7 +57,8 @@
       "total_price": "Sum",
       "tags": "Merkelapper",
       "actions": "Handlinger",
-      "edit_tooltip": "Åpne i Registrer fakturaer"
+      "view_tooltip": "Se på i Registrer fakturaer",
+      "edit_tooltip": "Rediger i Registrer fakturaer"
     },
     "no_results": "Ingen åpne fakturaer funnet."
   },
@@ -92,35 +92,23 @@
       "country": "Land",
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
-      "add_person": "Legg til person",
-      "remove_person": "Fjern person",
-      "required": "Påkrevd",
-      "register": "Registrer husstand",
+      "create": "Lagre husstand",
       "update": "Oppdater husstand",
-      "clear": "Clear",
+      "clear": "Tøm husstand",
       "persons": {
         "header": "Personer i husstanden",
+        "first_name": "Fornavn",
+        "last_name": "Etternavn",
+        "email": "E-post",
+        "phone": "Telefon",
         "add": "Legg til person",
-        "clear": "Tøm siste person"
+        "clear": "Tøm siste person",
+        "delete_tooltip": "Slett person fra husholdning"
       }
-    },
-    "persons": {
-      "first_name": "Fornavn",
-      "last_name": "Etternavn",
-      "email": "E-post",
-      "phone": "Telefon"
-    },
-    "filter": {
-      "search": "Filtrere på ethvert tekstfelt",
-      "status": "Status",
-      "all": "Alle",
-      "active": "Aktive",
-      "inactive": "Deaktiverte",
-      "clear": "Tøm filtere"
     },
     "error": {
       "update": "Kunne ikke oppdatere husholdningen.",
-      "register": "Kunnne ikke lagre husholdningen."
+      "create": "Kunnne ikke lagre husholdningen."
     },
     "delete": {
       "title": "Slett husholding",
@@ -143,9 +131,8 @@
       "total_price": "Totalt",
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
-      "required": "Påkrevd",
       "update": "Oppdater produkt",
-      "add": "Legg til produkt"
+      "create": "Lagre produkt"
     },
     "table": {
       "header": {
@@ -169,20 +156,14 @@
       "failed": "Kunne ikke slette produktet av ukjent grunn.",
       "failed_foreign_key": "Kunne ikke slette produktet fordi produktet er i bruk."
     },
-    "filter": {
-      "search": "Søk på produktkode eller navn",
-      "active": "Aktive produkter",
-      "inactive": "Deaktiverte produkter",
-      "all": "Alle",
-      "clear": "Tøm filtere"
-    },
     "error": {
       "update": "Kunne ikke oppdatere produktet.",
-      "register": "Kunnne ikke lagre produktet."
+      "create": "Kunnne ikke lagre produktet."
     }
   },
   "invoices": {
     "title": "Registrer fakturaer",
+    "view": "Se på faktura",
     "register": "Registrer Ny Faktura",
     "edit": "Rediger Faktura",
     "form": {
@@ -192,27 +173,20 @@
       "date": "Generert tid",
       "due_date": "Forfallsdato",
       "status": "Status",
-      "add": "Legg til faktura",
-      "edit": "Oppdater faktura",
+      "create": "Lagre faktura",
       "update": "Update Invoice",
       "tags": "Merkelapper",
       "total_price": "Totalt",
       "clear": "Tøm faktura",
-      "products": {
-        "header": "Produkter",
+      "invoice_lines": {
+        "header": "Fakturalinjer",
         "product": "Produkt",
         "quantity": "Antall",
         "total_price": "Sum",
-        "add": "Legg til produkt",
-        "clear": "Tøm siste produkt"
+        "add": "Legg til fakturalinje",
+        "clear": "Tøm siste fakturalinje",
+        "delete_tooltip": "Slett fakturalinje"
       }
-    },
-    "filter": {
-      "search": "Søk på fakturanr. eller husstand",
-      "status": "Status",
-      "year": "Forfallsår",
-      "all": "Alle",
-      "clear": "Tøm filtere"
     },
     "table": {
       "header": {
@@ -236,7 +210,7 @@
       "title": "Fakturadokument"
     },
     "error": {
-      "register": "Lagring av faktura feilet. Vennligst prøv igjen.",
+      "create": "Lagring av faktura feilet. Vennligst prøv igjen.",
       "update": "Oppdatering av faktura feilet. Vennligst prøv igjen.",
       "document": "Kunne ikke hente fakturadokument!"
     }
@@ -284,14 +258,15 @@
     "details": "Fakturadetaljer",
     "due_date": "Forfallsdato",
     "tags": "Merkelapper",
-    "invoice_lines": "Fakturalinjer",
     "total_price": "Totalt",
     "add_invoice_line": "Legg til linje",
     "clear_last_invoice_line": "Tøm siste linje",
-    "line": {
+    "invoice_lines": {
+      "header": "Fakturalinjer",
       "product": "Produkt",
       "quantity": "Antall",
-      "total_price": "Sum"
+      "total_price": "Sum",
+      "delete_tooltip": "Slett fakturalinje"
     },
     "table": {
       "title": "Velg husstander",
@@ -327,7 +302,7 @@
       "name": "Navn",
       "name_help": "Gi den et unikt navn, slik at den kan søkes på",
       "inactive": "Deaktivert",
-      "create": "Lag ny merkelapp",
+      "create": "Lagre merkelapp",
       "update": "Oppdater merkelapp"
     },
     "table": {
@@ -340,16 +315,13 @@
       "inactive_tooltip": "Aktiver",
       "actions": "Handlinger"
     },
-    "filter": {
-      "search": "Søk på navn"
-    },
     "delete": {
       "failed": "Kunne ikke slette merkelappen av ukjent grunn.",
       "failed_foreign_key": "Kunne ikke slette merkelappen fordi merkelappen er i bruk."
     },
     "error": {
       "update": "Kunne ikke oppdatere merkelapp!",
-      "register": "Kunne ikke registrere merkelapp!"
+      "create": "Kunne ikke lagre merkelapp!"
     }
   },
   "user_settings": {
@@ -392,7 +364,7 @@
       "actions": "Handlinger"
     },
     "error": {
-      "register": "Kunne ikke registrere bruker!",
+      "create": "Kunne ikke lagre bruker!",
       "update": "Kunne ikke oppdatere bruker!"
     }
   },
@@ -429,7 +401,8 @@
   "filter": {
     "field": "Filtrer på tekst (bruk | for å skille)",
     "active": "Aktiv",
-    "clear": "Tøm filter"
+    "clear": "Tøm filter",
+    "load_all": "Last alle"
   },
   "active": {
     "all": "Alle",

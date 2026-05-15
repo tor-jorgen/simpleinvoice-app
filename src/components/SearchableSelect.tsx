@@ -47,7 +47,7 @@ const SearchableSelect = ({
   return (
     <Autocomplete
       options={options}
-      getOptionLabel={(option) => (option && option.label ? option.label : '')}
+      getOptionLabel={(option) => option.label ?? ''}
       isOptionEqualToValue={(option, val) => option.value.id === val.value.id}
       value={selectedOption}
       onChange={(_, newValue) => onChange(newValue?.value ?? null)}
@@ -64,7 +64,14 @@ const SearchableSelect = ({
           }
         }
       }}
-      renderOption={(props, option) => <li {...props}>{option.label}</li>}
+      renderOption={(props: { key: React.Key } & React.HTMLAttributes<HTMLLIElement>, option) => {
+        const { key, ...otherProps } = props;
+        return (
+          <li key={key} {...otherProps}>
+            {option.label}
+          </li>
+        );
+      }}
       noOptionsText=""
       renderInput={(params) => (
         <TextField

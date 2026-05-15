@@ -10,7 +10,12 @@ import Paper from '@mui/material/Paper';
 import Checkbox from '@mui/material/Checkbox';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
-import { Delete as DeleteIcon, Edit as EditIcon, EditDocument } from '@mui/icons-material';
+import {
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  EditDocument,
+  Visibility as VisibilityIcon,
+} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { Button, Grid, TextField } from '@mui/material';
 import SpinnerSwitch from '../SpinnerSwitch.tsx';
@@ -54,20 +59,27 @@ interface EnhancedTableProps<T extends Identifiable> {
   initialOrder: Order;
   isDisabled?: boolean;
   idDisabledRow?: string | null;
-  isRowSelectable: boolean;
+  isRowSelectable?: boolean;
   canDeleteInHeader?: boolean;
-  canEdit: (id: string) => boolean;
-  onEdit: (id: string) => void;
-  canDelete: (id: string) => boolean;
-  onDelete: (id: string, name: string) => void;
-  canShowDoc: (id: string) => boolean;
-  onShowDoc: (id: string) => void;
+  canLoadAll?: boolean;
+  onLoadAll?: () => void;
+  loadingButtonEnabled?: boolean;
+  canView?: (id: string) => boolean;
+  onView?: (id: string) => void;
+  canEdit?: (id: string) => boolean;
+  onEdit?: (id: string) => void;
+  dense?: boolean;
+  canDelete?: (id: string) => boolean;
+  onDelete?: (id: string, name: string) => void;
+  canShowDoc?: (id: string) => boolean;
+  onShowDoc?: (id: string) => void;
   onSelected?: ((ids: string[]) => void) | null;
   clearSelected?: boolean;
   onActivateToggle?: ((id: string) => void) | null;
   defaultRowPerPage?: number;
   onChangedDefaultRowsPerPage?: ((rows: number) => void) | null;
   shouldFocusFilter?: boolean;
+  viewTooltipKey?: string | null;
   editTooltipKey?: string | null;
 }
 
@@ -82,28 +94,34 @@ function EnhancedTable<T extends Identifiable>({
   initialOrder,
   isDisabled = false,
   idDisabledRow = null,
-  isRowSelectable,
+  isRowSelectable = false,
   canDeleteInHeader = false,
-  canEdit,
-  onEdit,
-  canDelete,
-  onDelete,
-  canShowDoc,
-  onShowDoc,
+  canLoadAll = false,
+  onLoadAll = () => {},
+  loadingButtonEnabled = false,
+  canView = (_) => false,
+  onView = (_) => {},
+  canEdit = (_) => false,
+  onEdit = (_) => {},
+  canDelete = (_) => false,
+  onDelete = (_) => {},
+  canShowDoc = (_) => false,
+  onShowDoc = (_) => {},
   onSelected = null,
   clearSelected,
   onActivateToggle = null,
   defaultRowPerPage = 50,
   onChangedDefaultRowsPerPage = null,
   shouldFocusFilter = false,
+  viewTooltipKey = null,
   editTooltipKey = null,
-}: EnhancedTableProps<T>) {
+  dense = false,
+}: Readonly<EnhancedTableProps<T>>) {
   const { t } = useTranslation();
   const [order, setOrder] = useState<Order>(initialOrder);
   const [orderBy, setOrderBy] = useState<keyof Row<T>>(initialOrderBy);
   const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState<number>(0);
-  const [dense, _setDense] = useState<boolean>(false);
   const [rowsPerPage, setRowsPerPage] = useState<number>(defaultRowPerPage);
   const [filterText, setFilterText] = useState<string>('');
   const [filterActive, setFilterActive] = useState<string>(ACTIVE_ALL);
@@ -231,7 +249,7 @@ function EnhancedTable<T extends Identifiable>({
   };
 
   const handleChangeRowsPerPage = (event: ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
-    const rowsPerPage = parseInt(event.target.value, 10);
+    const rowsPerPage = Number.parseInt(event.target.value, 10);
     setRowsPerPage(rowsPerPage);
     setPage(0);
     if (onChangedDefaultRowsPerPage) {
@@ -242,6 +260,75 @@ function EnhancedTable<T extends Identifiable>({
   // Avoid a layout jump when reaching the last page with empty rows.
   const emptyRows = page > 0 ? Math.max(0, (1 + page) * rowsPerPage - rows.length) : 0;
 
+  const renderObject = (row: Row<T>) => (
+    <>
+      {row.actions.view && canView(row.id) ? (
+        <Tooltip title={viewTooltipKey ? t(viewTooltipKey) : t('enhanced_table.view_tooltip')}>
+          <IconButton
+            size={'small'}
+            disabled={disabled}
+            onClick={() => {
+              clickHandled.current = true;
+              onView(row.id);
+            }}
+          >
+            <VisibilityIcon />
+          </IconButton>
+        </Tooltip>
+      ) : (
+        <></>
+      )}
+      {row.actions.edit && canEdit(row.id) ? (
+        <Tooltip title={editTooltipKey ? t(editTooltipKey) : t('enhanced_table.edit_tooltip')}>
+          <IconButton
+            size={'small'}
+            disabled={disabled}
+            onClick={() => {
+              clickHandled.current = true;
+              onEdit(row.id);
+            }}
+          >
+            <EditIcon />
+          </IconButton>
+        </Tooltip>
+      ) : (
+        <></>
+      )}
+      {row.actions.delete && canDelete(row.id) ? (
+        <Tooltip title={t('enhanced_table.delete_tooltip')}>
+          <IconButton
+            size={'small'}
+            disabled={disabled}
+            onClick={() => {
+              clickHandled.current = true;
+              onDelete(row.id, row.name);
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
+        </Tooltip>
+      ) : (
+        <></>
+      )}
+      {row.actions.doc && canShowDoc(row.id) ? (
+        <Tooltip title={t('enhanced_table.doc_tooltip')}>
+          <IconButton
+            size={'small'}
+            disabled={disabled}
+            onClick={() => {
+              clickHandled.current = true;
+              onShowDoc(row.id);
+            }}
+          >
+            <EditDocument />
+          </IconButton>
+        </Tooltip>
+      ) : (
+        <></>
+      )}
+    </>
+  );
+
   const column = (row: Row<T>, name: string) => {
     const cellValue = row[name as keyof Row<T>];
     if (Array.isArray(cellValue)) {
@@ -249,58 +336,7 @@ function EnhancedTable<T extends Identifiable>({
     } else if (cellValue instanceof Date) {
       return cellValue.toLocaleDateString();
     } else if (typeof cellValue === 'object' && cellValue !== null) {
-      return (
-        <>
-          {row.actions.edit && canEdit(row.id) ? (
-            <Tooltip title={editTooltipKey ? t(editTooltipKey) : t('enhanced_table.edit_tooltip')}>
-              <IconButton
-                size={'small'}
-                disabled={disabled}
-                onClick={() => {
-                  clickHandled.current = true;
-                  onEdit(row.id);
-                }}
-              >
-                <EditIcon />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <></>
-          )}
-          {row.actions.delete && canDelete(row.id) ? (
-            <Tooltip title={t('enhanced_table.delete_tooltip')}>
-              <IconButton
-                size={'small'}
-                disabled={disabled}
-                onClick={() => {
-                  clickHandled.current = true;
-                  onDelete(row.id, row.name);
-                }}
-              >
-                <DeleteIcon />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <></>
-          )}
-          {row.actions.doc && canShowDoc(row.id) ? (
-            <Tooltip title={t('enhanced_table.doc_tooltip')}>
-              <IconButton
-                size={'small'}
-                disabled={disabled}
-                onClick={() => {
-                  clickHandled.current = true;
-                  onShowDoc(row.id);
-                }}
-              >
-                <EditDocument />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <></>
-          )}
-        </>
-      );
+      return renderObject(row);
     } else {
       return cellValue?.toString() || '';
     }
@@ -407,10 +443,31 @@ function EnhancedTable<T extends Identifiable>({
             <></>
           )}
           <Grid>
-            <Button variant="outlined" size="small" onClick={clearFilter} sx={{ ml: 1 }} disabled={disabled}>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={clearFilter}
+              sx={{ ml: 1 }}
+              disabled={disabled || filterText === ''}
+            >
               {t('filter.clear')}
             </Button>
           </Grid>
+          {canLoadAll ? (
+            <Grid>
+              <Button
+                variant="outlined"
+                size="small"
+                onClick={onLoadAll}
+                sx={{ ml: 1 }}
+                disabled={disabled || !loadingButtonEnabled}
+              >
+                {t('filter.load_all')}
+              </Button>
+            </Grid>
+          ) : (
+            <></>
+          )}
         </Grid>
       </Box>
 

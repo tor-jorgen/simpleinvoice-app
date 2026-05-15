@@ -26,22 +26,28 @@ interface GenerateInvoiceResult {
   invoice_ids: string[];
 }
 
-// TODO: Don't calculate totals here, since they will not be sent to the server
+/**
+ * Generate invoices
+ *
+ * Calculations of totals and tax will be done on the server
+ * @param invoiceData data about the invoice to generate
+ * @param email data about emails to send
+ */
 const generateInvoices = async (invoiceData: InvoiceData, email: EmailData) => {
   const json = {
     due_date: invoiceData.dueDate.toISOString(),
-    price: 0.0,
-    tax: 0.0,
-    total_price: 0.0,
-    currency: 'NOK', // TODO
+    price: 0,
+    tax: 0,
+    total_price: 0,
+    currency: 'NONE', // TODO: Set this in the app
     invoice_lines: invoiceData.lines.map((line: InvoiceLine, index: number) => ({
       line_number: index + 1,
       product_id: line.product.id,
       quantity: line.quantity,
-      price: line.totalPrice,
-      tax: 0.0,
-      total_price: line.totalPrice,
-      currency: line.currency,
+      price: 0,
+      tax: 0,
+      total_price: 0,
+      currency: line.currency.value,
     })),
     household_ids: invoiceData.householdIds,
     tags: invoiceData.tags,
@@ -113,7 +119,7 @@ const useInvoices = (activeOnly: boolean, _openOnly: boolean, ids: string[] | nu
     [],
   );
 
-  return useData(activeOnly, _openOnly, ids, getWrapper);
+  return useData(activeOnly, getWrapper, _openOnly, ids);
 };
 
 export default useInvoices;

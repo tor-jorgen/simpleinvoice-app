@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, use, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, SubmitEvent, use, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -228,6 +228,7 @@ function Products() {
             inactive: product.inactive,
             tags: product.tags.map((tag: Tag) => tag.name),
             actions: {
+              view: false,
               edit: true,
               delete: true,
               doc: false,
@@ -259,7 +260,7 @@ function Products() {
     try {
       const response = await upsertProducts(product, id);
       if (!response.ok) {
-        setErrorDialog({ open: true, messageKey: id ? 'products.error.update' : 'products.error.register' });
+        setErrorDialog({ open: true, messageKey: id ? 'products.error.update' : 'products.error.create' });
         return;
       }
 
@@ -278,14 +279,15 @@ function Products() {
         setShouldFocusCode(true);
         setErrors({});
       }
-    } catch (_err) {
-      setErrorDialog({ open: true, messageKey: id ? 'products.error.update' : 'products.error.register' });
+    } catch (error) {
+      console.error('Failed to create/update product:', error);
+      setErrorDialog({ open: true, messageKey: id ? 'products.error.update' : 'products.error.create' });
     } finally {
       setIdDisabledRow(null);
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     closeErrorDialog();
     if (!validate()) return;
@@ -333,12 +335,10 @@ function Products() {
       setFormData(initialProduct);
       setEditingId(null);
       setShouldFocusCode(true);
+    } else if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
+      setErrorDialog({ open: true, messageKey: 'products.delete.failed_foreign_key' });
     } else {
-      if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
-        setErrorDialog({ open: true, messageKey: 'products.delete.failed_foreign_key' });
-      } else {
-        setErrorDialog({ open: true, messageKey: 'products.delete.failed' });
-      }
+      setErrorDialog({ open: true, messageKey: 'products.delete.failed' });
     }
     setDeleteDialog(initialDeleteDialog);
   };
@@ -374,7 +374,7 @@ function Products() {
       />
       <OpaqueBox isOpaque={isLoadError}>
         <Typography variant="h5" sx={{ mb: 4 }} gutterBottom>
-          {editingId !== null ? t('products.edit') : t('products.register')}
+          {editingId === null ? t('products.register') : t('products.edit')}
         </Typography>
         <form onSubmit={handleSubmit}>
           <Grid container spacing={2}>
@@ -444,7 +444,6 @@ function Products() {
                   name="taxPercentage"
                   labelKey={'products.form.tax_percentage'}
                   value={calculatedFormData.taxPercentage}
-                  disabled
                   maxLength={10}
                   // error={!!errors.taxPercentage}
                   // helperText={errors.taxPercentage ? t('common.required') : ''}
@@ -489,7 +488,7 @@ function Products() {
 
           <Grid mt={2} gap={2}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }}>
-              {editingId !== null ? t('products.form.update') : t('products.form.add')}
+              {editingId === null ? t('products.form.create') : t('products.form.update')}
             </Button>
             <Button variant="outlined" color="secondary" onClick={handleClear}>
               {t('buttons.clear')}
@@ -507,20 +506,12 @@ function Products() {
           activeColumnNane={'inactive'}
           initialOrderBy={'name'}
           initialOrder={Order.ASCENDING}
+          isDisabled={isLoadError}
           idDisabledRow={idDisabledRow}
-          isRowSelectable={false}
-          canEdit={() => {
-            return true;
-          }}
+          canEdit={() => true}
           onEdit={handleEdit}
-          canDelete={() => {
-            return true;
-          }}
+          canDelete={() => true}
           onDelete={openDeleteDialog}
-          canShowDoc={() => {
-            return false;
-          }}
-          onShowDoc={() => {}}
           onActivateToggle={handleListActiveToggle}
           onSelected={() => {}}
           defaultRowPerPage={noOfRosPerPage}

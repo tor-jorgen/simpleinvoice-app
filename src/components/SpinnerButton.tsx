@@ -1,22 +1,19 @@
-import { Box, Button } from '@mui/material';
+import { Box, Button, ButtonProps } from '@mui/material';
 import Spinner from './Spinner';
 
-interface SpinnerButtonProps {
+interface SpinnerButtonProps extends ButtonProps {
   name: string;
   busy: boolean;
-  disabled?: boolean;
 }
 
-const SpinnerButton = ({ name, busy, disabled = false }: SpinnerButtonProps) => {
+const SpinnerButton = ({ name, busy, disabled = false, ...props }: SpinnerButtonProps) => {
   return (
-    <>
-      <Box sx={{ position: 'relative', display: 'inline-block' }}>
-        <Button type="submit" variant="contained" color="primary" disabled={disabled}>
-          {name}
-          {busy && <Spinner />}
-        </Button>
-      </Box>
-    </>
+    <Box sx={{ position: 'relative', display: 'inline-block' }}>
+      <Button type="submit" variant="contained" color="primary" disabled={disabled} {...props}>
+        {name}
+        {busy && <Spinner />}
+      </Button>
+    </Box>
   );
 };
 

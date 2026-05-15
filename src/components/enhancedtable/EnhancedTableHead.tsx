@@ -33,7 +33,7 @@ function EnhancedTableHead<T extends Identifiable>({
   numSelected,
   rowCount,
   onRequestSort,
-}: EnhancedTableHeadProps<T>) {
+}: Readonly<EnhancedTableHeadProps<T>>) {
   const { t } = useTranslation();
   const createSortHandler = (id: string) => (event: React.MouseEvent<unknown>) => {
     onRequestSort(event, id);

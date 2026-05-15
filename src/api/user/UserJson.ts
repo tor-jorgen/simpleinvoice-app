@@ -1,7 +1,6 @@
 import User from '../../model/User.ts';
 import { loginProviderFromString } from '../../model/LoginProvider.ts';
-import { stripEmpty } from '../api.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
+import { getRequired, stripEmpty } from '../../utils/propertyUtil.ts';
 
 interface UserJson {
   id?: string;

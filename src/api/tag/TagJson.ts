@@ -1,6 +1,5 @@
 import Tag from '../../model/Tag.ts';
-import { stripEmpty } from '../api.ts';
-import { getRequired } from '../../utils/propertyUtil.ts';
+import { getRequired, stripEmpty } from '../../utils/propertyUtil.ts';
 
 interface TagJson {
   id: string;

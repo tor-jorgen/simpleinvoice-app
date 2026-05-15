@@ -1,4 +1,4 @@
-import React, { ChangeEvent, FormEvent, useEffect, useRef, useState } from 'react';
+import React, { ChangeEvent, SubmitEvent, useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -10,10 +10,11 @@ import {
   SelectChangeEvent,
   Switch,
   TextField,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import TagControl from '../components/TagControl.tsx';
 import useHouseholds, { deleteHousehold, upsertHousehold } from '../api/household/household.ts';
@@ -182,8 +183,9 @@ const NO_OF_ROWS_PER_PAGE = 'households.noOfRowsPerPage';
 
 function Households() {
   const { t } = useTranslation();
+  const location = useLocation();
 
-  const { values: households, loading, error: loadError, setValues: setHouseholds } = useHouseholds(false);
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<Household>(initialHousehold);
   const [errors, setErrors] = useState<ErrorDef>({});
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -195,16 +197,41 @@ function Households() {
   const [shouldFocusName, setShouldFocusName] = useState<boolean>(true);
   const personFirstNameInputRef = useRef<HTMLInputElement[]>([]);
   const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState<boolean>(false);
+  const isInitialized = useRef(false);
+  const initiallyLimited = useRef(false);
 
-  const location = useLocation();
+  // Check if page was opened with a limited set of households
   const householdsIds = location.state?.ids || [];
   if (householdsIds.length > 0) {
     if (!selectedItems || selectedItems.length === 0) {
       setSelectedItems(householdsIds);
+      initiallyLimited.current = true;
     }
   }
 
+  const {
+    values: households,
+    loading,
+    error: loadError,
+    setValues: setHouseholds,
+  } = useHouseholds(false, selectedItems);
+
   const noOfRosPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
+
+  const singleHouseholdSelected = selectedItems?.length == 1;
+
+  // Set initial form data if there is only one selected household
+  // isInitialized is needed, because households is an array and it changes every time
+  useEffect(() => {
+    if (!isInitialized.current && singleHouseholdSelected && households.length > 0) {
+      // Invoices have been fetched
+      const firstHouseholdId: string = households[0]?.id || '';
+      const household = households.find((household) => household.id === firstHouseholdId);
+      setFormData(editCopyHousehold(getRequired('household', household)));
+      setEditingId(firstHouseholdId);
+      isInitialized.current = true;
+    }
+  }, [singleHouseholdSelected, households, formData]);
 
   useEffect(() => {
     if (shouldFocusName) {
@@ -231,6 +258,7 @@ function Households() {
             persons: household.persons.map((person) => `${person.firstName} ${person.lastName}`),
             tags: household.tags.map((tag) => tag.name),
             actions: {
+              view: false,
               edit: true,
               delete: true,
               doc: false,
@@ -288,7 +316,7 @@ function Households() {
     try {
       const response = await upsertHousehold(household, id);
       if (!response.ok) {
-        setErrorDialog({ open: true, messageKey: id ? 'households.error.update' : 'households.error.register' });
+        setErrorDialog({ open: true, messageKey: id ? 'households.error.update' : 'households.error.create' });
         return;
       }
 
@@ -307,14 +335,15 @@ function Households() {
         setShouldFocusName(true);
         setErrors({});
       }
-    } catch (_err) {
-      setErrorDialog({ open: true, messageKey: id ? 'households.error.update' : 'households.error.register' });
+    } catch (error) {
+      console.error('Failed to create/update household:', error);
+      setErrorDialog({ open: true, messageKey: id ? 'households.error.update' : 'households.error.create' });
     } finally {
       setIdDisabledRow(null);
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     closeErrorDialog();
     if (!validate()) return;
@@ -345,12 +374,10 @@ function Households() {
       setFormData(initialHousehold);
       setEditingId(null);
       setShouldFocusName(true);
+    } else if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
+      setErrorDialog({ open: true, messageKey: 'households.delete.failed_foreign_key' });
     } else {
-      if (apiHasError(response, ErrorCode.FOREIGN_KEY_VIOLATION)) {
-        setErrorDialog({ open: true, messageKey: 'households.delete.failed_foreign_key' });
-      } else {
-        setErrorDialog({ open: true, messageKey: 'households.delete.failed' });
-      }
+      setErrorDialog({ open: true, messageKey: 'households.delete.failed' });
     }
     closeDeleteDialog();
   };
@@ -380,6 +407,12 @@ function Households() {
 
   const handleChangedDefaultNoOfRows = (rows: number) => {
     localStorage.setItem(NO_OF_ROWS_PER_PAGE, rows.toString(10));
+  };
+
+  const handleLoadAll = () => {
+    location.state.ids = [];
+    setSelectedItems([]);
+    navigate(`/households/`, { state: {} });
   };
 
   return (
@@ -508,7 +541,7 @@ function Households() {
                   <Grid container key={person.id || idx}>
                     <Grid size={{ xs: 10, sm: 5 }}>
                       <TextField
-                        label={RequiredLabel({ label: t('households.persons.first_name') })}
+                        label={RequiredLabel({ label: t('households.form.persons.first_name') })}
                         name="firstName"
                         value={person.firstName}
                         onChange={(e) => updatePerson(idx, e)}
@@ -521,7 +554,7 @@ function Households() {
                     </Grid>
                     <Grid size={{ xs: 10, sm: 5 }}>
                       <TextField
-                        label={RequiredLabel({ label: t('households.persons.last_name') })}
+                        label={RequiredLabel({ label: t('households.form.persons.last_name') })}
                         name="lastName"
                         value={person.lastName}
                         onChange={(e) => updatePerson(idx, e)}
@@ -533,7 +566,7 @@ function Households() {
                     </Grid>
                     <Grid size={{ xs: 10, sm: 5 }}>
                       <TextField
-                        label={t('households.persons.email')}
+                        label={t('households.form.persons.email')}
                         name="emailAddress"
                         value={person.emailAddress}
                         onChange={(e) => updatePerson(idx, e)}
@@ -543,7 +576,7 @@ function Households() {
                     </Grid>
                     <Grid size={{ xs: 10, sm: 5 }}>
                       <TextField
-                        label={t('households.persons.phone')}
+                        label={t('households.form.persons.phone')}
                         name="phoneNumber"
                         value={person.phoneNumber}
                         onChange={(e) => updatePerson(idx, e)}
@@ -552,9 +585,11 @@ function Households() {
                       />
                     </Grid>
                     <Grid display={'flex'}>
-                      <IconButton onClick={() => removePerson(idx)} sx={{ ml: 1 }} disabled={loadError}>
-                        <DeleteIcon />
-                      </IconButton>
+                      <Tooltip title={t('households.form.persons.delete_tooltip')}>
+                        <IconButton onClick={() => removePerson(idx)} sx={{ ml: 1 }} disabled={loadError}>
+                          <DeleteIcon />
+                        </IconButton>
+                      </Tooltip>
                     </Grid>
                   </Grid>
                 ))}
@@ -585,12 +620,12 @@ function Households() {
           <Grid container spacing={2} mt={4}>
             <Grid>
               <Button type="submit" variant="contained" disabled={loadError}>
-                {editingId ? t('households.form.update') : t('households.form.register')}
+                {editingId ? t('households.form.update') : t('households.form.create')}
               </Button>
             </Grid>
             <Grid>
               <Button variant="outlined" color="secondary" onClick={handleClear} disabled={loadError}>
-                {t('buttons.clear')}
+                {t('households.form.clear')}
               </Button>
             </Grid>
           </Grid>
@@ -608,21 +643,17 @@ function Households() {
           initialOrder={Order.DESCENDING}
           isDisabled={loadError}
           idDisabledRow={idDisabledRow}
-          isRowSelectable={false}
-          canEdit={(_) => {
-            return true;
-          }}
+          canLoadAll={initiallyLimited.current}
+          onLoadAll={handleLoadAll}
+          loadingButtonEnabled={selectedItems.length > 0}
+          canEdit={() => true}
           onEdit={handleEdit}
-          canDelete={(_) => {
-            return true;
-          }}
+          canDelete={(_) => true}
           onDelete={openDeleteDialog}
-          canShowDoc={(_) => {
-            return false;
-          }}
-          onShowDoc={(_) => {}}
+          canShowDoc={() => false}
+          onShowDoc={() => {}}
           onActivateToggle={handleListActiveToggle}
-          onSelected={(_) => {}}
+          onSelected={() => {}}
           defaultRowPerPage={noOfRosPerPage}
           onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
         />

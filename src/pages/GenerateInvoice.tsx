@@ -1,5 +1,5 @@
-import React, { use, useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, Container, Grid, IconButton, TextField, Typography } from '@mui/material';
+import React, { SubmitEvent, use, useCallback, useEffect, useRef, useState } from 'react';
+import { Box, Button, Container, Grid, IconButton, TextField, Tooltip, Typography } from '@mui/material';
 import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +24,7 @@ import RequiredLabel from '../components/RequiredLabel.tsx';
 import { isObjNotNull, isObjNull } from '../utils/objUtils.ts';
 import { Align } from '../components/Align.ts';
 import Tag from '../model/Tag.ts';
-import DecimalNumber, { createDecimalNumber } from '../model/DecimalNumber.ts';
+import DecimalNumber, { createDecimalNumber, zero } from '../model/DecimalNumber.ts';
 import { addDays } from 'date-fns';
 import DialogDef from '../model/DialogDef.ts';
 import SettingsContext from '../store/SettingsContext.tsx';
@@ -141,6 +141,13 @@ interface FormInvoice {
   sendEmail: boolean;
 }
 
+/**
+ * Map form data to InvoiceData
+ *
+ * Map necessary properties only, the rest will be calculated on the server
+ *
+ * @param form the form data to map
+ */
 const toInvoiceData = (form: FormInvoice): InvoiceData => {
   return {
     dueDate: form.dueDate,
@@ -149,12 +156,12 @@ const toInvoiceData = (form: FormInvoice): InvoiceData => {
       id: line.id,
       product: getRequired<Product>('product', line.product),
       quantity: line.quantity,
-      price: getRequired<DecimalNumber>('price', line.price),
-      tax: getRequired<DecimalNumber>('tax', line.tax),
-      totalPrice: getRequired<DecimalNumber>('totalPrice', line.totalPrice),
+      price: zero(),
+      tax: zero(),
+      totalPrice: zero(),
       currency: line.currency,
     })),
-    totalPrice: getRequired<DecimalNumber>('totalPrice', form.totalPrice),
+    totalPrice: zero(),
     householdIds: form.householdIds,
     sendEmail: form.sendEmail,
   };
@@ -204,7 +211,6 @@ const GenerateInvoice = () => {
   const [email, setEmail] = useState<EmailData>(initialEmail);
 
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const [clearSelected, _setClearSelected] = useState<boolean>(false);
   const [errors, setErrors] = useState<ErrorDef>({});
   const [errorDialog, setErrorDialog] = useState<DialogDef>({ open: false, messageKey: null });
 
@@ -243,14 +249,14 @@ const GenerateInvoice = () => {
       (sum: Decimal, line: FormInvoiceLine) => (line.totalPrice ? sum.plus(line.totalPrice?.value || Decimal(0)) : sum),
       new Decimal(0),
     );
-    if (!totalPrice.eq(formData.totalPrice?.value || Decimal(0))) {
+    if (totalPrice.eq(formData.totalPrice?.value || Decimal(0))) {
+      return formData;
+    } else {
       return {
         ...formData,
         lines: updatedLines,
         totalPrice: createDecimalNumber(totalPrice),
       };
-    } else {
-      return formData;
     }
   };
 
@@ -323,7 +329,7 @@ const GenerateInvoice = () => {
     return isObjNull(newErrors);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrors({});
     closeErrorDialog();
@@ -339,8 +345,9 @@ const GenerateInvoice = () => {
         setSubmitting(false);
         setErrorDialog({ open: true, messageKey: 'generate_invoices.error.generate_failed' });
       }
-    } catch (_) {
+    } catch (error) {
       setSubmitting(false);
+      console.error('Failed to generate invoices:', error);
       setErrorDialog({ open: true, messageKey: 'generate_invoices.error.generate_failed' });
     }
   };
@@ -374,6 +381,7 @@ const GenerateInvoice = () => {
           name: household.name || '',
           inactive: household.inactive,
           actions: {
+            view: false,
             edit: false,
             delete: false,
             doc: false,
@@ -399,8 +407,8 @@ const GenerateInvoice = () => {
         titleKey="generate_invoices.title"
         errorKey={'common.error.server_unavailable'}
       />
-      <OpaqueBox isOpaque={isLoadError}>
-        <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit}>
+        <OpaqueBox isOpaque={isLoadError}>
           <Grid sx={{ mx: 'auto' }}>
             <Typography variant="h5" gutterBottom sx={{ mb: 2 }}>
               {t('generate_invoices.details')}
@@ -415,8 +423,8 @@ const GenerateInvoice = () => {
                   slotProps={{
                     textField: {
                       fullWidth: true,
-                      error: errors && errors.dueDate,
-                      helperText: errors && errors.dueDate,
+                      error: errors?.dueDate,
+                      helperText: errors?.dueDate,
                       inputRef: dueDateInputRef,
                     },
                   }}
@@ -433,7 +441,7 @@ const GenerateInvoice = () => {
             </Grid>
             <Grid mt={2}>
               <Typography variant="h6" sx={{ mb: 2 }}>
-                {t('generate_invoices.invoice_lines')}
+                {t('generate_invoices.invoice_lines.header')}
               </Typography>
               {(calculatedFormData.lines?.length > 0 ? calculatedFormData.lines : []).map((line, idx) => (
                 <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
@@ -449,7 +457,7 @@ const GenerateInvoice = () => {
                       }
                       value={line.product}
                       onChange={(val) => handleProductChange(idx, val as Product)}
-                      label={t('generate_invoices.line.product')}
+                      label={t('generate_invoices.invoice_lines.product')}
                       error={!!errors[`product-${idx}-productId`]}
                       helperText={errors[`product-${idx}-productId`] ? t('common.required') : ''}
                       name={`product-${idx}`}
@@ -458,7 +466,7 @@ const GenerateInvoice = () => {
                   </Grid>
                   <Grid size={{ xs: 4, sm: 2 }}>
                     <TextField
-                      label={RequiredLabel({ label: t('generate_invoices.line.quantity') })}
+                      label={RequiredLabel({ label: t('generate_invoices.invoice_lines.quantity') })}
                       type="number"
                       value={line.quantity}
                       onChange={(e) => handleInvoiceLineChange(idx, 'quantity', Number(e.target.value))}
@@ -473,12 +481,14 @@ const GenerateInvoice = () => {
                     />
                   </Grid>
                   <Grid>
-                    <ReadOnlyCurrency labelKey="generate_invoices.line.total_price" value={line.totalPrice} />
+                    <ReadOnlyCurrency labelKey="generate_invoices.invoice_lines.total_price" value={line.totalPrice} />
                   </Grid>
                   <Grid>
-                    <IconButton onClick={() => handleRemoveFromArray(setFormData, 'lines', idx)}>
-                      <DeleteIcon />
-                    </IconButton>
+                    <Tooltip title={t('generate_invoices.invoice_lines.delete_tooltip')}>
+                      <IconButton onClick={() => handleRemoveFromArray(setFormData, 'lines', idx)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    </Tooltip>
                   </Grid>
                 </Grid>
               ))}
@@ -524,14 +534,12 @@ const GenerateInvoice = () => {
                     <TextField
                       fullWidth
                       name={'subject'}
-                      label={t('generate_invoices.email_subject')}
+                      label={RequiredLabel({ label: t('generate_invoices.email_subject') })}
                       type="text"
                       value={email.subject}
                       onChange={handleUpdateEmail}
-                      error={errors && errors.emailSubject}
-                      helperText={
-                        errors && errors.emailSubject ? errors.emailSubject : t('generate_invoices.email_subject_help')
-                      }
+                      error={errors?.emailSubject}
+                      helperText={t('generate_invoices.email_subject_help')}
                     />
                   </Grid>
                   <Grid size={{ xs: 12, sm: 12 }} mt={2}>
@@ -553,39 +561,33 @@ const GenerateInvoice = () => {
               )}
             </Grid>
           </Grid>
-        </form>
-      </OpaqueBox>
+        </OpaqueBox>
 
-      <Box sx={{ mx: 'auto', mt: 2 }}>
-        <EnhancedTable
-          header={t('generate_invoices.table.title')}
-          columns={columns}
-          rows={toHouseholdList()}
-          initialOrderBy={'householdName'}
-          initialOrder={Order.ASCENDING}
-          isRowSelectable={true}
-          canDeleteInHeader={false}
-          canEdit={(_) => false}
-          onEdit={(_) => {}}
-          canDelete={(_) => false}
-          onDelete={(_) => {}}
-          canShowDoc={(_) => false}
-          onShowDoc={(_) => {}}
-          onSelected={(selected) => {
-            handleReplaceArray(setFormData, 'householdIds', selected);
-          }}
-          clearSelected={clearSelected}
-          defaultRowPerPage={noOfRowsPerPage}
-          onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
-        />
-        {isObjNotNull(errors) && <ErrorText text={t('generate_invoices.error.missing_required_fields')} />}
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
-        <SpinnerButton name={t('generate_invoices.generate')} busy={submitting} />
-        <Button variant="outlined" color="secondary" onClick={handleClearForm}>
-          {t('buttons.clear')}
-        </Button>
-      </Box>
+        <Box sx={{ mx: 'auto', mt: 2 }}>
+          <EnhancedTable
+            header={t('generate_invoices.table.title')}
+            columns={columns}
+            rows={toHouseholdList()}
+            initialOrderBy={'householdName'}
+            initialOrder={Order.ASCENDING}
+            isDisabled={isLoadError}
+            isRowSelectable={true}
+            onSelected={(selected) => {
+              handleReplaceArray(setFormData, 'householdIds', selected);
+            }}
+            clearSelected={false}
+            defaultRowPerPage={noOfRowsPerPage}
+            onChangedDefaultRowsPerPage={handleChangedDefaultNoOfRows}
+          />
+          {isObjNotNull(errors) && <ErrorText text={t('generate_invoices.error.missing_required_fields')} />}
+        </Box>
+        <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
+          <SpinnerButton name={t('generate_invoices.generate')} busy={submitting} disabled={isLoadError} />
+          <Button variant="outlined" color="secondary" onClick={handleClearForm} disabled={isLoadError}>
+            {t('buttons.clear')}
+          </Button>
+        </Box>
+      </form>
 
       <ErrorDialog errorKey={errorDialog.messageKey} openDialog={errorDialog.open} onClose={closeErrorDialog} />
     </Container>

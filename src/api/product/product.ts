@@ -24,7 +24,7 @@ const deleteProduct = async (id: string): Promise<ApiResult<Product>> => {
  */
 const useProducts = (activeOnly: boolean, ids: string[] | null = null): UseDataResult<Product> => {
   const getWrapper = useCallback((activeOnly: boolean) => getProducts(activeOnly), []);
-  return useData(activeOnly, false, ids, getWrapper);
+  return useData(activeOnly, getWrapper, false, ids);
 };
 
 export default useProducts;
