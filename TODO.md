@@ -27,7 +27,8 @@
 25. ~~Add enabled/disabled toggle to filter~~
 26. ~~Add and strip blanks when converting from/to JSON~~
 27. Show ids in URL / Possible to open object by ID
-    1. ~~If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices page~~
+    1. ~~If you click edit in Open Invoices, you get the ID in the URL, but object is not edited in Register Invoices
+       page~~
 28. ~~Possible to show all items when page initially was loaded with a limited set of items~~
 29. ~~Update OpenInvoices.tsx~~
 30. ~~Fix date formats. It is OK in GenerateInvoice.tsx~~
@@ -46,5 +47,9 @@
 43. ~~Translate to TypeScript~~
     1. ~~Remove `.propTypes`~~
 44. ~~Do not show "Invoice No 0" in "Register Invoices". Show blank instead~~
-45. "Register Invoices" goes blank when server is unavailable
+45. ~~"Register Invoices" goes blank when server is unavailable~~
 46. Start "Register Invoice" with a blank invoice line, as in "Generate Invoices"
+47. ~~Pagination does not work~~
+48. Update pagination so that it fetches items from the backend. Now, all (possibly only active) items are fetched at
+    once. Also stop pagination after the last item. Now, it just continues, and shows blank pages after the last page.
+    We also have to take filtering into account

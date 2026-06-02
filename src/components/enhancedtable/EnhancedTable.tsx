@@ -533,7 +533,8 @@ function EnhancedTable<T extends Identifiable>({
         <TablePagination
           rowsPerPageOptions={[5, 10, 25, 50, 100, 500, 1000, 10000]}
           component="div"
-          count={visibleRows.length}
+          // count={visibleRows.length}
+          count={-1}
           rowsPerPage={rowsPerPage}
           page={page}
           onPageChange={handleChangePage}

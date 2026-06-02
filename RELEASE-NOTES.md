@@ -1,3 +1,7 @@
+## 1.1.1 (2026-06-02)
+
+- Temporary fix for pagination. Pagination works, but does not stop when we reach end of data
+
 ## 1.1.0 (2026-05-14)
 
 - Show selected invoice in "Register Invoices" when opening it from "Open Invoices"
