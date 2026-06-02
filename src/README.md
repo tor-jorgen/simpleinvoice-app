@@ -81,18 +81,10 @@ does not work)
 
 ## Lint code
 
-Run the following scrip to lint the code:
+Run the following scrip to lint code and GitHub workflows:
 
 ```shell
-npm run lint
-```
-
-## Lint Github workflows
-
-Run the following scrip to lint the Github workflows:
-
-```shell
-npm run lint:actions
+npm run qa
 ```
 
 ## Check image vulnerabilities

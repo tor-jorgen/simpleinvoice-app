@@ -35,7 +35,7 @@ The following languages are currently supported:
 ## Run application
 
 Simple Invoice is started from the server. Have a look
-at [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server) for information on how to it.
+at [Simple Invoice Server](https://github.com/tor-jorgen/simpleinvoice-server) for information on how to run it.
 
 No configuration is needed on the App side.
 
