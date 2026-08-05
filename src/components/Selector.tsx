@@ -1,5 +1,5 @@
-import { FormControl, InputLabel, MenuItem, Select, SelectChangeEvent } from '@mui/material';
-import React from 'react';
+import { FormControl, FormHelperText, InputLabel, MenuItem, Select, SelectChangeEvent } from '@mui/material';
+import React, { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import RequiredLabel from './RequiredLabel.tsx';
 import Selectable from '../model/Selectable.ts';
@@ -10,8 +10,12 @@ interface SelectorProps<T> {
   labelKey: string;
   required?: boolean;
   disabled?: boolean;
+  helperText?: string;
+  error?: boolean;
   selectables: Array<T & Selectable>;
   onChange: (name: string, value: T) => void;
+  inputRef?: Ref<HTMLInputElement>;
+  autoFocus?: boolean;
 }
 
 /**
@@ -21,8 +25,12 @@ interface SelectorProps<T> {
  * @param labelKey
  * @param required
  * @param disabled
+ * @param helperText Optional. Helper or error text
+ * @param error Optional. If true, marks as error
  * @param selectables
  * @param onChange
+ * @param inputRef Optional. Ref to the input element
+ * @param autoFocus Optional. If true, autofocus the selector
  * @constructor
  */
 const Selector = <T,>({
@@ -31,8 +39,12 @@ const Selector = <T,>({
   labelKey,
   required = false,
   disabled = false,
+  helperText = '',
+  error = false,
   selectables,
   onChange,
+  inputRef,
+  autoFocus = false,
 }: SelectorProps<T>) => {
   const { t } = useTranslation();
 
@@ -52,13 +64,23 @@ const Selector = <T,>({
       ) : (
         <InputLabel>{t(labelKey)}</InputLabel>
       )}
-      <Select name={name} value={current.value} label={t(labelKey)} disabled={disabled} onChange={handleChange}>
+      <Select
+        name={name}
+        value={current.value}
+        label={t(labelKey)}
+        disabled={disabled}
+        inputRef={inputRef}
+        error={error}
+        onChange={handleChange}
+        autoFocus={autoFocus}
+      >
         {selectables.map((selectable) => (
           <MenuItem key={selectable.value} value={selectable.value}>
             {t(selectable.labelKey)}
           </MenuItem>
         ))}
       </Select>
+      <FormHelperText error={error}>{helperText}</FormHelperText>
     </FormControl>
   );
 };

@@ -79,8 +79,8 @@ const Settings = () => {
       <OpaqueBox isOpaque={loadError}>
         <form onSubmit={handleSubmit}>
           <Grid sx={{ mx: 'auto' }}>
-            <Grid container gap={2}>
-              <Grid container gap={2}>
+            <Grid container sx={{ gap: 2 }}>
+              <Grid container sx={{ gap: 2 }}>
                 <Grid size={{ xs: 20, sm: 20 }}>
                   <Typography variant="h5" gutterBottom sx={{ mb: 4 }}>
                     {t('settings.general_settings')}
@@ -108,7 +108,7 @@ const Settings = () => {
                   />
                 </Grid>
               </Grid>
-              <Grid container gap={2}>
+              <Grid container sx={{ gap: 2 }}>
                 <Grid size={{ xs: 20, sm: 20 }}>
                   <Typography variant="h5" gutterBottom sx={{ mb: 4 }}>
                     {t('settings.invoice_settings')}
@@ -162,7 +162,7 @@ const Settings = () => {
                     onChange={handleChange}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 12 }} mt={2}>
+                <Grid size={{ xs: 12, sm: 12 }} sx={{ mt: 2 }}>
                   <TextField
                     fullWidth
                     multiline
@@ -176,8 +176,8 @@ const Settings = () => {
                 </Grid>
               </Grid>
             </Grid>
-            <Grid mt={2}>
-              <SpinnerButton name={t('buttons.save')} busy={saving} disabled={saving || loadError} />
+            <Grid sx={{ mt: 2 }}>
+              <SpinnerButton label={t('buttons.save')} busy={saving} disabled={saving || loadError} />
             </Grid>
           </Grid>
         </form>

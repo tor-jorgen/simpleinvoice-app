@@ -463,7 +463,7 @@ function Products() {
                 />
               </Grid>
             </Grid>
-            <Grid size={{ xs: 14, sm: 7 }} mt={-2}>
+            <Grid size={{ xs: 14, sm: 7 }} sx={{ mt: 2 }}>
               <TagControl
                 name="tags"
                 label={t('products.form.tags')}
@@ -486,7 +486,7 @@ function Products() {
             </Grid>
           </Grid>
 
-          <Grid mt={2} gap={2}>
+          <Grid sx={{ mt: 2, gap: 2 }}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }}>
               {editingId === null ? t('products.form.create') : t('products.form.update')}
             </Button>

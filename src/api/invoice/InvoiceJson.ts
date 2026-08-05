@@ -68,4 +68,6 @@ const fromInvoice = (invoice: Invoice): InvoiceJsonOut => {
   };
 };
 
+export default InvoiceJson;
+
 export { toInvoice, fromInvoice };

@@ -40,7 +40,7 @@ const editCopyInvoice = (invoice: Invoice): Invoice => {
 };
 
 const invoiceIsEditable = (status: InvoiceStatus | undefined) => {
-  return status != InvoiceStatus.DELIVERED;
+  return status === InvoiceStatus.CREATED || status === InvoiceStatus.DELIVERED;
 };
 
 export default Invoice;

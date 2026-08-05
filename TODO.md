@@ -53,3 +53,6 @@
 48. Update pagination so that it fetches items from the backend. Now, all (possibly only active) items are fetched at
     once. Also stop pagination after the last item. Now, it just continues, and shows blank pages after the last page.
     We also have to take filtering into account
+49. Download the invoice with the name of the PDF document instead of the default name (UUID)
+50. Possible to send the invoice by email in "Register Invoices"
+51. Should only be possible to select status "Created" for a new invoice

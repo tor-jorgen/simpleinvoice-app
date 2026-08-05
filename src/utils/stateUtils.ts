@@ -63,7 +63,7 @@ const handleUpdateArray = <
   T extends object,
   K extends keyof T,
   // We constrain the inferred U to be an object
-  Item extends T[K] extends (infer U)[] ? (U extends object ? U : never) : never,
+  Item extends (T[K] extends (infer U)[] ? (U extends object ? U : never) : never),
   P extends keyof Item,
 >(
   stateFn: Dispatch<SetStateAction<T>>,
@@ -139,7 +139,11 @@ const handleReplaceArray = <T, K extends keyof T>(stateFn: Dispatch<SetStateActi
  * @param index the index of the object in the array to update
  * @param item the object to replace with
  */
-const handleReplaceArrayItem = <T extends object, K extends keyof T, Item extends T[K] extends (infer U)[] ? U : never>(
+const handleReplaceArrayItem = <
+  T extends object,
+  K extends keyof T,
+  Item extends (T[K] extends (infer U)[] ? U : never),
+>(
   stateFn: Dispatch<SetStateAction<T>>,
   arrayName: K,
   index: number,

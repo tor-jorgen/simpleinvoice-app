@@ -1,10 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import eslint from 'vite-plugin-eslint';
 
 export default defineConfig(() => ({
   base: '/',
-  plugins: [react(), eslint],
+  plugins: [react()],
   esbuild: {
     // Drop console in production
     drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : [],

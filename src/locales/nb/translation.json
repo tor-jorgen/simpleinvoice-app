@@ -9,7 +9,7 @@
       "confirm": "Er du sikker på at du vil slette: {0}?"
     },
     "error": {
-      "server_unavailable": "Server er utilgjengelig. Vennligst vent, eller prøv igjen senere.",
+      "server_unavailable": "Server er utilgjengelig. Vennligst vent, eller prøv igjen senere!",
       "title": "Feil!"
     }
   },
@@ -164,8 +164,9 @@
   "invoices": {
     "title": "Registrer fakturaer",
     "view": "Se på faktura",
-    "register": "Registrer Ny Faktura",
-    "edit": "Rediger Faktura",
+    "register": "Registrer ny faktura",
+    "edit": "Rediger faktura",
+    "bulk_edit": "Rediger fakturaer",
     "form": {
       "invoice_no": "Fakturanr.",
       "invoice_no_help": "Vil genereres automatisk",
@@ -174,10 +175,13 @@
       "due_date": "Forfallsdato",
       "status": "Status",
       "create": "Lagre faktura",
-      "update": "Update Invoice",
+      "update": "Oppdater faktura",
+      "update_bulk": "Oppdater faktura(er)",
       "tags": "Merkelapper",
       "total_price": "Totalt",
       "clear": "Tøm faktura",
+      "create_comment": "Lagre-kommentar",
+      "update_comment": "Oppdater-kommentar",
       "invoice_lines": {
         "header": "Fakturalinjer",
         "product": "Produkt",
@@ -209,9 +213,15 @@
     "document_dialog": {
       "title": "Fakturadokument"
     },
+    "success": {
+      "update": "Oppdaterte faktura",
+      "create": "Lagret faktura",
+      "bulk_update": "Oppdaterte {{updated}} faktura(er). Droppet {{skipped}} fakturaer fordi det ikke var noe å oppdatere"
+    },
     "error": {
-      "create": "Lagring av faktura feilet. Vennligst prøv igjen.",
-      "update": "Oppdatering av faktura feilet. Vennligst prøv igjen.",
+      "create": "Lagring av faktura feilet. Vennligst prøv igjen!",
+      "update": "Oppdatering av faktura feilet. Vennligst prøv igjen!",
+      "bulk_update": "Oppdatering av faktura(er) med følgende fakturanumre feilet (hvis fakturanummeret er ukjent vises faktura-ID med 'ID:' foran). Vennligst prøv igjen!",
       "document": "Kunne ikke hente fakturadokument!"
     }
   },
@@ -380,7 +390,8 @@
     "DELIVERED": "Levert",
     "PAID": "Betalt",
     "REPLACED": "Erstattet",
-    "CANCELLED": "Kansellert"
+    "CANCELLED": "Kansellert",
+    "INVALID": "-Vennlist velg-"
   },
   "currency": {
     "NOK": { "name": "Norske kroner", "symbol": "Kr" },

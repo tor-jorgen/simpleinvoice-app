@@ -15,6 +15,8 @@ interface ApiResult<T extends Identifiable | string> {
   statusText: string;
   item: T;
   list: Array<T>;
+  errorList: Array<T>;
+  skippedList: Array<T>;
   errorCodes: Array<ErrorResponse>;
   errorText: string;
 }
@@ -30,6 +32,8 @@ const getResultTemplate = <T extends Identifiable | string>(): ApiResult<T> => {
     statusText: '',
     item: {} as T,
     list: [],
+    errorList: [],
+    skippedList: [],
     errorCodes: [],
     errorText: '',
   };

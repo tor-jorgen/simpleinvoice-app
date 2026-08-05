@@ -1,3 +1,12 @@
+## 1.2.0 (2026-08-23)
+
+- Possible to bulk edit invoices in the "Register Invoices" page. Currently, only the status field can be updated
+- Possible to add a comment when doing a bulk update. Comment will be saved in audit trail
+- Several invoices can also be selected in the "Open Invoices" page and opened in the "Register Invoices page"
+- Set focus on the "Add Line" button in the "Register Invoices page" if the last line was deleted
+- Possible to edit status as long as it is not in a final status
+- Tags can always be edited, no matter what the status is
+
 ## 1.1.1 (2026-06-02)
 
 - Temporary fix for pagination. Pagination works, but does not stop when we reach end of data

@@ -28,15 +28,33 @@ npm install
 
 To upgrade all the dependencies, you can run:
 
-```sh
-ncu --upgrade
-```
+1. Delete "old" files:
+    ```sh
+    rm -rf node_modules package-lock.json
+    ```
+2. Upgrade minor versions:
+    ```sh
+    ncu --upgrade --target minor
+    ```
+3. Install changes:
+    ```sh
+    npm install
+    ```
+4. Try to upgrade major versions:
+    ```sh
+    ncu --upgrade
+    npm install
+    ```
+5. If that did not work, try to upgrade one group of packages at a time, e.g. all `@mui` packages
+6. If you get vulnerabilities, run:
+    ```sh
+    npm audit fix
+    ```
 
 If, ncu is not installed, run:
 
-```sh
+````sh
 npm install -g npm-check-updates
-```
 
 **Note!** You need to install again after upgrading the dependencies.
 
@@ -56,7 +74,7 @@ Run the following command from the root folder of the project:
 
 ```shell
 npm run dev
-```
+````
 
 This will start up the application at `http://localhost:5173` in your default browser.
 

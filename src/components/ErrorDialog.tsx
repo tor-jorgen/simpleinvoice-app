@@ -4,16 +4,18 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle } from '@mui/
 
 interface ErrorDialogProps {
   errorKey: string | null;
+  additionalMessage?: string | null;
   openDialog: boolean;
   onClose: () => void;
 }
 
-const ErrorDialog = ({ errorKey, openDialog, onClose }: ErrorDialogProps) => {
+const ErrorDialog = ({ errorKey, additionalMessage = null, openDialog, onClose }: ErrorDialogProps) => {
   const { t } = useTranslation();
   return (
     <Dialog open={openDialog} onClose={() => onClose()}>
       <DialogTitle color="error">{t('common.error.title')}</DialogTitle>
       <DialogContent>{errorKey ? t(errorKey) : ''}</DialogContent>
+      {additionalMessage && <DialogContent>{additionalMessage}</DialogContent>}
       <DialogActions>
         <Button onClick={() => onClose()} color="primary" autoFocus>
           {t('buttons.ok')}

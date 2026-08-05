@@ -198,14 +198,16 @@ function Households() {
   const personFirstNameInputRef = useRef<HTMLInputElement[]>([]);
   const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState<boolean>(false);
   const isInitialized = useRef(false);
-  const initiallyLimited = useRef(false);
+  // const initiallyLimited = useRef(false);
 
+  let initiallyLimited = false;
   // Check if page was opened with a limited set of households
   const householdsIds = location.state?.ids || [];
   if (householdsIds.length > 0) {
     if (!selectedItems || selectedItems.length === 0) {
       setSelectedItems(householdsIds);
-      initiallyLimited.current = true;
+      // initiallyLimited.current = true;
+      initiallyLimited = true;
     }
   }
 
@@ -236,10 +238,10 @@ function Households() {
   useEffect(() => {
     if (shouldFocusName) {
       focusItem(nameInputRef);
-      setShouldFocusName(false);
+      setTimeout(() => setShouldFocusName(false), 0);
     } else if (shouldFocusPersonFirstName) {
       focusItem(personFirstNameInputRef);
-      setShouldFocusPersonFirstName(false);
+      setTimeout(() => setShouldFocusPersonFirstName(false), 0);
     }
   }, [shouldFocusName, shouldFocusPersonFirstName]);
 
@@ -410,7 +412,6 @@ function Households() {
   };
 
   const handleLoadAll = () => {
-    location.state.ids = [];
     setSelectedItems([]);
     navigate(`/households/`, { state: {} });
   };
@@ -513,7 +514,7 @@ function Households() {
               />
             </Grid>
             {/* flex will center the switch vertically */}
-            <Grid size={{ xs: 4, sm: 2 }} display={'flex'}>
+            <Grid size={{ xs: 4, sm: 2 }} sx={{ display: 'flex' }}>
               <FormControlLabel
                 control={
                   <Switch
@@ -584,7 +585,7 @@ function Households() {
                         disabled={loadError}
                       />
                     </Grid>
-                    <Grid display={'flex'}>
+                    <Grid sx={{ display: 'flex' }}>
                       <Tooltip title={t('households.form.persons.delete_tooltip')}>
                         <IconButton onClick={() => removePerson(idx)} sx={{ ml: 1 }} disabled={loadError}>
                           <DeleteIcon />
@@ -594,7 +595,7 @@ function Households() {
                   </Grid>
                 ))}
           </Grid>
-          <Grid container spacing={2} mt={2}>
+          <Grid container spacing={2} sx={{ mt: 2 }}>
             <Grid>
               <Button
                 variant="outlined"
@@ -617,7 +618,7 @@ function Households() {
               </Button>
             </Grid>
           </Grid>
-          <Grid container spacing={2} mt={4}>
+          <Grid container spacing={2} sx={{ mt: 4 }}>
             <Grid>
               <Button type="submit" variant="contained" disabled={loadError}>
                 {editingId ? t('households.form.update') : t('households.form.create')}
@@ -632,7 +633,7 @@ function Households() {
         </form>
       </OpaqueBox>
 
-      <Box mt={2}>
+      <Box sx={{ mt: 2 }}>
         <EnhancedTable
           header={t('households.table.header.title')}
           columns={columns}
@@ -643,7 +644,8 @@ function Households() {
           initialOrder={Order.DESCENDING}
           isDisabled={loadError}
           idDisabledRow={idDisabledRow}
-          canLoadAll={initiallyLimited.current}
+          // canLoadAll={initiallyLimited.current}
+          canLoadAll={initiallyLimited}
           onLoadAll={handleLoadAll}
           loadingButtonEnabled={selectedItems.length > 0}
           canEdit={() => true}
