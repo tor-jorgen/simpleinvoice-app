@@ -439,12 +439,12 @@ const GenerateInvoice = () => {
                 />
               </Grid>
             </Grid>
-            <Grid mt={2}>
+            <Grid sx={{ mt: 2 }}>
               <Typography variant="h6" sx={{ mb: 2 }}>
                 {t('generate_invoices.invoice_lines.header')}
               </Typography>
               {(calculatedFormData.lines?.length > 0 ? calculatedFormData.lines : []).map((line, idx) => (
-                <Grid container spacing={2} alignItems="center" key={line.id || idx} sx={{ mb: 2 }}>
+                <Grid container spacing={2} key={line.id || idx} sx={{ mb: 2, alignItems: 'center' }}>
                   <Grid size={{ xs: 10, sm: 6 }}>
                     <SearchableSelect
                       options={
@@ -521,7 +521,7 @@ const GenerateInvoice = () => {
             <Typography variant="h6" sx={{ mb: 2, mt: 2 }}>
               {t('generate_invoices.email_details')}
             </Typography>
-            <Grid container mt={2}>
+            <Grid container sx={{ mt: 2 }}>
               <Grid size={{ xs: 12, sm: 12 }}>
                 <Checkbox name={'sendEmail'} checked={calculatedFormData.sendEmail} onChange={handleUpdateInvoice} />
                 <Typography variant="body2" component="label" sx={{ ml: 1 }}>
@@ -542,7 +542,7 @@ const GenerateInvoice = () => {
                       helperText={t('generate_invoices.email_subject_help')}
                     />
                   </Grid>
-                  <Grid size={{ xs: 12, sm: 12 }} mt={2}>
+                  <Grid size={{ xs: 12, sm: 12 }} sx={{ mt: 2 }}>
                     <TextField
                       fullWidth
                       multiline
@@ -582,7 +582,7 @@ const GenerateInvoice = () => {
           {isObjNotNull(errors) && <ErrorText text={t('generate_invoices.error.missing_required_fields')} />}
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
-          <SpinnerButton name={t('generate_invoices.generate')} busy={submitting} disabled={isLoadError} />
+          <SpinnerButton label={t('generate_invoices.generate')} busy={submitting} disabled={isLoadError} />
           <Button variant="outlined" color="secondary" onClick={handleClearForm} disabled={isLoadError}>
             {t('buttons.clear')}
           </Button>

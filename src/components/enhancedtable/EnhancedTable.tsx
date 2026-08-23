@@ -61,6 +61,9 @@ interface EnhancedTableProps<T extends Identifiable> {
   idDisabledRow?: string | null;
   isRowSelectable?: boolean;
   canDeleteInHeader?: boolean;
+  canBulkEdit?: boolean;
+  bulkEditButtonLabel?: string;
+  onBulkEdit?: () => void;
   canLoadAll?: boolean;
   onLoadAll?: () => void;
   loadingButtonEnabled?: boolean;
@@ -96,6 +99,9 @@ function EnhancedTable<T extends Identifiable>({
   idDisabledRow = null,
   isRowSelectable = false,
   canDeleteInHeader = false,
+  canBulkEdit = false,
+  bulkEditButtonLabel = '',
+  onBulkEdit = () => {},
   canLoadAll = false,
   onLoadAll = () => {},
   loadingButtonEnabled = false,
@@ -486,6 +492,9 @@ function EnhancedTable<T extends Identifiable>({
           error={error}
           numSelected={selected.length}
           canDeleteInHeader={canDeleteInHeader}
+          canBulkEdit={canBulkEdit}
+          bulkEditButtonLabel={bulkEditButtonLabel}
+          onBulkEdit={onBulkEdit}
         />
         <TableContainer>
           <Table sx={{ minWidth: 750 }} aria-labelledby="tableTitle" size={dense ? 'small' : 'medium'}>

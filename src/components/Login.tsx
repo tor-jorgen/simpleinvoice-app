@@ -36,7 +36,7 @@ export default function Login({ _onLogin }: Readonly<LoginProps>) {
   };
 
   return (
-    <Box display="flex" justifyContent="center" alignItems="center" minHeight="60vh">
+    <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '60vh' }}>
       <Paper sx={{ p: 4, maxWidth: 400, mx: 'auto', mt: 4 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
           <IconButton onClick={() => globalThis.history.back()} color="inherit" sx={{ mr: 1 }}>

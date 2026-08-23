@@ -1,10 +1,11 @@
 import API_BASE_URL, { ApiResult, getItems, getResultTemplate, upsertItem, useData, UseDataResult } from '../api.ts';
 import Invoice from '../../model/Invoice.ts';
-import { fromInvoice, toInvoice } from './InvoiceJson.ts';
+import InvoiceJson, { fromInvoice, toInvoice } from './InvoiceJson.ts';
 import InvoiceLine from '../../model/InvoiceLine.ts';
 import { useCallback } from 'react';
 import InvoiceData from '../../model/InvoiceData.ts';
 import EmailData from '../../model/EmailData.ts';
+import InvoiceStatus from '../../model/InvoiceStatus.ts';
 
 /**
  * Get invoice
@@ -113,6 +114,51 @@ const fetchInvoiceDocument = async (id: string): Promise<ApiResult<string>> => {
   return result;
 };
 
+interface InvoiceBulkUpdateResult {
+  updated_invoices: InvoiceJson[];
+  failed_invoices: InvoiceJson[];
+  skipped_invoices: InvoiceJson[];
+}
+
+const bulkUpdateInvoices = async (ids: string[] | null, status: InvoiceStatus, message: string | null = null) => {
+  const json = {
+    invoice_ids: ids,
+    status: status.value,
+    message,
+  };
+
+  const result = getResultTemplate<Invoice>();
+  try {
+    const response = await fetch(`${API_BASE_URL}/invoices/bulk`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(json),
+    });
+    result.status = response.status;
+    result.statusText = response.statusText;
+    if (response.ok) {
+      const json: InvoiceBulkUpdateResult = await response.json();
+      result.list = json.updated_invoices.map((invoice: InvoiceJson) => toInvoice(invoice));
+      result.errorList = json.failed_invoices.map((invoice: InvoiceJson) => toInvoice(invoice));
+      result.skippedList = json.skipped_invoices.map((invoice: InvoiceJson) => toInvoice(invoice));
+      if (result.errorList.length > 0) {
+        console.error('Failed to bulk update the following invoices: ', result.errorList);
+      }
+    } else {
+      const errorText = await response.text();
+      result.ok = false;
+      result.errorText = errorText;
+      console.error('Failed to bulk update invoices!: ', errorText);
+    }
+  } catch (e) {
+    console.error('Failed to bulk update invoices!: ', e);
+    result.ok = false;
+  }
+  return result;
+};
+
 const useInvoices = (activeOnly: boolean, _openOnly: boolean, ids: string[] | null = null): UseDataResult<Invoice> => {
   const getWrapper = useCallback(
     (activeOnly: boolean, _openOnly: boolean, ids: string[] | null) => getInvoices(activeOnly, _openOnly, ids),
@@ -123,4 +169,4 @@ const useInvoices = (activeOnly: boolean, _openOnly: boolean, ids: string[] | nu
 };
 
 export default useInvoices;
-export { getInvoices, upsertInvoice, generateInvoices, fetchInvoiceDocument };
+export { getInvoices, upsertInvoice, generateInvoices, fetchInvoiceDocument, bulkUpdateInvoices };

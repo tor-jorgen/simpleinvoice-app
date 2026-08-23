@@ -1,5 +1,5 @@
 # Stage 1: Build the React app
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 ARG API_BASE_URL=http://localhost:8080
 ENV VITE_API_BASE_URL=$API_BASE_URL
 WORKDIR /app

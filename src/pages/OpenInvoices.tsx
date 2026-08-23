@@ -9,7 +9,7 @@ import ErrorDialog from '../components/ErrorDialog.tsx';
 import { toLocalizedCurrency, toLocalizedDate } from '../utils/localUtils.ts';
 import { Align } from '../components/Align.ts';
 import DialogDef from '../model/DialogDef.ts';
-import Invoice, { invoiceIsEditable } from '../model/Invoice.ts';
+import Invoice from '../model/Invoice.ts';
 import Identifiable from '../model/Identifiable.ts';
 import InvoiceLine from '../model/InvoiceLine.ts';
 import Tag from '../model/Tag.ts';
@@ -20,6 +20,14 @@ import { parseInteger } from '../utils/numberUtils.ts';
 const NO_OF_ROWS_PER_PAGE = 'open_invoices.noOfRowsPerPage';
 
 const columns: Column[] = [
+  {
+    id: 'checkbox',
+    type: CellType.CHECKBOX,
+    disablePadding: false,
+    label: '',
+    align: Align.CENTER,
+    filterable: false,
+  },
   {
     id: 'invoiceNumber',
     type: CellType.TEXT,
@@ -106,12 +114,14 @@ export default function OpenInvoices() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [errorDialog, setErrorDialog] = useState<DialogDef>({ open: false, messageKey: null });
   const [pdfDocumentUrl, setPdfDocumentUrl] = useState<string | null>(null);
 
-  const { values: invoices, loading: isLoading, error: isLoadError } = useInvoices(false, false);
+  const { values: invoices, loading: isLoading, error: isLoadError } = useInvoices(true, false);
 
   const noOfRowsPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
+  const bulkUpdateActive = selectedItems.length > 0;
 
   interface InvoiceRow extends Identifiable {
     id: string;
@@ -148,8 +158,8 @@ export default function OpenInvoices() {
             name: invoice.household.name || '',
             inactive: invoice.household.inactive,
             actions: {
-              view: !invoiceIsEditable(invoice.status),
-              edit: invoiceIsEditable(invoice.status),
+              view: false,
+              edit: true,
               delete: false,
               doc: true,
             },
@@ -176,6 +186,14 @@ export default function OpenInvoices() {
     localStorage.setItem(NO_OF_ROWS_PER_PAGE, rows.toString(10));
   };
 
+  const onTableItemSelected = (invoiceIds: string[]) => {
+    setSelectedItems(invoiceIds);
+  };
+
+  const handleBulkEdit = () => {
+    navigate('/invoices', { state: { ids: selectedItems } });
+  };
+
   return (
     <Container maxWidth="lg">
       <PointerEventsCapturer captureEvents={isLoadError} />
@@ -193,9 +211,14 @@ export default function OpenInvoices() {
           initialOrderBy={'invoiceNumber'}
           initialOrder={Order.DESCENDING}
           isDisabled={isLoadError}
-          canView={() => true}
+          isRowSelectable={true}
+          onSelected={onTableItemSelected}
+          canBulkEdit={true}
+          bulkEditButtonLabel={'invoices.form.update_bulk'}
+          onBulkEdit={handleBulkEdit}
+          canView={() => !bulkUpdateActive}
           onView={handleEdit}
-          canEdit={() => true}
+          canEdit={() => !bulkUpdateActive}
           onEdit={handleEdit}
           canShowDoc={() => true}
           onShowDoc={handleShowDoc}

@@ -7,12 +7,16 @@ import Tooltip from '@mui/material/Tooltip';
 import { Delete as DeleteIcon } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import ErrorText from '../ErrorText.tsx';
+import { Button, Grid } from '@mui/material';
 
 interface EnhancedTableToolbarProps {
   header: string;
   error?: string | null;
   numSelected: number;
   canDeleteInHeader: boolean;
+  canBulkEdit: boolean;
+  bulkEditButtonLabel: string;
+  onBulkEdit?: () => void;
 }
 
 function EnhancedTableToolbar({
@@ -20,6 +24,9 @@ function EnhancedTableToolbar({
   error = null,
   numSelected,
   canDeleteInHeader,
+  canBulkEdit,
+  bulkEditButtonLabel,
+  onBulkEdit,
 }: Readonly<EnhancedTableToolbarProps>) {
   const { t } = useTranslation();
   return (
@@ -35,9 +42,20 @@ function EnhancedTableToolbar({
       ]}
     >
       {numSelected > 0 ? (
-        <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
-          {numSelected} {t('enhanced_table.selected')}
-        </Typography>
+        <Grid container spacing={2}>
+          <Grid>
+            <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div">
+              {numSelected} {t('enhanced_table.selected')}
+            </Typography>
+          </Grid>
+          <Grid>
+            {canBulkEdit && (
+              <Button variant="outlined" color="secondary" onClick={onBulkEdit}>
+                {t(bulkEditButtonLabel)}
+              </Button>
+            )}
+          </Grid>
+        </Grid>
       ) : (
         <Typography sx={{ flex: '1 1 100%' }} variant="h6" id="tableTitle" component="div">
           {header}

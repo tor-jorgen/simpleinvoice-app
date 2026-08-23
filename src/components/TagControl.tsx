@@ -1,5 +1,5 @@
 import { Box, Chip, FormControl, InputLabel, MenuItem, OutlinedInput, Select, SelectChangeEvent } from '@mui/material';
-import React from 'react';
+import React, { Ref } from 'react';
 import useTags from '../api/tag/tag.ts';
 import Tag from '../model/Tag.ts';
 import { SxProps } from '@mui/system';
@@ -16,9 +16,20 @@ interface TagControlProps {
   label: string;
   onChange: (type: ComponentType, name: string, value: Tag[]) => void;
   selectedTags: Tag[];
+  inputRef?: Ref<HTMLInputElement>;
+  autoFocus?: boolean;
 }
 
-function TagControl({ sx, name, disabled, label, onChange, selectedTags }: Readonly<TagControlProps>) {
+function TagControl({
+  sx,
+  name,
+  disabled,
+  label,
+  onChange,
+  selectedTags,
+  inputRef,
+  autoFocus,
+}: Readonly<TagControlProps>) {
   const { t } = useTranslation();
   const { values: tags, loading, error } = useTags(true);
 
@@ -52,6 +63,8 @@ function TagControl({ sx, name, disabled, label, onChange, selectedTags }: Reado
         value={stripEmpty(selectedTags)}
         onChange={handleTagsChanged}
         input={<OutlinedInput label={label} />}
+        inputRef={inputRef}
+        autoFocus={autoFocus}
         error={error}
         renderValue={(selected: string[]) => (
           <Box>

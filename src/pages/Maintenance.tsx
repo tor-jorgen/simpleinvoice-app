@@ -132,7 +132,7 @@ function Maintenance() {
                 </Typography>
                 <input type="file" id="fileInput" ref={file} style={{ display: 'none' }} onChange={handleFileChange} />
               </Grid>
-              <Grid container alignItems="center" spacing={2} sx={{ width: '100%' }}>
+              <Grid container spacing={2} sx={{ width: '100%', alignItems: 'center' }}>
                 <Grid>
                   <Button
                     variant="contained"
@@ -156,7 +156,7 @@ function Maintenance() {
             </Grid>
             <Grid>
               <SpinnerButton
-                name={t('maintenance.import_households_button')}
+                label={t('maintenance.import_households_button')}
                 busy={importing}
                 disabled={importing || !importFile}
               />

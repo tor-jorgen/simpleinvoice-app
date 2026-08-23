@@ -21,6 +21,10 @@ const InvoiceStatus = {
     value: 'CANCELLED',
     labelKey: 'invoice_status.CANCELLED',
   },
+  INVALID: {
+    value: 'INVALID',
+    labelKey: 'invoice_status.INVALID',
+  },
 } as const satisfies Record<string, Selectable>;
 
 type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus];
@@ -40,22 +44,25 @@ const getInvoiceStatusesFromCurrentStatus = (status: InvoiceStatus | undefined, 
 
   switch (status) {
     case InvoiceStatus.CREATED:
-      items.push(InvoiceStatus.CREATED, InvoiceStatus.DELIVERED, InvoiceStatus.CANCELLED);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.CREATED, InvoiceStatus.DELIVERED, InvoiceStatus.CANCELLED);
       break;
     case InvoiceStatus.DELIVERED:
-      items.push(InvoiceStatus.DELIVERED, InvoiceStatus.CANCELLED, InvoiceStatus.PAID);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.DELIVERED, InvoiceStatus.CANCELLED, InvoiceStatus.PAID);
       break;
     case InvoiceStatus.PAID:
-      items.push(InvoiceStatus.PAID);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.PAID);
       break;
     case InvoiceStatus.REPLACED:
-      items.push(InvoiceStatus.REPLACED);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.REPLACED);
       break;
     case InvoiceStatus.CANCELLED:
-      items.push(InvoiceStatus.CANCELLED);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.CANCELLED);
+      break;
+    case InvoiceStatus.INVALID:
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.INVALID);
       break;
     default:
-      items.push(InvoiceStatus.CREATED);
+      items.push(InvoiceStatus.INVALID, InvoiceStatus.CREATED);
   }
 
   return items;

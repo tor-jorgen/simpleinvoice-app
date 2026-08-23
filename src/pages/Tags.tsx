@@ -87,7 +87,7 @@ function Tags() {
   useEffect(() => {
     if (shouldFocusName) {
       focusItem(nameInputRef);
-      setShouldFocusName(false);
+      setTimeout(() => setShouldFocusName(false), 0);
     }
   }, [shouldFocusName]);
 
@@ -255,7 +255,7 @@ function Tags() {
               />
             </Grid>
           </Grid>
-          <Grid mt={2}>
+          <Grid sx={{ mt: 2 }}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }} disabled={loadError}>
               {editingId === null ? t('tags.form.create') : t('tags.form.update')}
             </Button>

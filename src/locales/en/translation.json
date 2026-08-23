@@ -9,7 +9,7 @@
       "confirm": "Are you sure you want to delete: {0}?"
     },
     "error": {
-      "server_unavailable": "Server unavailable. Please wait, or try again later.",
+      "server_unavailable": "Server unavailable. Please wait, or try again later!",
       "title": "Error!"
     }
   },
@@ -165,7 +165,8 @@
     "title": "Register Invoices",
     "view": "View Invoice",
     "register": "Register New Invoice",
-    "edit": "Edit invoice",
+    "edit": "Update invoice",
+    "bulk_edit": "Update invoices",
     "form": {
       "invoice_no": "Invoice No",
       "invoice_no_help": "Will be automatically generated",
@@ -175,9 +176,12 @@
       "status": "Status",
       "create": "Save Invoice",
       "update": "Update Invoice",
+      "update_bulk": "Update Invoice(s)",
       "tags": "Tags",
       "total_price": "Total",
       "clear": "Clear Invoice",
+      "create_comment": "Save comment",
+      "update_comment": "Update comment",
       "invoice_lines": {
         "header": "Invoice Lines",
         "product": "Product",
@@ -209,9 +213,15 @@
     "document_dialog": {
       "title": "Invoice document"
     },
+    "success": {
+      "update": "Successfully updated invoice",
+      "create": "Successfully saved invoice",
+      "bulk_update": "Successfully updated {{updated}} invoice(s). Skipped {{skipped}} invoices, because there was nothing to update"
+    },
     "error": {
-      "create": "Failed to save invoice. Please try again.",
-      "update": "Failed to update invoice. Please try again.",
+      "create": "Failed to save invoice. Please try again!",
+      "update": "Failed to update invoice. Please try again!",
+      "bulk_update": "Failed to update invoice(s) with the following invoice numbers (if the number is unknown, the invoice ID will be shown prefixed with 'ID:'). Please try again!",
       "document": "Failed to fetch invoice document!"
     }
   },
@@ -373,14 +383,15 @@
     "provider": {
       "google": "Sign in with Google"
     },
-    "error": "Unable to connect to authentication server. Please try again later."
+    "error": "Unable to connect to authentication server. Please try again later!"
   },
   "invoice_status": {
     "CREATED": "Created",
     "DELIVERED": "Delivered",
     "PAID": "Paid",
     "REPLACED": "Replaced",
-    "CANCELLED": "Cancelled"
+    "CANCELLED": "Cancelled",
+    "INVALID": "-Please select!"
   },
   "currency": {
     "NOK": { "name": "Norwegian kroner", "symbol": "Kr" },

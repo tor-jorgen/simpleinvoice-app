@@ -2,15 +2,15 @@ import { Box, Button, ButtonProps } from '@mui/material';
 import Spinner from './Spinner';
 
 interface SpinnerButtonProps extends ButtonProps {
-  name: string;
+  label: string;
   busy: boolean;
 }
 
-const SpinnerButton = ({ name, busy, disabled = false, ...props }: SpinnerButtonProps) => {
+const SpinnerButton = ({ label, busy, disabled = false, ...props }: SpinnerButtonProps) => {
   return (
     <Box sx={{ position: 'relative', display: 'inline-block' }}>
       <Button type="submit" variant="contained" color="primary" disabled={disabled} {...props}>
-        {name}
+        {label}
         {busy && <Spinner />}
       </Button>
     </Box>
