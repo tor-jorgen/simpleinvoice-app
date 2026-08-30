@@ -18,9 +18,19 @@ import InvoiceStatus from '../../model/InvoiceStatus.ts';
 const getInvoices = async (activeOnly = false, _openOnly = false, ids: string[] | null = null) => {
   return getItems('invoices', 'invoices', 'data', toInvoice, activeOnly, ids);
 };
-
-const upsertInvoice = async (invoice: Invoice, id: string | null): Promise<ApiResult<Invoice>> => {
-  return upsertItem('invoices', 'invoices', invoice, fromInvoice, toInvoice, id);
+/**
+ * Create/update an invoice
+ *
+ * @param invoice the new/updated invoice
+ * @param id the ID of the invoice if this is an update
+ * @param message a message describing the upsert (optional)
+ */
+const upsertInvoice = async (
+  invoice: Invoice,
+  id: string | null,
+  message: string | null = null,
+): Promise<ApiResult<Invoice>> => {
+  return upsertItem('invoices', 'invoices', invoice, fromInvoice, toInvoice, id, message);
 };
 
 interface GenerateInvoiceResult {
@@ -33,8 +43,9 @@ interface GenerateInvoiceResult {
  * Calculations of totals and tax will be done on the server
  * @param invoiceData data about the invoice to generate
  * @param email data about emails to send
+ * @param message optional message to describe the generation
  */
-const generateInvoices = async (invoiceData: InvoiceData, email: EmailData) => {
+const generateInvoices = async (invoiceData: InvoiceData, email: EmailData, message: string | null = null) => {
   const json = {
     due_date: invoiceData.dueDate.toISOString(),
     price: 0,
@@ -58,6 +69,7 @@ const generateInvoices = async (invoiceData: InvoiceData, email: EmailData) => {
           text: email.text,
         }
       : null,
+    message,
   };
 
   const result = getResultTemplate();
@@ -120,10 +132,21 @@ interface InvoiceBulkUpdateResult {
   skipped_invoices: InvoiceJson[];
 }
 
-const bulkUpdateInvoices = async (ids: string[] | null, status: InvoiceStatus, message: string | null = null) => {
+/**
+ * Bulk update invoices
+ *
+ * @param ids the IDs of the invoices to bulk update
+ * @param status the status to set (optional, since we will add more options later)
+ * @param message a message describing the bulk update (optional)
+ */
+const bulkUpdateInvoices = async (
+  ids: string[] | null,
+  status: InvoiceStatus | null,
+  message: string | null = null,
+) => {
   const json = {
     invoice_ids: ids,
-    status: status.value,
+    status: status?.value,
     message,
   };
 

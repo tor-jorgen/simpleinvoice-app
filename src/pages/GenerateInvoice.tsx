@@ -45,6 +45,7 @@ import { focusLast } from '../utils/refUtils.ts';
 import InvoiceData from '../model/InvoiceData.ts';
 import { getRequired } from '../utils/propertyUtil.ts';
 import { PickerValue } from '@mui/x-date-pickers/internals';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const NO_OF_ROWS_PER_PAGE = 'generate_invoices.noOfRowsPerPage';
 
@@ -208,6 +209,7 @@ const GenerateInvoice = () => {
   };
 
   const [formData, setFormData] = useState<FormInvoice>(initialFormState);
+  const [comment, setComment] = useState<string>('');
   const [email, setEmail] = useState<EmailData>(initialEmail);
 
   const [submitting, setSubmitting] = useState<boolean>(false);
@@ -223,6 +225,7 @@ const GenerateInvoice = () => {
   const isLoadError = settingsLoadError || productsLoadError || householdsLoadError;
 
   const noOfRowsPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   useEffect(() => {
     if (shouldFocusDueDate && dueDateInputRef.current) {
@@ -337,8 +340,10 @@ const GenerateInvoice = () => {
 
     try {
       setSubmitting(true);
-      const { ok, list } = await generateInvoices(toInvoiceData(calculatedFormData), email);
+      const { ok, list } = await generateInvoices(toInvoiceData(calculatedFormData), email, comment);
       if (ok) {
+        setComment('');
+        setCommentExpanded(false);
         // Display the generated invoices
         navigate('/invoices', { state: { ids: list } });
       } else {
@@ -354,6 +359,8 @@ const GenerateInvoice = () => {
 
   const handleClearForm = () => {
     setFormData(initialFormState);
+    setComment('');
+    setCommentExpanded(false);
     setEmail(initialEmail);
     setErrors({});
     closeErrorDialog();
@@ -581,6 +588,20 @@ const GenerateInvoice = () => {
           />
           {isObjNotNull(errors) && <ErrorText text={t('generate_invoices.error.missing_required_fields')} />}
         </Box>
+
+        <Grid container spacing={2} sx={{ mt: 2 }}>
+          <Grid size={{ xs: 12 }}>
+            <CollapsibleTextField
+              value={comment}
+              onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+              onTextChanged={setComment}
+              expanded={commentExpanded}
+              label={t('generate_invoices.generate_comment')}
+              rows={4}
+            />
+          </Grid>
+        </Grid>
+
         <Box sx={{ display: 'flex', justifyContent: 'flex-start', gap: 2, mt: 3 }}>
           <SpinnerButton label={t('generate_invoices.generate')} busy={submitting} disabled={isLoadError} />
           <Button variant="outlined" color="secondary" onClick={handleClearForm} disabled={isLoadError}>

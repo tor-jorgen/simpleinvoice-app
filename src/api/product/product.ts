@@ -7,12 +7,29 @@ const getProducts = async (activeOnly: boolean): Promise<ApiResult<Product>> => 
   return getItems('products', 'products', 'data', toProduct, activeOnly);
 };
 
-const upsertProducts = async (product: Product, id: string | null): Promise<ApiResult<Product>> => {
-  return upsertItem('products', 'products', product, fromProduct, toProduct, id);
+/**
+ * Create/update a product
+ *
+ * @param product the new/updated product
+ * @param id ID of the product if this is an update
+ * @param message
+ */
+const upsertProducts = async (
+  product: Product,
+  id: string | null,
+  message: string | null = null,
+): Promise<ApiResult<Product>> => {
+  return upsertItem('products', 'products', product, fromProduct, toProduct, id, message);
 };
 
-const deleteProduct = async (id: string): Promise<ApiResult<Product>> => {
-  return deleteItem('products', 'products', id);
+/**
+ * Delete a product
+ *
+ * @param id ID of the product to delete
+ * @param message a message describing the deletion (optional)
+ */
+const deleteProduct = async (id: string, message: string | null = null): Promise<ApiResult<Product>> => {
+  return deleteItem('products', 'products', id, message);
 };
 
 /**

@@ -265,9 +265,9 @@ function Users() {
     setDeleteDialog(initialDeleteDialog);
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (message?: string) => {
     if (!deleteDialog.id) return;
-    const response = await deleteUser(deleteDialog.id);
+    const response = await deleteUser(deleteDialog.id, message);
     if (response.ok) {
       setUsers(users.filter((user) => user.id !== deleteDialog.id));
       setFormData(initialFormState);

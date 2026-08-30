@@ -21,6 +21,7 @@ import OpaqueBox from '../components/OpaqueBox.tsx';
 import { parseInteger } from '../utils/numberUtils.ts';
 import { getRequired } from '../utils/propertyUtil.ts';
 import { apiHasError } from '../api/api.ts';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const columns: Column[] = [
   {
@@ -75,6 +76,7 @@ function Tags() {
 
   const { values: tags, loading, error: loadError, setValues: setTags } = useTags(false);
   const [formData, setFormData] = useState<Tag>(initialFormState);
+  const [comment, setComment] = useState<string>('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<ErrorDef>({});
   const [deleteDialog, setDeleteDialog] = useState<DeleteDialogDef>(initialDeleteDialog);
@@ -83,6 +85,7 @@ function Tags() {
   const nameInputRef = useRef(null);
   const [shouldFocusName, setShouldFocusName] = useState(true);
   const noOfRosPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   useEffect(() => {
     if (shouldFocusName) {
@@ -127,7 +130,7 @@ function Tags() {
   const upsert = async (tag: Tag, id: string | null, setInitialState: boolean) => {
     setIdDisabledRow(id);
     try {
-      const response = await upsertTag(tag, id);
+      const response = await upsertTag(tag, id, comment);
       if (!response.ok) {
         setErrorDialog({ open: true, messageKey: id ? 'tags.error.update' : 'tags.error.create' });
         return;
@@ -159,14 +162,19 @@ function Tags() {
   const getTag = (id: string) => {
     return tags.find((i) => i.id === id);
   };
+
   const handleEdit = (id: string) => {
     setFormData(editCopyTag(getRequired('tag', getTag(id))));
+    setComment('');
+    setCommentExpanded(false);
     setEditingId(id);
     setShouldFocusName(true);
   };
 
   const handleClear = () => {
     setFormData(initialFormState);
+    setComment('');
+    setCommentExpanded(false);
     setEditingId(null);
     setErrors({});
     setShouldFocusName(true);
@@ -179,9 +187,9 @@ function Tags() {
     upsert(updated, id, editingId === id).then();
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (message?: string) => {
     if (!deleteDialog.id) return;
-    const response = await deleteTag(deleteDialog.id);
+    const response = await deleteTag(deleteDialog.id, message);
     if (response.ok) {
       setTags(tags.filter((tag) => tag.id !== deleteDialog.id));
       setFormData(initialFormState);
@@ -217,7 +225,7 @@ function Tags() {
       <Header
         isLoading={loading}
         isError={loadError}
-        titleKey="invoices.title"
+        titleKey="tags.title"
         errorKey={'common.error.server_unavailable'}
       />
       <OpaqueBox isOpaque={loadError}>
@@ -255,6 +263,20 @@ function Tags() {
               />
             </Grid>
           </Grid>
+
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 12 }}>
+              <CollapsibleTextField
+                value={comment}
+                onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                onTextChanged={setComment}
+                expanded={commentExpanded}
+                label={editingId !== null ? t('households.form.update_comment') : t('households.form.create_comment')}
+                rows={4}
+              />
+            </Grid>
+          </Grid>
+
           <Grid sx={{ mt: 2 }}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }} disabled={loadError}>
               {editingId === null ? t('tags.form.create') : t('tags.form.update')}
@@ -273,6 +295,7 @@ function Tags() {
           rows={toTagList()}
           shouldFilterActive={true}
           activeColumnNane={'inactive'}
+          activeColumnIsNegated={true}
           initialOrderBy={'name'}
           initialOrder={Order.DESCENDING}
           isDisabled={loadError}

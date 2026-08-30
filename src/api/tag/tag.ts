@@ -7,12 +7,25 @@ const getTags = async (activeOnly = false, ids: string[] = []): Promise<ApiResul
   return getItems('tags', 'tags', 'data', toTag, activeOnly, ids);
 };
 
-const upsertTag = async (tag: Tag, id: string | null): Promise<ApiResult<Tag>> => {
-  return upsertItem('tags', 'tags', tag, fromTagNoId, toTag, id);
+/**
+ * Create/update a tag
+ *
+ * @param tag the new/updated tag
+ * @param id the ID of the tag if this is an update
+ * @param message a message describing the upsert (optional)
+ */
+const upsertTag = async (tag: Tag, id: string | null, message: string | null = null): Promise<ApiResult<Tag>> => {
+  return upsertItem('tags', 'tags', tag, fromTagNoId, toTag, id, message);
 };
 
-const deleteTag = async (id: string): Promise<ApiResult<Tag>> => {
-  return deleteItem('tags', 'tags', id);
+/**
+ * Delete a tag
+ *
+ * @param id the ID of the tag to delete
+ * @param message a message describing the deletion (optional)
+ */
+const deleteTag = async (id: string, message: string | null = null): Promise<ApiResult<Tag>> => {
+  return deleteItem('tags', 'tags', id, message);
 };
 
 /**

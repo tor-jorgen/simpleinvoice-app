@@ -11,7 +11,7 @@ interface SettingsContextType {
   loading: boolean;
   loadError: boolean;
   updateFn: (<K extends keyof SettingsType>(name: K, value: SettingsType[K]) => void) | null;
-  saveFn: (() => Promise<ApiResult<SettingsType>>) | null;
+  saveFn: ((message?: string) => Promise<ApiResult<SettingsType>>) | null;
 }
 
 const InitialSettingsContext: SettingsContextType = {
@@ -72,8 +72,8 @@ const SettingsProvider = ({ children }: SettingsProviderProps) => {
     handleUpdate(setSettings, name, value);
   };
 
-  const save = async () => {
-    const response = await updateSettings(settings);
+  const save = async (message?: string) => {
+    const response = await updateSettings(settings, message);
     if (response.ok) {
       handleReplace(setSettings, response.item);
     }

@@ -1,3 +1,10 @@
+## 1.3.0 (2026-12-07)
+
+- Added new component: CollapsibleTextField
+- Possible to add a comment (in a collapsible field) when storing data
+- Fixed filtering of active/inactive items
+- Switched to pnpm package manager (instead of npm)
+
 ## 1.2.0 (2026-08-23)
 
 - Possible to bulk edit invoices in the "Register Invoices" page. Currently, only the status field can be updated
