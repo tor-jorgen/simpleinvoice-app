@@ -39,6 +39,12 @@ const getResultTemplate = <T extends Identifiable | string>(): ApiResult<T> => {
   };
 };
 
+const addQueryParams = (url: string, queryParams: string[]) => {
+  if (queryParams.length > 0) {
+    url = `${url}?${queryParams.join('&')}`;
+  }
+  return url;
+};
 /**
  * Get a list of items.
  *
@@ -63,17 +69,14 @@ const getItems = async <S, T extends Identifiable>(
     getRequired<string>('listPropertyName', listPropertyName);
   }
 
-  const queryParams = [];
+  const queryParams: string[] = [];
   if (activeOnly) {
     queryParams.push('active_only=true');
   }
   if (ids && ids?.length > 0) {
     queryParams.push(`ids=${ids.join(',')}`);
   }
-  let url = `${API_BASE_URL}/${urlPath}`;
-  if (queryParams.length > 0) {
-    url = `${url}?${queryParams.join('&')}`;
-  }
+  const url = addQueryParams(`${API_BASE_URL}/${urlPath}`, queryParams);
   const result: ApiResult<T> = getResultTemplate();
   try {
     const response = await fetch(url);
@@ -113,6 +116,7 @@ const getItems = async <S, T extends Identifiable>(
  * @param toJson function to convert the item to JSON format expected by endpoint
  * @param fromJson function to convert from JSON to format expected by recipient
  * @param id set the ID if this is an update, otherwise set it to `null`
+ * @param message set the message if this is an update, otherwise set it to `null`
  */
 const upsertItem = async <R, S, T extends Identifiable>(
   apiName: string,
@@ -121,10 +125,16 @@ const upsertItem = async <R, S, T extends Identifiable>(
   toJson: (item: T) => R,
   fromJson: (json: S) => T,
   id: string | null,
+  message: string | null,
 ): Promise<ApiResult<T>> => {
   const pathParam = id ? `/${item.id}` : '';
   const result: ApiResult<T> = getResultTemplate();
   const method = id ? 'PUT' : 'POST';
+  const body = {
+    item: toJson(item),
+    message,
+  };
+
   try {
     const response = await fetch(`${API_BASE_URL}/${urlPath}${pathParam}`, {
       method: method,
@@ -132,7 +142,7 @@ const upsertItem = async <R, S, T extends Identifiable>(
         'Content-Type': 'application/json',
         Origin: globalThis.location.origin,
       },
-      body: JSON.stringify(toJson(item)),
+      body: JSON.stringify(body),
     });
     result.status = response.status;
     result.statusText = response.statusText;
@@ -164,15 +174,23 @@ const upsertItem = async <R, S, T extends Identifiable>(
  * @param apiName name of endpoint
  * @param urlPath path to endpoint
  * @param id the ID of the item to delete
+ * @param message optional message to describe the deletion
  */
 const deleteItem = async <T extends Identifiable>(
   apiName: string,
   urlPath: string,
   id: string,
+  message: string | null,
 ): Promise<ApiResult<T>> => {
+  const queryParams: string[] = [];
+  if (message) {
+    queryParams.push(`message=${message}`);
+  }
+
+  const url = addQueryParams(`${API_BASE_URL}/${urlPath}/${id}`, queryParams);
   const result: ApiResult<T> = getResultTemplate();
   try {
-    const response = await fetch(`${API_BASE_URL}/${urlPath}/${id}`, {
+    const response = await fetch(url, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',

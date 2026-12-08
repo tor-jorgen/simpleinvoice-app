@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import ListSelect from './ListSelect.tsx';
-import { ACTIVE_ALL } from './Constants.ts';
 
 interface ActiveSelectProps {
   label: string;
@@ -10,16 +9,23 @@ interface ActiveSelectProps {
   onChange: (value: string) => void;
 }
 
+enum ActiveSelectState {
+  ALL = 'all',
+  ACTIVE = 'active',
+  INACTIVE = 'inactive',
+}
+
 const ActiveSelect = ({ label, value, disabled, onChange }: ActiveSelectProps) => {
   const { t } = useTranslation();
 
   const items = [
-    { value: ACTIVE_ALL, label: t('active.all') },
-    { value: 'true', label: t('active.true') },
-    { value: 'false', label: t('active.false') },
+    { value: ActiveSelectState.ALL, label: t('active.all') },
+    { value: ActiveSelectState.ACTIVE, label: t('active.true') },
+    { value: ActiveSelectState.INACTIVE, label: t('active.false') },
   ];
 
   return <ListSelect label={label} items={items} value={value} disabled={disabled} onChange={onChange} />;
 };
 
+export { ActiveSelectState };
 export default React.memo(ActiveSelect);

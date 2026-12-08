@@ -14,6 +14,7 @@ import PointerEventsCapturer from '../components/PointerEventsCapturer.tsx';
 import OpaqueBox from '../components/OpaqueBox.tsx';
 import SettingsContext from '../store/SettingsContext.tsx';
 import Header from '../components/Header.tsx';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 function Maintenance() {
   const { t } = useTranslation();
@@ -26,6 +27,8 @@ function Maintenance() {
   const initialErrorDialogState = { open: false, messageKey: '' };
   const [errorDialog, setErrorDialog] = useState<DialogDef>(initialErrorDialogState);
   const [selectedTags, setSelectedTags] = useState<Tag[]>([]);
+  const [comment, setComment] = useState<string>('');
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   const file = useRef<HTMLInputElement>(null);
 
@@ -49,8 +52,10 @@ function Maintenance() {
     event.preventDefault();
     const content = await (importFile as File).text();
     setImporting(true);
-    const response = await importHouseholds(content, linesToSkip, selectedTags);
+    const response = await importHouseholds(content, linesToSkip, selectedTags, comment);
     if (response.ok) {
+      setComment('');
+      setCommentExpanded(false);
       // Display the imported households
       navigate('/households', { state: { ids: response.list } });
     } else {
@@ -153,6 +158,17 @@ function Maintenance() {
                   />
                 </Grid>
               </Grid>
+            </Grid>
+            <Grid size={{ xs: 12 }} sx={{ mt: -2 }}>
+              <CollapsibleTextField
+                value={comment}
+                onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                onTextChanged={setComment}
+                expanded={commentExpanded}
+                disabled={loadError}
+                label={t('maintenance.import_comment')}
+                rows={4}
+              />
             </Grid>
             <Grid>
               <SpinnerButton
