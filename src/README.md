@@ -2,20 +2,17 @@
 
 ## Requirements
 
-- Node.js 20+
+- pnpm
 
 ## Install required software
 
 This document assumes that Windows Subsystem for Linux (WSL) with Ubuntu is used to run the application on Windows.
 
-Go to the Ubuntu terminal and run the following commands to install Node Version Manager (NVM) and the latest LTS (Long
-Time Support) version of Node.js (with NPM):
+Go to the Ubuntu terminal and run the following commands to install `pnpm`:
 
 ```sh
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/master/install.sh | bash
-source ~/.nvm/nvm.sh
-nvm install --lts
-nvm use --lts
+curl -fsSL https://get.pnpm.io | sh -
+. ~/.bashrc
 ```
 
 ## Install dependencies
@@ -23,7 +20,7 @@ nvm use --lts
 Run the following command to install the required dependencies from the root folder of the project:
 
 ```sh
-npm install
+pnpm install
 ```
 
 To upgrade all the dependencies, you can run:

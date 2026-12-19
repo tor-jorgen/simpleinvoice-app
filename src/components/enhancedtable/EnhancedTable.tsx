@@ -19,8 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Button, Grid, TextField } from '@mui/material';
 import SpinnerSwitch from '../SpinnerSwitch.tsx';
-import ActiveSelect from '../ActiveSelect.tsx';
-import { ACTIVE_ALL } from '../Constants.ts';
+import ActiveSelect, { ActiveSelectState } from '../ActiveSelect.tsx';
 import { Order } from './Order.ts';
 import { CellType } from './CellType.ts';
 import { EnhancedTableHead } from './EnhancedTableHead.tsx';
@@ -55,6 +54,7 @@ interface EnhancedTableProps<T extends Identifiable> {
   rows: Row<T>[];
   shouldFilterActive?: boolean;
   activeColumnNane?: string | null;
+  activeColumnIsNegated?: boolean;
   initialOrderBy: keyof Row<T>;
   initialOrder: Order;
   isDisabled?: boolean;
@@ -93,6 +93,7 @@ function EnhancedTable<T extends Identifiable>({
   rows,
   shouldFilterActive = false,
   activeColumnNane = null,
+  activeColumnIsNegated = false,
   initialOrderBy,
   initialOrder,
   isDisabled = false,
@@ -130,7 +131,7 @@ function EnhancedTable<T extends Identifiable>({
   const [page, setPage] = useState<number>(0);
   const [rowsPerPage, setRowsPerPage] = useState<number>(defaultRowPerPage);
   const [filterText, setFilterText] = useState<string>('');
-  const [filterActive, setFilterActive] = useState<string>(ACTIVE_ALL);
+  const [filterActive, setFilterActive] = useState<string>(ActiveSelectState.ACTIVE);
   const clickHandled = useRef(false);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -159,6 +160,22 @@ function EnhancedTable<T extends Identifiable>({
     }
   };
 
+  const isInactive = (row: Row<T>) => {
+    const activeColumnValue = row[activeColumnNane as keyof Row<T>];
+
+    if (
+      filterActive === ActiveSelectState.ACTIVE &&
+      ((!activeColumnIsNegated && !activeColumnValue) || (activeColumnIsNegated && activeColumnValue))
+    ) {
+      return true;
+    }
+
+    return !!(
+      filterActive === ActiveSelectState.INACTIVE &&
+      ((!activeColumnIsNegated && activeColumnValue) || (activeColumnIsNegated && !activeColumnValue))
+    );
+  };
+
   /**
    * Filter rows based on active/inactive status or on a 'filter'.
    *
@@ -167,7 +184,7 @@ function EnhancedTable<T extends Identifiable>({
    * @param filter the string to filter on
    */
   const keepItem = (row: Row<T>, filter: string): boolean => {
-    if ((filterActive === 'true') === row[activeColumnNane as keyof Row<T>]) {
+    if (shouldFilterActive && isInactive(row)) {
       return false;
     }
 
@@ -436,6 +453,17 @@ function EnhancedTable<T extends Identifiable>({
               }}
             />
           </Grid>
+          <Grid>
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={clearFilter}
+              sx={{ ml: 1 }}
+              disabled={disabled || filterText === ''}
+            >
+              {t('filter.clear')}
+            </Button>
+          </Grid>
           {shouldFilterActive ? (
             <Grid size={{ xs: 4, sm: 2 }}>
               <ActiveSelect
@@ -448,17 +476,6 @@ function EnhancedTable<T extends Identifiable>({
           ) : (
             <></>
           )}
-          <Grid>
-            <Button
-              variant="outlined"
-              size="small"
-              onClick={clearFilter}
-              sx={{ ml: 1 }}
-              disabled={disabled || filterText === ''}
-            >
-              {t('filter.clear')}
-            </Button>
-          </Grid>
           {canLoadAll ? (
             <Grid>
               <Button

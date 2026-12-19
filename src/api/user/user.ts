@@ -6,12 +6,25 @@ const getUsers = async (activeOnly = false, ids: string[] = []): Promise<ApiResu
   return getItems('users', 'users', 'data', toUser, activeOnly, ids);
 };
 
-const upsertUser = async (user: User, id: string | null): Promise<ApiResult<User>> => {
-  return upsertItem('users', 'users', user, fromUser, toUser, id);
+/**
+ * Create/update a user
+ *
+ * @param user the new/updated user
+ * @param id the ID of the user if this is an update
+ * @param message a message describing the upsert (optional)
+ */
+const upsertUser = async (user: User, id: string | null, message: string | null = null): Promise<ApiResult<User>> => {
+  return upsertItem('users', 'users', user, fromUser, toUser, id, message);
 };
 
-const deleteUser = async (id: string): Promise<ApiResult<User>> => {
-  return deleteItem('users', 'users', id);
+/**
+ * Delete a user
+ *
+ * @param id the ID of the user to delete
+ * @param message a message describing the deletion (optional)
+ */
+const deleteUser = async (id: string, message: string | null = null): Promise<ApiResult<User>> => {
+  return deleteItem('users', 'users', id, message);
 };
 
 export { getUsers, upsertUser, deleteUser };

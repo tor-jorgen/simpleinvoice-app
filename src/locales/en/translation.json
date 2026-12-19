@@ -6,7 +6,8 @@
     "loading": "Loading...",
     "delete": {
       "title": "Confirm delete!",
-      "confirm": "Are you sure you want to delete: {0}?"
+      "confirm": "Are you sure you want to delete: {0}?",
+      "comment": "Comment deletion"
     },
     "error": {
       "server_unavailable": "Server unavailable. Please wait, or try again later!",
@@ -95,6 +96,8 @@
       "create": "Save Household",
       "update": "Update Household",
       "clear": "Clear Household",
+      "create_comment": "Comment save",
+      "update_comment": "Comment update",
       "persons": {
         "header": "Persons in Household",
         "first_name": "First Name",
@@ -132,7 +135,9 @@
       "tags": "Tags",
       "inactive": "Inactive",
       "update": "Update Product",
-      "create": "Save Product"
+      "create": "Save Product",
+      "create_comment": "Comment save",
+      "update_comment": "Comment update"
     },
     "table": {
       "header": {
@@ -180,8 +185,8 @@
       "tags": "Tags",
       "total_price": "Total",
       "clear": "Clear Invoice",
-      "create_comment": "Save comment",
-      "update_comment": "Update comment",
+      "create_comment": "Comment save",
+      "update_comment": "Comment update",
       "invoice_lines": {
         "header": "Invoice Lines",
         "product": "Product",
@@ -239,6 +244,7 @@
     "email_settings": "E-mail settings",
     "default_email_subject": "Default e-mail subject",
     "default_email_text": "Default e-mail text",
+    "update_comment": "Comment update",
     "error": {
       "update": "Could not update settings!"
     },
@@ -249,7 +255,7 @@
   "maintenance": {
     "title": "Maintenance",
     "import_households": "Import Households",
-    "import_households_help": "Upload a CSV file to import households. The file must contain the following columns:\n- Household name (will be set to the unique lastnames if not specified)\n- Address 1 (*)\n- Address 2\n- Zip Code (*)\n- City (*)\n- Country\n- First Name (*)\n- Last Name (*)\n- Email\n- Phone\n\nColumns with a * are mandatory, others can ble left empty",
+    "import_households_help": "Upload a CSV file to import households. The file must contain the following semicolon separated columns:\n- Household name (will be set to the unique lastnames if not specified)\n- Address 1 (*)\n- Address 2\n- Zip Code (*)\n- City (*)\n- Country\n- First Name (*)\n- Last Name (*)\n- Email\n- Phone\n\nColumns with a * are mandatory, others can ble left empty",
     "tags": "Tags",
     "tags_help": "Tag(s) to add to the imported households",
     "lines_to_skip": "Lines to skip",
@@ -258,6 +264,7 @@
     "file_to_import": "File to Import",
     "file_to_import_help": "Note that this will create duplicates for households that already exist.",
     "import_households_button": "Import",
+    "import_comment": "Comment import",
     "error": {
       "no_file_selected": "No file selected",
       "import_household": "Failed to import households!"
@@ -293,6 +300,7 @@
     "email_text": "Text",
     "email_text_help": "The e-mail text (the default text can be updated in Settings)",
     "generate": "Generate",
+    "generate_comment": "Comment generate",
     "error": {
       "missing_required_fields": "Cannot generate invoices because required fields are missing! Scroll up to se the errors.",
       "due_date_required": "Due date is required!",
@@ -313,7 +321,9 @@
       "name_help": "Give it a unique name, so you can search for it",
       "inactive": "Inactive",
       "create": "Save Tag",
-      "update": "Update Tag"
+      "update": "Update Tag",
+      "create_comment": "Comment save",
+      "update_comment": "Comment update"
     },
     "table": {
       "header": {

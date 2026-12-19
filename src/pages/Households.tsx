@@ -49,6 +49,7 @@ import OpaqueBox from '../components/OpaqueBox.tsx';
 import { parseInteger } from '../utils/numberUtils.ts';
 import { getRequired } from '../utils/propertyUtil.ts';
 import { apiHasError } from '../api/api.ts';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const columns: Column[] = [
   {
@@ -187,6 +188,7 @@ function Households() {
 
   const navigate = useNavigate();
   const [formData, setFormData] = useState<Household>(initialHousehold);
+  const [comment, setComment] = useState<string>('');
   const [errors, setErrors] = useState<ErrorDef>({});
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<DeleteDialogDef>(initialDeleteDialog);
@@ -198,7 +200,7 @@ function Households() {
   const personFirstNameInputRef = useRef<HTMLInputElement[]>([]);
   const [shouldFocusPersonFirstName, setShouldFocusPersonFirstName] = useState<boolean>(false);
   const isInitialized = useRef(false);
-  // const initiallyLimited = useRef(false);
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   let initiallyLimited = false;
   // Check if page was opened with a limited set of households
@@ -316,7 +318,7 @@ function Households() {
   const upsert = async (household: Household, id: string | null, cleanup: boolean) => {
     setIdDisabledRow(id);
     try {
-      const response = await upsertHousehold(household, id);
+      const response = await upsertHousehold(household, id, comment);
       if (!response.ok) {
         setErrorDialog({ open: true, messageKey: id ? 'households.error.update' : 'households.error.create' });
         return;
@@ -355,9 +357,21 @@ function Households() {
   const getHousehold = (id: string) => {
     return households.find((household) => household.id === id);
   };
+
   const handleEdit = (id: string) => {
     setFormData(editCopyHousehold(getRequired('household', getHousehold(id))));
+    setComment('');
+    setCommentExpanded(false);
     setEditingId(id);
+    setShouldFocusName(true);
+  };
+
+  const handleClear = () => {
+    setFormData(initialHousehold);
+    setComment('');
+    setCommentExpanded(false);
+    setEditingId(null);
+    setErrors({});
     setShouldFocusName(true);
   };
 
@@ -368,9 +382,9 @@ function Households() {
     upsert(updated, id, editingId === id).then();
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (message?: string) => {
     if (!deleteDialog.id) return;
-    const response = await deleteHousehold(deleteDialog.id);
+    const response = await deleteHousehold(deleteDialog.id, message);
     if (response.ok) {
       setHouseholds(households.filter((household) => household.id !== deleteDialog.id));
       setFormData(initialHousehold);
@@ -394,13 +408,6 @@ function Households() {
 
   const closeErrorDialog = () => {
     setErrorDialog({ open: false, messageKey: null });
-  };
-
-  const handleClear = () => {
-    setFormData(initialHousehold);
-    setEditingId(null);
-    setErrors({});
-    setShouldFocusName(true);
   };
 
   const handleClearLastPerson = () => {
@@ -618,6 +625,19 @@ function Households() {
               </Button>
             </Grid>
           </Grid>
+          <Grid container spacing={2} sx={{ mt: 2, mb: -2 }}>
+            <Grid size={{ xs: 12 }}>
+              <CollapsibleTextField
+                value={comment}
+                onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                onTextChanged={setComment}
+                expanded={commentExpanded}
+                disabled={loadError}
+                label={editingId !== null ? t('households.form.update_comment') : t('households.form.create_comment')}
+                rows={4}
+              />
+            </Grid>
+          </Grid>
           <Grid container spacing={2} sx={{ mt: 4 }}>
             <Grid>
               <Button type="submit" variant="contained" disabled={loadError}>
@@ -640,6 +660,7 @@ function Households() {
           rows={toHouseholdList()}
           shouldFilterActive={true}
           activeColumnNane={'inactive'}
+          activeColumnIsNegated={true}
           initialOrderBy={'name'}
           initialOrder={Order.DESCENDING}
           isDisabled={loadError}

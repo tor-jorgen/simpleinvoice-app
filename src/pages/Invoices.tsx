@@ -1,3 +1,4 @@
+import { Add as AddIcon, Delete as DeleteIcon } from '@mui/icons-material';
 import React, { SubmitEvent, use, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addDays } from 'date-fns';
@@ -7,7 +8,6 @@ import {
   Box,
   Button,
   ButtonBaseActions,
-  Collapse,
   Container,
   FormControl,
   Grid,
@@ -16,7 +16,6 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material';
-import { Add as AddIcon, Delete as DeleteIcon, ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { useLocation, useNavigate } from 'react-router-dom';
 import EnhancedTable, { CellType, Column, Order, Row } from '../components/enhancedtable';
@@ -63,6 +62,7 @@ import Invoice, { editCopyInvoice, invoiceIsEditable } from '../model/Invoice.ts
 import { PickerValue } from '@mui/x-date-pickers/internals';
 import { focusLast } from '../utils/refUtils.ts';
 import SnackbarInfo from '../components/SnackbarInfo.tsx';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const DEFAULT_STATUS = InvoiceStatus.CREATED;
 const NO_OF_ROWS_PER_PAGE = 'invoices.noOfRowsPerPage';
@@ -580,6 +580,8 @@ const Invoices = () => {
 
   const clearForm = () => {
     resetForm();
+    setComment('');
+    setCommentExpanded(false);
     setEditingId(null);
     setErrors({});
     setShouldFocus(true);
@@ -653,7 +655,7 @@ const Invoices = () => {
     setIdDisabledRow(id);
     setSubmitting(true);
     try {
-      const response = await upsertInvoice(toInvoice(invoice), id);
+      const response = await upsertInvoice(toInvoice(invoice), id, comment);
       if (!response.ok) {
         setErrorDialog({
           open: true,
@@ -675,6 +677,7 @@ const Invoices = () => {
       });
       if (cleanup) {
         resetForm();
+        setComment('');
         setErrors({});
       }
     } catch (error) {
@@ -736,6 +739,8 @@ const Invoices = () => {
     } else {
       await upsert(calculatedFormData, editingId, true);
     }
+    setComment('');
+    setCommentExpanded(false);
   };
 
   const getInvoice = (id: string) => {
@@ -1034,40 +1039,18 @@ const Invoices = () => {
 
           <Grid container spacing={2} sx={{ mt: -6 }}>
             <Grid size={{ xs: 12 }} sx={{ mt: 2 }}>
-              <Button
-                onClick={() => setCommentExpanded(!commentExpanded)}
-                startIcon={
-                  <ExpandMoreIcon
-                    sx={{
-                      transform: commentExpanded && isEditable('comment') ? 'rotate(180deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.3s',
-                    }}
-                  />
+              <CollapsibleTextField
+                value={comment}
+                onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                onTextChanged={setComment}
+                expanded={commentExpanded}
+                label={
+                  editingId !== null || bulkUpdateActive
+                    ? t('invoices.form.update_comment')
+                    : t('invoices.form.create_comment')
                 }
-                disabled={!isEditable('comment')}
-                sx={{ justifyContent: 'flex-start', textTransform: 'none' }}
-              >
-                {editingId !== null || bulkUpdateActive
-                  ? t('invoices.form.update_comment')
-                  : t('invoices.form.create_comment')}
-              </Button>
-              <Collapse in={commentExpanded && isEditable('comment')}>
-                <TextField
-                  name="comment"
-                  label={
-                    editingId !== null || bulkUpdateActive
-                      ? t('invoices.form.update_comment')
-                      : t('invoices.form.create_comment')
-                  }
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  fullWidth
-                  multiline
-                  rows={4}
-                  disabled={!isEditable('comment')}
-                  sx={{ mt: 1 }}
-                />
-              </Collapse>
+                rows={4}
+              />
             </Grid>
           </Grid>
 

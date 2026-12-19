@@ -15,6 +15,7 @@ import SettingsContext from '../store/SettingsContext.tsx';
 import PointerEventsCapturer from '../components/PointerEventsCapturer.tsx';
 import Header from '../components/Header.tsx';
 import OpaqueBox from '../components/OpaqueBox.tsx';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const Settings = () => {
   const { t } = useTranslation();
@@ -24,6 +25,8 @@ const Settings = () => {
   const [errorDialog, setErrorDialog] = useState<DialogDef>({ open: false, messageKey: '' });
   const [snackbar, setSnackbar] = useState<DialogDef>({ open: false, messageKey: '' });
   const dueDaysRef = useRef<HTMLInputElement>(null);
+  const [comment, setComment] = useState<string>('');
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (updateFn) {
@@ -50,9 +53,11 @@ const Settings = () => {
     }
 
     setSaving(true);
-    const response = await saveFn();
+    const response = await saveFn(comment);
     setSaving(false);
     if (response.ok) {
+      setComment('');
+      setCommentExpanded(false);
       setSnackbar({ open: true, messageKey: 'settings.success.update' });
     } else {
       setErrorDialog({ open: true, messageKey: 'settings.error.update' });
@@ -176,6 +181,20 @@ const Settings = () => {
                 </Grid>
               </Grid>
             </Grid>
+
+            <Grid container spacing={2} sx={{ mt: 2 }}>
+              <Grid size={{ xs: 12 }}>
+                <CollapsibleTextField
+                  value={comment}
+                  onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                  onTextChanged={setComment}
+                  expanded={commentExpanded}
+                  label={t('settings.update_comment')}
+                  rows={4}
+                />
+              </Grid>
+            </Grid>
+
             <Grid sx={{ mt: 2 }}>
               <SpinnerButton label={t('buttons.save')} busy={saving} disabled={saving || loadError} />
             </Grid>

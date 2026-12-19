@@ -6,7 +6,8 @@
     "loading": "Laster...",
     "delete": {
       "title": "Bekreft sletting!",
-      "confirm": "Er du sikker på at du vil slette: {0}?"
+      "confirm": "Er du sikker på at du vil slette: {0}?",
+      "comment": "Kommentar til sletting"
     },
     "error": {
       "server_unavailable": "Server er utilgjengelig. Vennligst vent, eller prøv igjen senere!",
@@ -95,6 +96,8 @@
       "create": "Lagre husstand",
       "update": "Oppdater husstand",
       "clear": "Tøm husstand",
+      "create_comment": "Kommentar til lagringen",
+      "update_comment": "Kommentar til oppdateringen",
       "persons": {
         "header": "Personer i husstanden",
         "first_name": "Fornavn",
@@ -132,7 +135,9 @@
       "tags": "Merkelapper",
       "inactive": "Deaktivert",
       "update": "Oppdater produkt",
-      "create": "Lagre produkt"
+      "create": "Lagre produkt",
+      "create_comment": "Kommentar til lagringen",
+      "update_comment": "Kommentar til oppdateringen"
     },
     "table": {
       "header": {
@@ -180,8 +185,8 @@
       "tags": "Merkelapper",
       "total_price": "Totalt",
       "clear": "Tøm faktura",
-      "create_comment": "Lagre-kommentar",
-      "update_comment": "Oppdater-kommentar",
+      "create_comment": "Kommentar til lagringen",
+      "update_comment": "Kommentar til oppdateringen",
       "invoice_lines": {
         "header": "Fakturalinjer",
         "product": "Produkt",
@@ -239,6 +244,7 @@
     "email_settings": "E-postinstillinger",
     "default_email_subject": "Standard tittel på e-post",
     "default_email_text": "Standard tekst på e-post",
+    "update_comment": "Kommentar til oppdateringen",
     "error": {
       "update": "Kunne ikke oppdatere innstillinger!"
     },
@@ -249,7 +255,7 @@
   "maintenance": {
     "title": "Vedlikehold",
     "import_households": "Importer husstander",
-    "import_households_help": "Last opp en CSV fil for å importere husstander. Filen må inneholde følgende kolonner:\n- Navn på husstanden (vil settes til alle unike etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer\n\nKolonner med en (*) er obligatoriske og må ha data, mens andre kan være tomme",
+    "import_households_help": "Last opp en CSV fil for å importere husstander. Filen må inneholde følgende semikolon-separerte kolonner:\n- Navn på husstanden (vil settes til alle unike etternavn hvis ikke spesifisert)\n- Adresse 1 (*)\n- Adresse 2\n- Postnummer (*)\n- Poststed (*)\n- Land\n- Fornavn (*)\n- Etternavn (*)\n- E-postadresse\n- Telefonnummer\n\nKolonner med en (*) er obligatoriske og må ha data, mens andre kan være tomme",
     "tags": "Merkelapper",
     "tags_help": "Merkelapp(er) som skal legges til på de importerte husstandene",
     "lines_to_skip": "Linjer å hoppe over",
@@ -258,6 +264,7 @@
     "file_to_import": "Fil å importere",
     "file_to_import_help": "Vær oppmerksom på at dette vil opprette duplikater for de husstandene som allerede eksisterer.",
     "import_households_button": "Importer",
+    "import_comment": "Kommentar om importer",
     "error": {
       "no_file_selected": "Ingen fil er valgt",
       "import_household": "Import av husstander feilet!"
@@ -293,6 +300,7 @@
     "email_text": "Tekst",
     "email_text_help": "Følgetekst i e-posten (standardteksten kan endres fra Innstillinger)",
     "generate": "Generer",
+    "generate_comment": "Kommentar til lagringen",
     "error": {
       "missing_required_fields": "Kan ikke generere fakturaer fordi påkrevde felt ikke er fylt ut! Scroll opp for å se feilene.",
       "due_date_required": "Forfallsdato er påkrevd!",
@@ -313,7 +321,9 @@
       "name_help": "Gi den et unikt navn, slik at den kan søkes på",
       "inactive": "Deaktivert",
       "create": "Lagre merkelapp",
-      "update": "Oppdater merkelapp"
+      "update": "Oppdater merkelapp",
+      "create_comment": "Kommentar til lagringen",
+      "update_comment": "Kommentar til oppdateringen"
     },
     "table": {
       "header": {

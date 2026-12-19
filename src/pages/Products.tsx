@@ -40,6 +40,7 @@ import OpaqueBox from '../components/OpaqueBox.tsx';
 import { parseInteger } from '../utils/numberUtils.ts';
 import { getRequired } from '../utils/propertyUtil.ts';
 import { apiHasError } from '../api/api.ts';
+import CollapsibleTextField from '../components/CollapsibleTextField.tsx';
 
 const columns: Column[] = [
   {
@@ -175,6 +176,7 @@ function Products() {
   } = useProducts(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<Product>(initialProduct);
+  const [comment, setComment] = useState<string>('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<ErrorDef>({});
   const [deleteDialog, setDeleteDialog] = useState<DeleteDialogDef>(initialDeleteDialog);
@@ -183,6 +185,7 @@ function Products() {
   const [shouldFocusCode, setShouldFocusCode] = useState<boolean>(true);
   const [errorDialog, setErrorDialog] = useState<DialogDef>({ open: false, messageKey: null });
   const noOfRosPerPage = parseInteger(localStorage.getItem(NO_OF_ROWS_PER_PAGE), 50);
+  const [commentExpanded, setCommentExpanded] = useState(false);
 
   const focusCode = () => {
     if (codeInputRef.current) {
@@ -238,13 +241,6 @@ function Products() {
       : [];
   };
 
-  const handleClear = () => {
-    setFormData(initialProduct);
-    setEditingId(null);
-    setErrors({});
-    setShouldFocusCode(true);
-  };
-
   const validate = () => {
     const newErrors: ErrorDef = {};
     if (!formData.code) newErrors.code = true;
@@ -258,7 +254,7 @@ function Products() {
   const upsert = async (product: Product, id: string | null, cleanup: boolean) => {
     setIdDisabledRow(id);
     try {
-      const response = await upsertProducts(product, id);
+      const response = await upsertProducts(product, id, comment);
       if (!response.ok) {
         setErrorDialog({ open: true, messageKey: id ? 'products.error.update' : 'products.error.create' });
         return;
@@ -316,7 +312,18 @@ function Products() {
 
   const handleEdit = (id: string) => {
     setFormData(editCopyProduct(getRequired('product', getProduct(id))));
+    setComment('');
+    setCommentExpanded(false);
     setEditingId(id);
+    setShouldFocusCode(true);
+  };
+
+  const handleClear = () => {
+    setFormData(initialProduct);
+    setComment('');
+    setCommentExpanded(false);
+    setEditingId(null);
+    setErrors({});
     setShouldFocusCode(true);
   };
 
@@ -327,9 +334,9 @@ function Products() {
     upsert(updated, id, editingId === id).then();
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (message?: string) => {
     if (!deleteDialog.id) return;
-    const response = await deleteProduct(deleteDialog.id);
+    const response = await deleteProduct(deleteDialog.id, message);
     if (response.ok) {
       setProducts(products.filter((product) => product.id !== deleteDialog.id));
       setFormData(initialProduct);
@@ -486,6 +493,19 @@ function Products() {
             </Grid>
           </Grid>
 
+          <Grid container spacing={2} sx={{ mt: 2 }}>
+            <Grid size={{ xs: 12 }}>
+              <CollapsibleTextField
+                value={comment}
+                onExpandCollapse={() => setCommentExpanded(!commentExpanded)}
+                onTextChanged={setComment}
+                expanded={commentExpanded}
+                label={editingId !== null ? t('products.form.update_comment') : t('products.form.create_comment')}
+                rows={4}
+              />
+            </Grid>
+          </Grid>
+
           <Grid sx={{ mt: 2, gap: 2 }}>
             <Button variant="contained" color="primary" type="submit" sx={{ mr: 2 }}>
               {editingId === null ? t('products.form.create') : t('products.form.update')}
@@ -504,6 +524,7 @@ function Products() {
           rows={toProductList()}
           shouldFilterActive={true}
           activeColumnNane={'inactive'}
+          activeColumnIsNegated={true}
           initialOrderBy={'name'}
           initialOrder={Order.ASCENDING}
           isDisabled={isLoadError}
